@@ -154,8 +154,15 @@ public async Task<IActionResult> GetOrderTracking(int id)
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
 
+                // Reordering is available only to users with an explicit Customer claim.
+                var userType = User.FindFirst("userType")?.Value;
+                if (userType != "Customer")
+                    return Forbid();
+
                 var result = await _databaseService.Reorder(id, userId);
-                return result ? Ok(new { success = true, message = "Items added to cart" }) : BadRequest();
+                return result
+                    ? Ok(new { success = true, message = "Items added to cart" })
+                    : NotFound(new { message = "Order not found" });
             }
             catch (Exception ex)
             {
