@@ -44,8 +44,8 @@ jobs:
       - name: Run frontend tests
         working-directory: Frontend/sellpoint-react
         env:
-          REACT_APP_DATA_MODE: demo
-        run: npm test -- --watchAll=false --runInBand
+          VITE_DATA_MODE: demo
+        run: npm test
 
       - name: Build frontend
         working-directory: Frontend/sellpoint-react
