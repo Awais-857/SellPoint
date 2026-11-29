@@ -28,6 +28,7 @@ import AdminDisputes from './components/AdminDisputes';
 import ReviewForm from './components/ReviewForm';
 import AdminReviews from './components/AdminReviews';
 import OrderTracking from './components/OrderTracking';
+import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 import { IS_DEMO_MODE } from './config/appConfig';
 import { DemoProvider, useDemo } from './demo/DemoProvider';
@@ -41,18 +42,6 @@ import { DemoPublicStoresPage, DemoPublicStorePage, DemoVendorStoreProfile } fro
 import { DemoCheckout, DemoOrderConfirmation, DemoOrderHistory, DemoOrderDetail, DemoOrderTracking } from './demo/DemoCustomerPages';
 import { DemoVendorDashboard, DemoVendorProducts, DemoVendorOrders, DemoVendorRevenue } from './demo/DemoVendorPages';
 import { DemoAdminDashboard, DemoAdminVendors, DemoAdminProducts, DemoAdminCategories, DemoAdminOrders, DemoAdminPayments, DemoAdminCoupons, DemoAdminDisputes, DemoAdminReviews, DemoAdminReports } from './demo/DemoAdminPages';
-
-// Protected Route Component
-function ProtectedRoute({ children }) {
-  const token = localStorage.getItem('token');
-
-  if (!token) {
-    // Redirect to login if not authenticated
-    return <Navigate to="/login" replace />;
-  }
-
-  return children;
-}
 
 // Public Route Component (redirects to dashboard if already logged in)
 function PublicRoute({ children }) {
@@ -177,12 +166,12 @@ function App() {
             </PublicRoute>
           } />
           <Route path="/admin/reviews" element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={['Admin']}>
               <AdminReviews />
           </ProtectedRoute>
           } />
           <Route path="/order-tracking/:id" element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['Customer']}>
                   <OrderTracking />
               </ProtectedRoute>
           } />
@@ -204,71 +193,71 @@ function App() {
           {/* Protected Routes - Login required */}
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Customer']}>
               <Checkout />
             </ProtectedRoute>
           } />
           <Route path="/order-confirmation/:id" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Customer']}>
               <OrderConfirmation />
             </ProtectedRoute>
           } />
           <Route path="/order-history" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Customer']}>
               <OrderHistory />
             </ProtectedRoute>
           } />
           <Route path="/product/:id/review" element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['Customer']}>
                   <ReviewForm />
               </ProtectedRoute>
           } />
           <Route path="/order-detail/:id" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Customer']}>
               <OrderDetail />
             </ProtectedRoute>
           } />
 
           {/* Vendor Routes */}
           <Route path="/vendor/products" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Vendor']}>
               <VendorProducts />
             </ProtectedRoute>
           } />
           <Route path="/vendor/orders" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Vendor']}>
               <VendorOrders />
             </ProtectedRoute>
           } />
           <Route path="/vendor/revenue" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Vendor']}>
               <VendorRevenue />
             </ProtectedRoute>
           } />
 
           {/* Admin Routes */}
           <Route path="/admin/vendors" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Admin']}>
               <AdminVendors />
             </ProtectedRoute>
           } />
           <Route path="/admin/categories" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Admin']}>
               <AdminCategories />
             </ProtectedRoute>
           } />
           <Route path="/admin/reports" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Admin']}>
               <AdminReports />
             </ProtectedRoute>
           } />
           <Route path="/admin/orders" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Admin']}>
               <AdminOrders />
             </ProtectedRoute>
           } />
           <Route path="/admin/disputes" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Admin']}>
               <AdminDisputes />
             </ProtectedRoute>
           } />
@@ -280,17 +269,17 @@ function App() {
             </ProtectedRoute>
           } />
           <Route path="/admin-dashboard" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Admin']}>
               <AdminDashboard />
             </ProtectedRoute>
           } />
           <Route path="/vendor-dashboard" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Vendor']}>
               <VendorDashboard />
             </ProtectedRoute>
           } />
           <Route path="/customer-dashboard" element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['Customer']}>
               <CustomerDashboard />
             </ProtectedRoute>
           } />
