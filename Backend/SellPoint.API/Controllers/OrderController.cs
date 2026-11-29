@@ -97,7 +97,7 @@ public async Task<IActionResult> GetOrderTracking(int id)
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
 
-                var userType = GetCurrentUserType();
+                var userType = User.FindFirst("userType")?.Value;
                 if (userType != "Customer" && userType != "Vendor")
                     return Forbid();
 
