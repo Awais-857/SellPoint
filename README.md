@@ -62,11 +62,15 @@ The backend reads its database connection string from
 `ConnectionStrings:DefaultConnection` and its JWT signing key from `Jwt:Key`.
 Do not put credentials or signing keys in tracked `appsettings.json` files.
 
+The backend project already has a `UserSecretsId` configured in its project file,
+so you do not need to initialize User Secrets again after cloning this repository.
+If you are setting this up in a different project that does not have a
+`UserSecretsId`, run `dotnet user-secrets init` once from that project directory.
+
 From the backend project directory:
 
 ```powershell
 cd Backend/SellPoint.API
-dotnet user-secrets init
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "YOUR_SQL_SERVER_CONNECTION_STRING"
 dotnet user-secrets set "Jwt:Key" "YOUR_RANDOM_SECRET_KEY_AT_LEAST_32_CHARACTERS_LONG"
 dotnet restore
@@ -74,7 +78,7 @@ dotnet run
 ```
 
 Replace both placeholder values locally. Do not commit them or paste them into issues or chat.
-User Secrets are stored outside the repository on your development machine and are loaded automatically in Development after `dotnet user-secrets init`.
+User Secrets are stored outside the repository on your development machine and are loaded automatically in Development because the project has a `UserSecretsId`.
 
 For Windows Authentication, a connection string commonly uses
 `Trusted_Connection=True`; the backend process must have permission to access the SQL Server.
