@@ -8,7 +8,7 @@ import styles from './Auth.module.css';
 import { mergeGuestCartToServer } from '../services/cartHelper';
 
 function Login() {
-    const isResetEnabled = process.env.REACT_APP_ENABLE_PASSWORD_RESET === 'true';
+    const isResetEnabled = import.meta.env.VITE_ENABLE_PASSWORD_RESET === 'true';
     const [formData, setFormData] = useState({
         usernameOrEmail: '',
         password: ''
