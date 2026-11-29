@@ -50,5 +50,5 @@ jobs:
       - name: Build frontend
         working-directory: Frontend/sellpoint-react
         env:
-          REACT_APP_DATA_MODE: demo
+          VITE_DATA_MODE: demo
         run: npm run build
