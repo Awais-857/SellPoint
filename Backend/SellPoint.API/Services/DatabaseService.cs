@@ -618,15 +618,41 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
     return null;
 }
 
-        public async Task<List<OrderItem>> GetOrderItems(int orderId)
+        public async Task<List<OrderItem>> GetOrderItems(int orderId, int userId, string userType)
         {
             var items = new List<OrderItem>();
+
+            // Customers can see every item in their own order. Vendors can see
+            // only the items assigned to their vendor account.
+            const string query = @"
+                SELECT
+                    oi.OrderItemID,
+                    oi.ProductID,
+                    p.ProductName,
+                    oi.Quantity,
+                    oi.UnitPrice,
+                    oi.TotalPrice,
+                    oi.ItemStatus,
+                    vp.BusinessName AS VendorName
+                FROM OrderItems oi
+                INNER JOIN Orders o ON oi.OrderID = o.OrderID
+                INNER JOIN Products p ON oi.ProductID = p.ProductID
+                INNER JOIN VendorProfiles vp ON oi.VendorID = vp.UserID
+                WHERE o.OrderID = @OrderID
+                  AND (
+                      (@UserType = 'Customer' AND o.CustomerID = @UserID)
+                      OR
+                      (@UserType = 'Vendor' AND oi.VendorID = @UserID)
+                  );";
+
             using (SqlConnection conn = new SqlConnection(_connectionString))
-            using (SqlCommand cmd = new SqlCommand("sp_GetOrderItems", conn))
+            using (SqlCommand cmd = new SqlCommand(query, conn))
             {
-                cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@OrderID", orderId);
+                cmd.Parameters.AddWithValue("@UserID", userId);
+                cmd.Parameters.AddWithValue("@UserType", userType);
                 await conn.OpenAsync();
+
                 using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
@@ -645,6 +671,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                     }
                 }
             }
+
             return items;
         }
 
@@ -665,11 +692,19 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
 
         public async Task<bool> Reorder(int orderId, int userId)
         {
-            var items = await GetOrderItems(orderId);
+            // Reorder is a customer action. The ownership filter in GetOrderItems
+            // ensures that items from another customer's order are never added.
+            var items = await GetOrderItems(orderId, userId, "Customer");
+            if (items.Count == 0)
+            {
+                return false;
+            }
+
             foreach (var item in items)
             {
                 await AddToCart(userId, item.ProductId, item.Quantity);
             }
+
             return true;
         }
 
