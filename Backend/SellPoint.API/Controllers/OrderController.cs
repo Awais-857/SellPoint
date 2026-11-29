@@ -97,8 +97,14 @@ public async Task<IActionResult> GetOrderTracking(int id)
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
 
-                var items = await _databaseService.GetOrderItems(id);
-                return Ok(items);
+                var userType = GetCurrentUserType();
+                if (userType != "Customer" && userType != "Vendor")
+                    return Forbid();
+
+                var items = await _databaseService.GetOrderItems(id, userId, userType);
+                return items.Count == 0
+                    ? NotFound(new { message = "Order not found" })
+                    : Ok(items);
             }
             catch (Exception ex)
             {
