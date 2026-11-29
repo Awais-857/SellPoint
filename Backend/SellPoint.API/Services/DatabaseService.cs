@@ -692,11 +692,19 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
 
         public async Task<bool> Reorder(int orderId, int userId)
         {
-            var items = await GetOrderItems(orderId);
+            // Reorder is a customer action. The ownership filter in GetOrderItems
+            // ensures that items from another customer's order are never added.
+            var items = await GetOrderItems(orderId, userId, "Customer");
+            if (items.Count == 0)
+            {
+                return false;
+            }
+
             foreach (var item in items)
             {
                 await AddToCart(userId, item.ProductId, item.Quantity);
             }
+
             return true;
         }
 
