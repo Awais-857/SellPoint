@@ -1,8 +1,9 @@
+import { vi } from 'vitest';
 import { demoCatalogService } from './catalogService';
 import { getDemoState } from '../demo/demoStorage';
 
-jest.mock('../demo/demoStorage', () => ({
-  getDemoState: jest.fn()
+vi.mock('../demo/demoStorage', () => ({
+  getDemoState: vi.fn()
 }));
 
 const demoState = {
