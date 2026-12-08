@@ -67,6 +67,7 @@ export function DemoCustomerReturns() {
     {requests.length ? <div className="demo-return-list">{requests.map(request=><article key={request.returnId}>
       <div className="demo-return-card-heading"><div><strong>{request.productName}</strong><small>Return #{request.returnId} · Order #{request.orderId} · {dateLabel(request.createdAt)}</small></div><Status value={request.status}/></div>
       <p>{request.quantity} of {request.purchasedQuantity} · Refund amount {money(request.refundAmount)} · {request.vendorName}</p><p className="demo-return-reason">Reason: {request.reason}</p>
+      {request.refundStatus === 'Awaiting cash collection' && <p className="demo-return-notice">The return is approved. Its simulated refund will be recorded after the cash-on-delivery payment is collected.</p>}
       {request.refundStatus === 'Simulated refund recorded' && <p className="demo-return-message">Simulated refund recorded: {money(request.refundAmount)}. No payment was transferred.</p>}
       {request.status === 'Rejected' && <button className="demo-return-secondary" onClick={()=>escalate(request)}>Escalate to admin</button>}
       {request.vendorDecision?.notes && <small>Vendor note: {request.vendorDecision.notes}</small>}
@@ -88,13 +89,14 @@ export function DemoVendorReturns() {
       setMessage(`Return #${request.returnId} ${decision.toLowerCase()}.`); setError('');
     } catch (e) { setError(e.message); }
   };
-  return <ReturnPage role="Vendor" title="Return requests" description="Review only returns for products sold by your store. Approvals record a simulated refund; choose whether the returned stock can be resold.">
+  return <ReturnPage role="Vendor" title="Return requests" description="Review only returns for products sold by your store. Approved returns record a simulated refund once payment is available; choose whether the returned stock can be resold.">
     {message && <p className="demo-return-message" role="status">{message}</p>}{error && <p className="demo-return-error" role="alert">{error}</p>}
     {requests.length ? <div className="demo-return-list">{requests.map(request=><article key={request.returnId}>
       <div className="demo-return-card-heading"><div><strong>{request.productName}</strong><small>Return #{request.returnId} · Order #{request.orderId} · {request.customerName}</small></div><Status value={request.status}/></div>
       <p>{request.quantity} of {request.purchasedQuantity} · {request.variantName || 'Standard item'} · Refund {money(request.refundAmount)}</p><p className="demo-return-reason">Customer reason: {request.reason}</p>
       {request.status === 'Pending Vendor Review' && <><label className="demo-return-label">Decision notes<textarea rows="2" value={notes[request.returnId] || ''} onChange={e=>setNotes({...notes,[request.returnId]:e.target.value})}/></label><label className="demo-return-check"><input type="checkbox" checked={Boolean(restock[request.returnId])} onChange={e=>setRestock({...restock,[request.returnId]:e.target.checked})}/> Returned item is resellable; restore stock to the purchased variant</label><div className="demo-return-actions"><button className="demo-return-primary" onClick={()=>decide(request,'Approved')}>Approve & record refund</button><button className="demo-return-danger" onClick={()=>decide(request,'Rejected')}>Reject request</button></div></>}
       {request.vendorDecision?.notes && <small>Vendor note: {request.vendorDecision.notes}</small>}
+      {request.refundStatus === 'Awaiting cash collection' && <p className="demo-return-notice">Approved. Refund will be recorded after cash collection.</p>}
       {request.refundStatus === 'Simulated refund recorded' && <p className="demo-return-message">Simulated refund recorded: {money(request.refundAmount)}.</p>}
     </article>)}</div> : <p className="demo-return-empty">No return requests have been submitted to this store.</p>}
   </ReturnPage>;
@@ -115,7 +117,7 @@ export function DemoAdminReturns() {
     } catch (e) { setError(e.message); }
   };
   return <ReturnPage role="Admin" title="Return escalations" description="Review customer escalations after a vendor rejection and record the marketplace's final decision.">
-    <div className="demo-return-notice">Only escalated requests can be decided here. An approved request records a simulated refund; no payment provider is contacted.</div>
+    <div className="demo-return-notice">Only escalated requests can be decided here. Approved returns record a simulated refund when payment is available; COD refunds wait for cash collection. No payment provider is contacted.</div>
     {message && <p className="demo-return-message" role="status">{message}</p>}{error && <p className="demo-return-error" role="alert">{error}</p>}
     {escalated.length ? <div className="demo-return-list">{escalated.map(request=><article key={request.returnId}>
       <div className="demo-return-card-heading"><div><strong>{request.productName}</strong><small>Return #{request.returnId} · Order #{request.orderId} · {request.customerName}</small></div><Status value={request.status}/></div>
