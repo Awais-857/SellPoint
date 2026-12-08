@@ -104,4 +104,29 @@ describe('demoVendorService', () => {
     const cancelled = getVendorRevenue({ ...state, orders: [{ ...order, orderStatus: 'Cancelled' }] }, 101);
     expect(cancelled.summary.totalSales).toBe(0);
   });
+
+  test('blocks suspended vendors from changing products or order items', () => {
+    const suspendedState = { ...state, vendors: [{ ...vendor, isActive: false }] };
+    expect(() => toggleVendorProduct(suspendedState, 101, 1001)).toThrow(/not approved/);
+    expect(() => deleteVendorProduct(suspendedState, 101, 1001)).toThrow(/not approved/);
+    expect(() => updateVendorOrderItemStatus(suspendedState, 101, 8001, 'Shipped')).toThrow(/not approved/);
+  });
+
+  test('prevents deleting products referenced by past orders or returns', () => {
+    expect(() => deleteVendorProduct(state, 101, 1001)).toThrow(/order or return history/);
+    const unusedProductState = { ...state, orders: [] };
+    expect(deleteVendorProduct(unusedProductState, 101, 1001).products).toHaveLength(0);
+    const returnedProductState = { ...unusedProductState, returnRequests: [{ returnId: 1, productId: 1001 }] };
+    expect(() => deleteVendorProduct(returnedProductState, 101, 1001)).toThrow(/order or return history/);
+  });
+
+  test('calculates average order value using only revenue-eligible orders', () => {
+    const extraOrders = [
+      { ...order, orderId: 5002, orderStatus: 'Cancelled' },
+      { ...order, orderId: 5003, paymentStatus: 'Refunded' }
+    ];
+    const revenue = getVendorRevenue({ ...state, orders: [order, ...extraOrders] }, 101);
+    expect(revenue.summary.totalSales).toBe(100);
+    expect(revenue.summary.averageOrderValue).toBe(100);
+  });
 });
