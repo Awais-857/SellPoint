@@ -6,6 +6,7 @@ import styles from './ProductDetail.module.css';
 import { addToCart } from '../services/cartHelper';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import { DemoWishlistButton } from '../demo/DemoWishlistPages';
+import DemoThemeToggle from '../demo/DemoThemeToggle';
 
 function ProductDetail() {
     const { id } = useParams();
@@ -172,7 +173,8 @@ function ProductDetail() {
                         </button>
                       </span>
                     )}
-                    <span onClick={() => navigate(IS_DEMO_MODE ? '/demo/workspace' : '/dashboard')}>My Account</span>
+                    <span onClick={() => navigate(IS_DEMO_MODE ? '/customer/profile' : '/dashboard')}>My Account</span>
+                    {IS_DEMO_MODE && <DemoThemeToggle />}
                 </div>
             </div>
 
