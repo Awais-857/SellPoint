@@ -1,0 +1,60 @@
+/* CustomerLayout — Customer-facing storefront layout.
+   - Header with logo, search, account, wishlist, cart
+   - Promo banner, categories, featured products, coupons, vendors, recent products, footer
+   - Responsive: desktop / tablet / mobile (drawer nav, stacked cards)
+   - Uses SellPoint design tokens.
+*/
+.sp-customer-layout {
+  // Topbar is position-fixed in the JS; this ensures content doesn't overlap
+  // when the topbar is present.
+  // marginTop will be set by the topbar's fixed positioning via --sp-header-height if needed.
+}
+
+.sp-customer-content {
+  // On desktop with sidebar shown, pad from sidebar
+  // On mobile, full width
+  width: 100%;
+  minHeight: calc(100vh - 72px);
+  transition: background-color var(--sp-transition-normal, 220ms ease);
+}
+
+.sp-customer-footer {
+  padding: var(--sp-space-6, 2rem) var(--sp-space-5, 1.25rem);
+  background: var(--sp-surface, #ffffff);
+  borderTop: 1px solid var(--sp-border-strong, #cbd5e1);
+  marginTop: auto;
+}
+
+.sp-footer-grid {
+  display: grid;
+  gridTemplateColumns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-space-4, 1rem);
+  marginBottom: var(--sp-space-4, 1rem);
+}
+
+.sp-footer-link {
+  color: var(--sp-text-muted, #64748b);
+  fontSize: var(--sp-text-sm, 0.875rem);
+  textDecoration: none;
+  transition: color var(--sp-transition-fast, 150ms ease);
+}
+
+.sp-footer-link:hover {
+  color: var(--sp-color-primary, #2563eb);
+}
+
+.sp-footer-legal {
+  paddingTop: var(--sp-space-3, 1rem);
+  marginTop: var(--sp-space-3, 1rem);
+  borderTop: 1px solid var(--sp-border-strong, #cbd5e1);
+  fontSize: var(--sp-text-xs, 0.75rem);
+  color: var(--sp-text-muted, #64748b);
+  fontWeight: 500;
+}
+
+/* Responsive: stacked grid on mobile */
+@media (max-width: 640px) {
+  .sp-footer-grid {
+    gridTemplateColumns: 1fr;
+  }
+}

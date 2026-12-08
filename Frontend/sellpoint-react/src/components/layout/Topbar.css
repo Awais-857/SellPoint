@@ -1,0 +1,105 @@
+/* Topbar — Page toolbar with page context, notifications, account menu, theme switcher.
+   Uses SellPoint design tokens.
+*/
+.sp-topbar {
+  display: flex;
+  alignItems: flex-start;
+  justify-content: space-between;
+  padding: var(--sp-space-4, 1rem) var(--sp-space-5, 1.25rem);
+  background: var(--sp-surface, #ffffff);
+  borderBottom: 1px solid var(--sp-border-strong, #cbd5e1);
+  color: var(--sp-text, #0f172a);
+  flexWrap: wrap;
+  gap: var(--sp-space-4, 1rem);
+}
+
+.sp-topbar-title {
+  margin: 0;
+  fontSize: clamp(25px, 3vw, 34px);
+  fontWeight: 800;
+  letterSpacing: -1.4px;
+  color: var(--sp-text, #0f172a);
+}
+
+.sp-topbar-subtitle {
+  margin: var(--sp-space-2, 0.5rem) 0 0 0;
+  fontSize: var(--sp-text-xs, 0.75rem);
+  fontWeight: 800;
+  letterSpacing: 1.2px;
+  color: var(--sp-color-primary, #2563eb);
+}
+
+.sp-topbar-right {
+  display: flex;
+  alignItems: center;
+  gap: var(--sp-space-4, 1rem);
+  flexWrap: wrap;
+}
+
+.sp-topbar-notification {
+  display: inline-flex;
+  alignItems: center;
+  gap: var(--sp-space-1, 0.25rem);
+  color: var(--sp-color-primary, #2563eb);
+  fontSize: var(--sp-text-sm, 0.875rem);
+  cursor: pointer;
+}
+
+.sp-topbar-notification-count {
+  minWidth: 1.5rem;
+  height: 1.5rem;
+  marginLeft: var(--sp-space-1, 0.25rem);
+  borderRadius: 999px;
+  background: var(--sp-color-danger, #b91c1c);
+  color: var(--sp-color-primary-foreground, #ffffff);
+  fontSize: var(--sp-text-xs, 0.75rem);
+  fontWeight: 600;
+  display: flex;
+  alignItems: center;
+  justifyContent: center;
+}
+
+.sp-topbar-theme-switcher {
+  padding: var(--sp-space-2, 0.5rem) var(--sp-space-3, 1rem);
+  border: 1px solid var(--sp-border, #e2e8f0);
+  borderRadius: var(--sp-radius-md, 0.625rem);
+  background: var(--sp-surface, #ffffff);
+  color: var(--sp-text, #0f172a);
+  fontSize: var(--sp-text-sm, 0.875rem);
+  fontWeight: 600;
+  cursor: pointer;
+  transition: border-color var(--sp-transition-fast, 150ms ease),
+    background var(--sp-transition-fast, 150ms ease);
+}
+
+.sp-topbar-theme-switcher:hover {
+  borderColor: var(--sp-color-primary, #2563eb);
+}
+
+.sp-topbar-theme-switcher:focus-visible {
+  outline: 3px solid var(--sp-color-primary-soft, #dbeafe);
+  outlineOffset: 2px;
+}
+
+.sp-topbar-logout {
+  padding: var(--sp-space-2, 0.5rem) var(--sp-space-3, 1rem);
+  border: 1px solid var(--sp-danger-soft, #fee2e2);
+  borderRadius: var(--sp-radius-md, 0.625rem);
+  background: var(--sp-danger-soft, #fee2e2);
+  color: var(--sp-color-danger, #b91c1c);
+  fontSize: var(--sp-text-sm, 0.875rem);
+  fontWeight: 600;
+  cursor: pointer;
+  transition: background var(--sp-transition-fast, 150ms ease),
+    color var(--sp-transition-fast, 150ms ease);
+}
+
+.sp-topbar-logout:hover {
+  background: var(--sp-color-danger, #b91c1c);
+  color: var(--sp-color-primary-foreground, #ffffff);
+}
+
+.sp-topbar-logout:focus-visible {
+  outline: 3px solid var(--sp-color-primary-soft, #dbeafe);
+  outlineOffset: 2px;
+}

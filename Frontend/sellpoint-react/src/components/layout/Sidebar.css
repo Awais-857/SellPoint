@@ -1,0 +1,110 @@
+/* Sidebar — Collapsible icons-only sidebar with tooltips.
+   Uses SellPoint design tokens from tokens.css / themes.css.
+   Part of the DashboardLayout and CustomerLayout systems.
+*/
+.sp-sidebar {
+  width: var(--sp-sidebar-expanded-width, 16rem);
+  flex-shrink: 0;
+  border-right: 1px solid var(--sp-border-strong, #cbd5e1);
+  background: var(--sp-surface, #ffffff);
+  transition: width var(--sp-transition-normal, 220ms ease),
+    background var(--sp-transition-normal, 220ms ease);
+}
+
+.sp-sidebar.is-collapsed {
+  width: var(--sp-sidebar-collapsed-width, 4.5rem);
+}
+
+.sp-sidebar-heading {
+  padding: var(--sp-space-3, 1rem) var(--sp-space-4, 1rem);
+  color: var(--sp-text-muted, #64748b);
+  fontSize: var(--sp-text-xs, 0.75rem);
+  fontWeight: 600;
+  letterSpacing: 1px;
+  textTransform: uppercase;
+  whiteSpace: nowrap;
+}
+
+.sp-sidebar-nav {
+  display: grid;
+  gap: var(--sp-space-2, 0.5rem);
+}
+
+.sp-sidebar-nav-button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-space-2, 0.5rem);
+  padding: var(--sp-space-3, 1rem) var(--sp-space-4, 1rem);
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--sp-text, #0f172a);
+  font: inherit;
+  fontSize: var(--sp-text-sm, 0.875rem);
+  fontWeight: 500;
+  textAlign: left;
+  whiteSpace: nowrap;
+  cursor: pointer;
+  transition: background var(--sp-transition-fast, 150ms ease),
+    color var(--sp-transition-fast, 150ms ease);
+}
+
+.sp-sidebar-nav-button:hover:not(.active) {
+  background: var(--sp-surface-muted, #f1f5f9);
+  color: var(--sp-text, #0f172a);
+}
+
+.sp-sidebar-nav-button.active {
+  color: var(--sp-color-primary, #2563eb);
+  fontWeight: 600;
+}
+
+.sp-sidebar-nav-button.icon-only {
+  padding: var(--sp-space-2, 0.5rem) var(--sp-space-3, 1rem);
+}
+
+.sp-sidebar-nav-button.icon-only .sp-sidebar-nav-text {
+  display: none;
+  visibility: hidden;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.sp-sidebar-nav-icon {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+}
+
+.sp-sidebar-footer {
+  padding: var(--sp-space-3, 1rem) var(--sp-space-4, 1rem);
+  borderTop: 1px solid var(--sp-border-strong, #cbd5e1);
+  display: flex;
+  flexDirection: column;
+  gap: var(--sp-space-2, 0.5rem);
+}
+
+@media (max-width: 768px) {
+  .sp-sidebar {
+    position: fixed;
+    top: 72px;
+    left: 0;
+    bottom: 0;
+    width: min(290px, 84vw);
+    transform: translateX(-105%);
+    zIndex: 42;
+    transition: transform var(--sp-transition-normal, 220ms ease);
+  }
+
+  .sp-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .sp-sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--sp-overlay, rgb(2 6 23 / 72%));
+    zIndex: 41;
+  }
+}

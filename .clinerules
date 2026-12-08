@@ -1,0 +1,74 @@
+# SellPoint — Agent Rules (branch: portfolio-demo → main)
+
+Final Year Project: multi-vendor marketplace. Backend = .NET 10 + SQL Server. Frontend = React 19 + Vite.
+Goal: polish the demo for portfolio review without changing business logic.
+
+## 0. Hard Constraints
+- `/Backend` is FEATURE-FROZEN — read it to copy contracts, never edit it.
+- Only `/Frontend/sellpoint-react` and `/docs` may change.
+- NEVER commit secrets or `.env*` / `appsettings*.json`; never push to `main` without explicit approval.
+- Preserve all existing functionality and business logic. Presentation work only.
+
+## 1. Design System (source of truth: @docs/DESIGN_SYSTEM.md)
+- Primary `#2563EB`; hover `#1D4ED8`; active `#1E40AF`; soft `#DBEAFE`.
+- Text: `#0F172A` (headings), `#334155`, muted `#64748B`. Surfaces: `#FFFFFF`, bg `#F8FAFC`, muted `#F1F5F9`. Borders `#E2E8F0`, `#CBD5E1`; `#94A3B8` for low-emphasis.
+- Semantic: success `#15803D`, warning `#B45309`, danger `#B91C1C`, info `#1D4ED8` (use existing `--sp-color-*-soft` variants for badge backgrounds).
+- Font: Inter only (`--sp-font-sans`). Scale: page 24–30 / section 18–20 / card 15–16 / body 14–15 / secondary 12–13 px; page headings semibold.
+- Spacing: 4px scale only — 4, 8, 12, 16, 20, 24, 32, 40, 48 (`--sp-space-*`). No arbitrary values.
+- Icons: Lucide React ONLY. No other icon libraries, no emoji-as-icon, no inline SVG duplicating a Lucide icon.
+- Badges: use `src/components/common/StatusBadge.jsx` semantic tones (see §4). Never add ad-hoc status colors.
+- Themes: light (default) + dark via `data-theme` on `:root`; all colors from `src/styles/tokens.css` + `themes.css`. Never invert colors or hardcode hex inside components.
+- Sidebar (Vendor/Admin): collapsible, starts expanded, icons-only when collapsed with tooltips, obvious toggle; persist preference via `localStorage`. Different nav items per role.
+- Topbar: page context, notifications (if supported), account menu, theme switcher.
+- Customer storefront: header (logo, search, account, wishlist, cart), promo banner, categories, featured/popular products, coupons, featured vendors, recently added, footer.
+- Responsive: desktop / tablet / mobile — drawer nav, stacked cards, horizontally scrollable tables, modals fit viewport.
+
+## 2. Backend ↔ Frontend Schema Parity (ZERO DRIFT)
+- API ingress: `api/[controller]` → `Auth`, `Vendor`, `Admin`, `Cart`, `Category`, `Order`, `Product`, `Profile`, `Review`, `Address`. Auth = JWT Bearer; role claim `ClaimTypes.Role` + `userType`; `Admin` guarded by `[Authorize(Roles="Admin")]`.
+- Demo Mode data in `src/demo/demoSeedData.js` must mirror `/Backend/SellPoint.API/Models/*` exactly: same JSON property names, casing, enum-ish string values, and object nesting. When unsure, read the C# model first.
+- Golden property names (do not rename): `userId`, `vendorId`, `productId`, `orderId`, `orderItemId`, `categoryId`, `addressId`, `reviewId`, `disputeId`, `paymentId`, `couponId`, `firstName`, `lastName`, `businessName`, `ownerName`, `taxId`, `userType`, `orderStatus`, `paymentStatus`, `approvalStatus`, `moderationStatus`, `itemStatus`, `refundStatus`, `isActive`, `isDefault`, `discountPercent`, `stockQuantity`, `unitPrice`, `itemTotal`, `totalAmount`, `createdAt`, `orderDate`.
+- Roles: `Customer`, `Vendor`, `Admin` (exact casing).
+- Status values (exact strings): approval `Approved|Pending|Rejected`; order/item `Delivered|Processing|Shipped|Cancelled|Pending`; payment `Paid|Pending|Failed|Refunded`; review `Approved|Pending|Rejected`; dispute `Open|Under Review|Resolved`.
+- API Mode and Demo Mode must render through the SAME components. Differences live only in the data layer (`src/services/*` vs `src/demo/*`). Never fork a page per mode.
+
+## 3. Demo Mode UX (Vercel deployment)
+- Unobtrusive Demo Mode indicator (small banner or badge, never blocking the storefront).
+- Fictional-data notice stating: demo data is fictional, changes are temporary, orders/checkout simulated, no real payments or shipping.
+- Role switcher: Customer / Vendor / Admin, respecting per-role routes and guard behavior (no bypassing restrictions).
+- "Reset Demo" action: easy to find, asks for confirmation, restores seed data and clears temporary changes (reuse `clearDemoStorage` / `resetDemoState` from `src/demo/demoStorage.js`).
+- Everything must build correctly with `VITE_DATA_MODE=demo` AND `api`; no runtime errors when `VITE_API_URL` is unset in demo mode.
+
+## 4. Status → Badge Tone Map (see `StatusBadge.jsx`)
+- success: Approved, Delivered, Paid, Active, Completed, Resolved, Accepted
+- warning: Pending, Processing, Under Review, Reviewing
+- info: Shipped, Published, Refunded
+- danger: Rejected, Failed, Cancelled/Canceled, Declined
+- neutral: Draft, Inactive, Archived
+- Badge tone is visual only — never mutate backend status strings to change color.
+
+## 5. Execution Discipline
+- Work in SMALL SLICES: one component or page per change; stop at green build before continuing.
+- REUSE existing shared code: `src/components/common/*` (`Button`, `Card`, `Alert`, `EmptyState`, `PageHeading`, `DataTable`, `StatusBadge`), `src/theme/ThemeProvider.jsx`, `src/config/appConfig.js`. Extract a shared component only when real duplication appears — no mass refactor.
+- Follow the DESIGN_SYSTEM §12 target structure when adding layout files (`src/components/layout/`: `CustomerLayout`, `DashboardLayout`, `Sidebar`, `Topbar`) — create only what a task needs.
+- After EVERY UI change: run `npm run build` inside `Frontend/sellpoint-react` and require ZERO errors; also run `npm test` (Vitest) when touching services/components that have tests.
+- Validate keyboard access, visible focus states, ARIA labels on icon-only controls, contrast, and responsive layouts before calling a task done.
+- Do not add dependencies, restructure folders, or touch config beyond the task scope without approval.
+
+## 6. Layout Map (reference)
+```
+Backend/SellPoint.API/            # frozen
+  Controllers/  Auth, Vendor, Admin, Order, Product, Cart, Category, Profile, Review, Address
+  Models/       User, OrderModels, AdminModels, RequestModels, UserProfile, LoginModel,
+                LoginResponse, RegisterModel, ForgotPasswordModel, ResetPasswordModel
+  Services/DatabaseService.cs
+Frontend/sellpoint-react/src/
+  components/       Admin*, Vendor*, Customer*, Login, Register, Cart, Checkout, Product*, ...
+  components/common/ ui.jsx (Button, Card, Alert, EmptyState, PageHeading, DataTable), StatusBadge
+  demo/             demoSeedData.js (shape source of truth), demoStorage.js, demoProvider.jsx,
+                    DemoPortal, Demo*Pages, Demo*Service (localStorage demo layer)
+  services/         api.js (axios client), catalogService.js, cartHelper.js (API layer)
+  config/appConfig.js  IS_DEMO_MODE, API_BASE_URL
+  styles/           tokens.css, themes.css
+  theme/ThemeProvider.jsx
+```
+- **Windows Paths & Commands:** This workspace path contains spaces. Always use relative paths (`cd Frontend/sellpoint-react && npm run build`) or wrap full paths in double quotes (`"..."`).

@@ -29,6 +29,7 @@ import ReviewForm from './components/ReviewForm';
 import AdminReviews from './components/AdminReviews';
 import OrderTracking from './components/OrderTracking';
 import ProtectedRoute from './components/ProtectedRoute';
+import { DemoModeBanner } from './components/DemoModeBanner';
 import './App.css';
 import { IS_DEMO_MODE } from './config/appConfig';
 import { DemoProvider, useDemo } from './demo/DemoProvider';
@@ -102,6 +103,7 @@ function App() {
       <BrowserRouter>
         <DemoProvider>
           <div className="App">
+            <DemoModeBanner />
             <Routes>
               <Route path="/demo" element={<DemoPortal />} />
               <Route path="/demo/workspace" element={<DemoWorkspace />} />
