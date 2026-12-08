@@ -10,6 +10,7 @@ import {
   updateDemoCustomerProfile
 } from './demoCustomerAccountService';
 import './demoCustomer.css';
+import DemoThemeToggle from './DemoThemeToggle';
 
 const emptyAddress = { label: 'Home', recipientName: '', phone: '', addressLine1: '', addressLine2: '', city: '', state: '', zipCode: '', country: 'Pakistan', isDefault: false };
 
@@ -23,6 +24,7 @@ function AccountHeader() {
       <button onClick={() => navigate('/wishlist')}>Wishlist</button>
       <button onClick={() => navigate('/order-history')}>My orders</button>
       <button onClick={() => navigate('/customer/profile')}>My account</button>
+      <DemoThemeToggle />
     </nav>
   </header>;
 }
