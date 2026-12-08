@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import './demo.css';
 
@@ -10,12 +10,20 @@ const roles = [
 ];
 
 export function DemoPortal() {
-  const { session, demoState, beginSession } = useDemo();
+  const { session, demoState, beginSession, endSession } = useDemo();
   const [choosingVendor, setChoosingVendor] = useState(false);
   const [selectedVendorId, setSelectedVendorId] = useState('101');
   const navigate = useNavigate();
+  const location = useLocation();
+  const switchingRole = new URLSearchParams(location.search).get('switchRole') === '1';
 
-  if (session) return <Navigate to="/demo/workspace" replace />;
+  useEffect(() => {
+    if (!switchingRole) return;
+    if (session) endSession();
+    navigate('/demo', { replace: true });
+  }, [switchingRole, session, endSession, navigate]);
+
+  if (session && !switchingRole) return <Navigate to="/demo/workspace" replace />;
 
   const chooseRole = (role) => {
     if (role === 'Vendor') {
