@@ -68,7 +68,7 @@ function DemoCustomerRoute({ children }) {
   const { session } = useDemo();
 
   if (!session) return <Navigate to="/demo" replace />;
-  if (session.role !== 'Customer') return <Navigate to="/demo/workspace" replace />;
+  if (session.role !== 'Customer') return <Navigate to={session.role === 'Admin' ? '/admin-dashboard' : '/vendor-dashboard'} replace />;
 
   return children;
 }
@@ -83,7 +83,7 @@ function DemoVendorRoute({ children }) {
   const { session } = useDemo();
 
   if (!session) return <Navigate to="/demo" replace />;
-  if (session.role !== 'Vendor') return <Navigate to="/demo/workspace" replace />;
+  if (session.role !== 'Vendor') return <Navigate to={session.role === 'Admin' ? '/admin-dashboard' : '/products'} replace />;
 
   return children;
 }
@@ -92,7 +92,7 @@ function DemoAdminRoute({ children }) {
   const { session } = useDemo();
 
   if (!session) return <Navigate to="/demo" replace />;
-  if (session.role !== 'Admin') return <Navigate to="/demo/workspace" replace />;
+  if (session.role !== 'Admin') return <Navigate to={session.role === 'Vendor' ? '/vendor-dashboard' : '/products'} replace />;
 
   return children;
 }
