@@ -69,8 +69,8 @@ export function DemoAdminVendors() {
   const [filter,setFilter] = useState('All');
   const [message,setMessage] = useState('');
   const filtered = demoState.vendors.filter(v => filter === 'All' || v.status === filter || (filter === 'Suspended' && v.status === 'Approved' && !v.isActive));
-  const decide = (id,status) => { try { updateDemoState(updateVendorApproval(demoState,id,status)); setMessage(`Vendor ${status.toLowerCase()}.`); } catch(e) { setMessage(e.message); } };
-  const toggle = id => { try { updateDemoState(toggleVendorActive(demoState,id)); setMessage('Vendor status updated.'); } catch(e) { setMessage(e.message); } };
+  const decide = (id,status) => { try { updateDemoState(currentState => updateVendorApproval(currentState,id,status)); setMessage(`Vendor ${status.toLowerCase()}.`); } catch(e) { setMessage(e.message); } };
+  const toggle = id => { try { updateDemoState(currentState => toggleVendorActive(currentState,id)); setMessage('Vendor status updated.'); } catch(e) { setMessage(e.message); } };
   return <AdminPage active="vendors" eyebrow="SELLER ACCOUNTS" title="Vendor management" description="Review vendor applications and manage approved seller accounts.">
     <div className="demo-admin-toolbar"><div className="demo-admin-filter">{['All','Pending','Approved','Rejected','Suspended'].map(x=><button key={x} className={filter===x?'active':''} onClick={()=>setFilter(x)}>{x}</button>)}</div></div>
     {message && <p className="demo-admin-message" role="status">{message}</p>}
@@ -100,7 +100,7 @@ export function DemoAdminProducts() {
       }
     }
     try {
-      updateDemoState(moderateAdminProduct(demoState, productId, decision, reason));
+      updateDemoState(currentState => moderateAdminProduct(currentState, productId, decision, reason));
       setMessage(`Product ${decision.toLowerCase()}.`);
     } catch (error) {
       setMessage(error.message);
@@ -132,8 +132,8 @@ export function DemoAdminCategories() {
   const [showInactive,setShowInactive]=useState(true);
   const categories=demoState.categories.filter(c=>showInactive||c.isActive);
   const openEdit=c=>{setEditing(c.categoryId);setForm({categoryName:c.categoryName,description:c.description||''});setError('');setShowForm(true);};
-  const submit=e=>{e.preventDefault();try{updateDemoState(saveAdminCategory(demoState,form,editing));setForm(emptyCategory);setEditing(null);setShowForm(false);setError('');}catch(err){setError(err.message);}};
-  const toggle=id=>{try{updateDemoState(toggleCategoryActive(demoState,id));setError('');}catch(err){setError(err.message);}};
+  const submit=e=>{e.preventDefault();try{updateDemoState(currentState => saveAdminCategory(currentState,form,editing));setForm(emptyCategory);setEditing(null);setShowForm(false);setError('');}catch(err){setError(err.message);}};
+  const toggle=id=>{try{updateDemoState(currentState => toggleCategoryActive(currentState,id));setError('');}catch(err){setError(err.message);}};
   return <AdminPage active="categories" eyebrow="CATALOGUE STRUCTURE" title="Category management" description="Create and maintain categories used by customer product browsing and vendor listings.">
     <div className="demo-admin-toolbar"><button className="demo-admin-primary" onClick={()=>{setEditing(null);setForm(emptyCategory);setShowForm(true);}}>+ Add category</button><button onClick={()=>setShowInactive(v=>!v)}>{showInactive?'Show active only':'Show inactive too'}</button></div>
     {error&&<p className="demo-admin-error" role="alert">{error}</p>}
@@ -148,7 +148,7 @@ export function DemoAdminOrders() {
   const [selected,setSelected]=useState(null);
   const [message,setMessage]=useState('');
   const orders=demoState.orders.filter(o=>filter==='All'||o.orderStatus===filter).slice().sort((a,b)=>new Date(b.orderDate)-new Date(a.orderDate));
-  const change=(id,status)=>{try{updateDemoState(updateAdminOrderStatus(demoState,id,status));setSelected(null);setMessage('Order status updated.');}catch(e){setMessage(e.message);}};
+  const change=(id,status)=>{try{updateDemoState(currentState => updateAdminOrderStatus(currentState,id,status));setSelected(null);setMessage('Order status updated.');}catch(e){setMessage(e.message);}};
   return <AdminPage active="orders" eyebrow="MARKETPLACE FULFILMENT" title="Order management" description="View all marketplace orders and update their overall status.">
     <div className="demo-admin-filter">{['All','Pending','Processing','Shipped','Delivered','Cancelled'].map(x=><button key={x} className={filter===x?'active':''} onClick={()=>setFilter(x)}>{x}</button>)}</div>
     {message&&<p className="demo-admin-message" role="status">{message}</p>}
@@ -162,7 +162,7 @@ export function DemoAdminPayments() {
   const { demoState, updateDemoState } = useAdminState();
   const [message, setMessage] = useState('');
   const collectCash = orderId => {
-    try { updateDemoState(recordDemoCashCollection(demoState, orderId)); setMessage(`Cash collection recorded for order #${orderId}.`); }
+    try { updateDemoState(currentState => recordDemoCashCollection(currentState, orderId)); setMessage(`Cash collection recorded for order #${orderId}.`); }
     catch (error) { setMessage(error.message); }
   };
   const payments = (demoState.payments || []).slice().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -211,7 +211,7 @@ export function DemoAdminDisputes() {
   const [filter,setFilter]=useState('All');
   const disputes=demoState.disputes.filter(d=>filter==='All'||d.status===filter);
   const open=d=>{setSelected(d);setNotes(d.adminNotes||'');setStatus(d.status==='Open'?'Under Review':d.status);setError('');};
-  const save=()=>{try{updateDemoState(updateAdminDispute(demoState,selected.disputeId,status,notes));setSelected(null);setError('');}catch(e){setError(e.message);}};
+  const save=()=>{try{updateDemoState(currentState => updateAdminDispute(currentState,selected.disputeId,status,notes));setSelected(null);setError('');}catch(e){setError(e.message);}};
   return <AdminPage active="disputes" eyebrow="CUSTOMER & SELLER SUPPORT" title="Dispute management" description="Review reported order issues and record an administrative decision.">
     <div className="demo-admin-filter">{['All','Open','Under Review','Resolved','Rejected'].map(x=><button key={x} className={filter===x?'active':''} onClick={()=>setFilter(x)}>{x}</button>)}</div>
     {error&&<p className="demo-admin-error">{error}</p>}
@@ -231,7 +231,7 @@ export function DemoAdminReviews() {
       reason=window.prompt('Optional reason for rejecting this review:')||'';
     }
     try{
-      updateDemoState(moderateAdminReview(demoState,id,status,reason));
+      updateDemoState(currentState => moderateAdminReview(currentState,id,status,reason));
       setMessage(status==='Removed'?'Review removed from the public marketplace.':`Review ${status.toLowerCase()}.`);
     }catch(e){setMessage(e.message);}
   };
@@ -258,7 +258,7 @@ export function DemoAdminCoupons() {
   const save = event => {
     event.preventDefault();
     try {
-      updateDemoState(saveDemoCoupon(demoState, values, editingId));
+      updateDemoState(currentState => saveDemoCoupon(currentState, values, editingId));
       setMessage(editingId ? 'Coupon updated.' : 'Coupon created.');
       setValues(blank);
       setEditingId(null);
@@ -273,7 +273,7 @@ export function DemoAdminCoupons() {
     setMessage('');
   };
   const toggle = coupon => {
-    try { updateDemoState(toggleDemoCouponActive(demoState, coupon.couponId)); setMessage(`Coupon ${coupon.code} status updated.`); }
+    try { updateDemoState(currentState => toggleDemoCouponActive(currentState, coupon.couponId)); setMessage(`Coupon ${coupon.code} status updated.`); }
     catch (error) { setMessage(error.message); }
   };
   const coupons = (demoState.coupons || []).slice().sort((a,b) => a.code.localeCompare(b.code));
