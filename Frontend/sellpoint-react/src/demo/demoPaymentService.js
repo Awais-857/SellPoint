@@ -119,6 +119,16 @@ export const recordDemoCashCollection = (demoState, orderId, now = new Date()) =
     };
   });
 
+  const finalPayment = nextState.payments.find(item => Number(item.orderId) === Number(orderId));
+  if (finalPayment && ['Partially Refunded', 'Refunded'].includes(finalPayment.status)) {
+    nextState = {
+      ...nextState,
+      orders: nextState.orders.map(item => Number(item.orderId) === Number(orderId)
+        ? { ...item, paymentStatus: finalPayment.status }
+        : item)
+    };
+  }
+
   return nextState;
 };
 
