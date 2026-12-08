@@ -23,7 +23,10 @@ export function DemoPortal() {
     navigate('/demo', { replace: true });
   }, [switchingRole, session, endSession, navigate]);
 
-  if (session && !switchingRole) return <Navigate to="/demo/workspace" replace />;
+  if (session && !switchingRole) {
+    const destination = session.role === 'Admin' ? '/admin-dashboard' : session.role === 'Vendor' ? '/vendor-dashboard' : '/products';
+    return <Navigate to={destination} replace />;
+  }
 
   const chooseRole = (role) => {
     if (role === 'Vendor') {
@@ -31,16 +34,12 @@ export function DemoPortal() {
       return;
     }
     beginSession(role);
-    if (role === 'Customer') {
-      navigate('/products');
-    } else {
-      navigate('/demo/workspace');
-    }
+    navigate(role === 'Admin' ? '/admin-dashboard' : '/products');
   };
 
   const enterVendorDemo = () => {
     beginSession('Vendor', Number(selectedVendorId));
-    navigate('/demo/workspace');
+    navigate('/vendor-dashboard');
   };
 
   return (
@@ -72,7 +71,7 @@ export function DemoPortal() {
                 </option>
               ))}
             </select>
-            <button className="demo-secondary-button" onClick={enterVendorDemo}>Continue to vendor workspace</button>
+            <button className="demo-secondary-button" onClick={enterVendorDemo}>Continue to vendor dashboard</button>
           </div>
         )}
         <p className="demo-footnote">Demo changes are stored only in this browser and can be reset at any time.</p>
@@ -168,7 +167,10 @@ export function DemoWorkspace() {
 
         <div className="demo-workspace-footer">
           <p>Reset restores the original fictional sample data. It does not affect your real SellPoint account or backend.</p>
-          <button className="demo-reset-button" onClick={resetWorkspace}>Reset demo data</button>
+          <button className="demo-reset-button" onClick={() => {
+            const confirmed = window.confirm('Reset all temporary Demo Mode changes and restore the original sample data? This cannot be undone.');
+            if (confirmed) resetWorkspace();
+          }}>Reset demo data</button>
         </div>
       </section>
     </main>
