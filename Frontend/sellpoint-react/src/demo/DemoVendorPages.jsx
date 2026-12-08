@@ -24,6 +24,10 @@ function VendorHeader({ active }) {
   return <DemoDashboardChrome role="vendor" active={active} />;
 }
 
+export function VendorPage({ active, eyebrow, title, description, children, className = '' }) {
+  return <main className={`demo-vendor-page ${className}`.trim()}><VendorHeader active={active}/><section className="demo-vendor-content"><PageHeading eyebrow={eyebrow} title={title} description={description}/>{children}</section></main>;
+}
+
 function useVendorContext() {
   const { session, demoState, updateDemoState } = useDemo();
   const vendor = demoState.vendors.find(item => item.vendorId === session?.vendorId);
