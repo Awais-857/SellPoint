@@ -10,24 +10,11 @@ import {
   updateDemoCustomerProfile
 } from './demoCustomerAccountService';
 import './demoCustomer.css';
-import DemoThemeToggle from './DemoThemeToggle';
+import DemoCustomerHeader from './DemoCustomerHeader';
 
 const emptyAddress = { label: 'Home', recipientName: '', phone: '', addressLine1: '', addressLine2: '', city: '', state: '', zipCode: '', country: 'Pakistan', isDefault: false };
 
-function AccountHeader() {
-  const navigate = useNavigate();
-  return <header className="demo-shop-header">
-    <button className="demo-shop-brand" onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button>
-    <nav>
-      <button onClick={() => navigate('/products')}>Shop</button>
-      <button onClick={() => navigate('/cart')}>Cart</button>
-      <button onClick={() => navigate('/wishlist')}>Wishlist</button>
-      <button onClick={() => navigate('/order-history')}>My orders</button>
-      <button onClick={() => navigate('/customer/profile')}>My account</button>
-      <DemoThemeToggle />
-    </nav>
-  </header>;
-}
+function AccountHeader() { return <DemoCustomerHeader />; }
 
 export function DemoCustomerProfilePage() {
   const navigate = useNavigate();
@@ -49,7 +36,7 @@ export function DemoCustomerProfilePage() {
     <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>My profile</h1>
     <p className="demo-shop-muted">Manage the contact details used in your SellPoint demo account.</p>
     <div className="demo-account-layout">
-      <aside className="demo-shop-card demo-account-nav"><button className="active" onClick={() => navigate('/customer/profile')}>Profile details</button><button onClick={() => navigate('/customer/addresses')}>Saved addresses</button></aside>
+      <aside className="demo-shop-card demo-account-nav" aria-label="Customer account navigation"><button className="active" aria-current="page" onClick={() => navigate('/customer/profile')}>Profile</button><button onClick={() => navigate('/customer/addresses')}>Addresses</button><button onClick={() => navigate('/order-history')}>Orders</button><button onClick={() => navigate('/customer/reviews')}>Reviews</button><button onClick={() => navigate('/customer/returns')}>Returns</button></aside>
       <form className="demo-shop-card demo-account-form" onSubmit={save}>
         <h2>Personal information</h2>
         <label>Full name<input value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))} required maxLength="100" /></label>
@@ -92,7 +79,7 @@ export function DemoCustomerAddressesPage() {
     <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>Saved addresses</h1>
     <p className="demo-shop-muted">Keep delivery addresses ready for your next order.</p>
     <div className="demo-account-layout">
-      <aside className="demo-shop-card demo-account-nav"><button onClick={() => navigate('/customer/profile')}>Profile details</button><button className="active" onClick={() => navigate('/customer/addresses')}>Saved addresses</button></aside>
+      <aside className="demo-shop-card demo-account-nav" aria-label="Customer account navigation"><button onClick={() => navigate('/customer/profile')}>Profile</button><button className="active" aria-current="page" onClick={() => navigate('/customer/addresses')}>Addresses</button><button onClick={() => navigate('/order-history')}>Orders</button><button onClick={() => navigate('/customer/reviews')}>Reviews</button><button onClick={() => navigate('/customer/returns')}>Returns</button></aside>
       <section className="demo-account-main">
         {error && <p className="demo-shop-error" role="alert">{error}</p>}
         {feedback && <p className="demo-shop-feedback" role="status">{feedback}</p>}
