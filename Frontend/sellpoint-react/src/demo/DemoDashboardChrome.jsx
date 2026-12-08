@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import './DemoDashboardChrome.css';
 import { DemoNotificationCenter } from './DemoNotificationCenter';
+import DemoControls from './DemoControls';
 
 const navigation = {
   vendor: [
@@ -88,7 +89,7 @@ export function DemoDashboardChrome({ role, active }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { session, endSession, resetWorkspace } = useDemo();
+  const { session, endSession } = useDemo();
   const { theme, toggleTheme } = useTheme();
   const items = navigation[role] || [];
   const roleLabel = role === 'admin' ? 'Admin' : 'Vendor';
@@ -118,10 +119,7 @@ export function DemoDashboardChrome({ role, active }) {
           <span>Dashboard</span>
           <Icon name="chevron" size={15} />
         </button>
-        <button type="button" className="demo-dashboard-logout" onClick={leave} title="Switch demo role">
-          <Icon name="logout" size={17} />
-          <span>Switch role</span>
-        </button>
+        <DemoControls />
       </header>
       <aside className="demo-dashboard-sidebar" aria-label={`${roleLabel} navigation`}>
         <div className="demo-dashboard-sidebar-heading">{roleLabel} workspace</div>
@@ -134,14 +132,7 @@ export function DemoDashboardChrome({ role, active }) {
             </button>;
           })}
         </nav>
-        <div className="demo-dashboard-sidebar-footer">
-          <button type="button" onClick={() => { if (window.confirm('Reset all temporary Demo Mode changes and restore the original sample data? This cannot be undone.')) resetWorkspace(); }} title={collapsed ? 'Reset demo data' : undefined}>
-            <Icon name="return" /><span>Reset demo data</span>
-          </button>
-          <button type="button" onClick={leave} title={collapsed ? 'Switch role' : undefined}>
-            <Icon name="logout" /><span>Switch role</span>
-          </button>
-        </div>
+
       </aside>
       {mobileOpen && <button type="button" className="demo-dashboard-overlay" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <button type="button" className="demo-dashboard-collapse" onClick={() => setCollapsed(value => !value)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
