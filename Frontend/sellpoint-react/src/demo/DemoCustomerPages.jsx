@@ -69,10 +69,14 @@ export function DemoCheckout() {
     setPlacing(true);
     setError('');
     try {
-      const result = buildDemoOrder(demoState, session, items, selectedAddress, paymentMethod, appliedCoupon || '');
-      updateDemoState(result.nextState);
+      let createdOrder;
+      updateDemoState(currentState => {
+        const result = buildDemoOrder(currentState, session, items, selectedAddress, paymentMethod, appliedCoupon || '');
+        createdOrder = result.order;
+        return result.nextState;
+      });
       clearCart();
-      navigate(`/order-confirmation/${result.order.orderId}`);
+      navigate(`/order-confirmation/${createdOrder.orderId}`);
     } catch (err) {
       setError(err.message || 'Unable to place this demo order.');
     } finally {
@@ -130,7 +134,7 @@ export function DemoOrderConfirmation() {
   if (!order) return <main className="demo-shop-page"><DemoHeader /><section className="demo-shop-content"><h1>Order not found</h1><button onClick={() => navigate('/order-history')}>View my orders</button></section></main>;
   const payment = getOrderDemoPayment(demoState, order.orderId, session.userId);
   const completePayment = outcome => {
-    try { updateDemoState(simulateDemoCardPayment(demoState, order.orderId, session.userId, outcome)); setPaymentMessage(outcome === 'Success' ? 'Payment successful. Your order is now processing.' : 'Payment failed. Your order was cancelled and stock was restored.'); }
+    try { updateDemoState(currentState => simulateDemoCardPayment(currentState, order.orderId, session.userId, outcome)); setPaymentMessage(outcome === 'Success' ? 'Payment successful. Your order is now processing.' : 'Payment failed. Your order was cancelled and stock was restored.'); }
     catch (error) { setPaymentMessage(error.message); }
   };
   return (
@@ -190,13 +194,13 @@ export function DemoOrderDetail() {
 
   const handleCancel = () => {
     try {
-      updateDemoState(cancelDemoOrder(demoState, id, session.userId));
+      updateDemoState(currentState => cancelDemoOrder(currentState, id, session.userId));
       setError('');
     } catch (err) { setError(err.message); }
   };
   const handleDispute = () => {
     try {
-      updateDemoState(addDemoDispute(demoState, id, session.userId, reason));
+      updateDemoState(currentState => addDemoDispute(currentState, id, session.userId, reason));
       setReason(''); setError('Your demo dispute has been submitted.');
     } catch (err) { setError(err.message); }
   };
