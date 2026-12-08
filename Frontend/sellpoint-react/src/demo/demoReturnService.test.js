@@ -6,7 +6,7 @@ import { recordDemoCashCollection } from './demoPaymentService';
 
 const fixture = () => ({
   customers: [{ userId: 301, name: 'Mariam Shah' }],
-  vendors: [{ vendorId: 101, businessName: 'Nova Tech Store' }],
+  vendors: [{ vendorId: 101, businessName: 'Nova Tech Store', status: 'Approved', isActive: true }],
   products: [{ productId: 1001, stockQuantity: 12, variants: [{ variantId: 10011, stockQuantity: 7 }, { variantId: 10012, stockQuantity: 5 }] }],
   orders: [{
     orderId: 5017, customerId: 301, customerName: 'Mariam Shah', orderStatus: 'Delivered',
@@ -132,5 +132,15 @@ describe('demoReturnService', () => {
       refundStatus: 'Simulated refund recorded',
       refundedAt: '2026-11-28T10:00:00.000Z'
     });
+  });
+
+  test('prevents suspended vendors from deciding return requests', () => {
+    const state = create();
+    const suspended = {
+      ...state,
+      vendors: [{ ...state.vendors[0], isActive: false }]
+    };
+    expect(() => decideDemoReturnAsVendor(suspended, suspended.returnRequests[0].returnId, 101, 'Approved'))
+      .toThrow(/approved and active vendors/);
   });
 });
