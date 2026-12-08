@@ -12,7 +12,7 @@ import { validateDemoCoupon } from './demoCouponService';
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
 
-function DemoHeader({ backLabel = 'Demo workspace', backTo = '/demo/workspace' }) {
+function DemoHeader({ backLabel = 'Shop', backTo = '/products' }) {
   const navigate = useNavigate();
   return (
     <header className="demo-shop-header">
