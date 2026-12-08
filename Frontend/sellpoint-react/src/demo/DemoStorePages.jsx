@@ -6,12 +6,13 @@ import ProductCard from '../components/ProductCard';
 import { getPublicDemoStores, getPublicDemoStore, getPublicDemoStoreProducts, getPublicDemoStoreReviews, saveVendorStoreProfile } from './demoStoreService';
 import './demoStore.css';
 import { VendorPage } from './DemoVendorPages';
+import DemoThemeToggle from './DemoThemeToggle';
 
 function StoreHeader() {
   const navigate = useNavigate();
   return <header className="demo-store-header">
     <button className="demo-store-brand" onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button>
-    <nav><button onClick={() => navigate('/products')}>Shop</button><button onClick={() => navigate('/stores')}>Stores</button><button onClick={() => navigate('/wishlist')}>Wishlist</button><button onClick={() => navigate('/demo/workspace')}>Demo overview</button></nav>
+    <nav><button onClick={() => navigate('/products')}>Shop</button><button onClick={() => navigate('/stores')}>Stores</button><button onClick={() => navigate('/wishlist')}>Wishlist</button><button onClick={() => navigate('/demo/workspace')}>Demo overview</button><DemoThemeToggle /></nav>
   </header>;
 }
 
