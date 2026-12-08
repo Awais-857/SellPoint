@@ -26,6 +26,7 @@ function ProductListing() {
     const [inStock, setInStock] = useState(false);
     const [sortBy, setSortBy] = useState('CreatedDate');
     const [sortOrder, setSortOrder] = useState('DESC');
+    const [filtersOpen, setFiltersOpen] = useState(false);
 
     // Pagination
     const [currentPage, setCurrentPage] = useState(1);
@@ -158,8 +159,22 @@ function ProductListing() {
             </div>}
 
             <div className={styles['listing-main']}>
+                {/* Compact filter control for tablet and mobile layouts */}
+                <button
+                    type="button"
+                    className={styles['filters-toggle']}
+                    aria-expanded={filtersOpen}
+                    aria-controls="product-filters"
+                    onClick={() => setFiltersOpen(value => !value)}
+                >
+                    {filtersOpen ? 'Hide Filters & Sort' : 'Filters & Sort'}
+                </button>
+
                 {/* Sidebar Filters */}
-                <div className={styles['filters-sidebar']}>
+                <div
+                    id="product-filters"
+                    className={`${styles['filters-sidebar']} ${filtersOpen ? styles['filters-sidebar-open'] : ''}`}
+                >
                     <h3>Filters</h3>
 
                     <div className={styles['filter-section']}>
@@ -235,6 +250,13 @@ function ProductListing() {
 
                     <button onClick={handleClearFilters} className={styles['clear-filters-btn']}>
                         Clear All Filters
+                    </button>
+                    <button
+                        type="button"
+                        className={styles['show-products-btn']}
+                        onClick={() => setFiltersOpen(false)}
+                    >
+                        Show Products
                     </button>
                 </div>
 

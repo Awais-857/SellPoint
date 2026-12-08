@@ -410,27 +410,7 @@
     color: #a0aec0;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .listing-main {
-        flex-direction: column;
-    }
-    
-    .filters-sidebar {
-    width: 260px;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    height: fit-content;
-    position: sticky;
-    top: 20px;
-    overflow-x: hidden;  /* Add this to prevent overflow */
-}
-    
-    .products-grid {
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    }
-}
+/* Responsive filter layout */
 
 /* Demo Mode dark theme: customer catalogue and product cards. */
 :global([data-theme="dark"]) .product-listing-container {
@@ -493,35 +473,78 @@
 }
 
 
-@media (max-width: 760px) {
-  .listing-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-    padding: 14px 16px;
+
+
+@media (max-width: 480px) {
+  .products-grid {
+    grid-template-columns: 1fr;
   }
-  .header-links {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
-    width: 100%;
-  }
-  .header-links span {
-    margin-left: 0;
-  }
-  .sp-demo-pill {
-    margin-left: 0;
-  }
+}
+
+
+/* Tablet and mobile: keep filters collapsed until the customer asks for them. */
+.filters-toggle,
+.show-products-btn {
+  display: none;
+}
+
+@media (max-width: 900px) {
   .listing-main {
-    padding: 14px;
+    flex-direction: column;
   }
+
+  .filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    gap: 8px;
+    min-height: 42px;
+    margin-bottom: 14px;
+    padding: 10px 15px;
+    border: 1px solid var(--sp-border-strong, #cbd5e1);
+    border-radius: 8px;
+    background: var(--sp-surface, #fff);
+    color: var(--sp-text, #0f172a);
+    font-size: 14px;
+    font-weight: 650;
+  }
+
   .filters-sidebar {
+    display: none;
     position: static;
     width: 100%;
+    max-height: min(70vh, 620px);
+    overflow-y: auto;
+    margin-bottom: 18px;
   }
+
+  .filters-sidebar.filters-sidebar-open {
+    display: block;
+  }
+
+  .show-products-btn {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--sp-color-primary, #2563eb);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
   .products-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .listing-main {
+    padding: 14px;
   }
 }
 
