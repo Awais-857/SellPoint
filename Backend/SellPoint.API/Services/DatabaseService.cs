@@ -360,9 +360,11 @@ namespace SellPoint.API.Services
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@CartID", cartId);
+                cmd.Parameters.AddWithValue("@CustomerID", customerId);
                 cmd.Parameters.AddWithValue("@Quantity", quantity);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
             }
         }
 
@@ -373,8 +375,10 @@ namespace SellPoint.API.Services
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@CartID", cartId);
+                cmd.Parameters.AddWithValue("@CustomerID", customerId);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
             }
         }
 
@@ -587,6 +591,8 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
     {
         cmd.CommandType = CommandType.StoredProcedure;
         cmd.Parameters.AddWithValue("@OrderID", orderId);
+        cmd.Parameters.AddWithValue("@UserID", userId);
+        cmd.Parameters.AddWithValue("@UserType", userType);
         await conn.OpenAsync();
         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
         {
