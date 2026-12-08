@@ -24,7 +24,7 @@ function ReviewHeader({ vendor = false }) {
         <button onClick={() => navigate('/vendor/orders')}>Orders</button>
         <button onClick={() => navigate('/vendor/reviews')}>Reviews</button>
         <button onClick={() => navigate('/vendor/revenue')}>Revenue</button>
-        <button onClick={() => navigate('/demo/workspace')}>Workspace</button>
+        <button onClick={() => navigate('/vendor-dashboard')}>Dashboard</button>
       </> : <>
         <button onClick={() => navigate('/products')}>Shop</button>
         <button onClick={() => navigate('/order-history')}>My orders</button>
