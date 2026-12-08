@@ -8,6 +8,7 @@ import {
 import './demoReturn.css';
 import { AdminPage } from './DemoAdminPages';
 import { VendorPage } from './DemoVendorPages';
+import DemoThemeToggle from './DemoThemeToggle';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -16,7 +17,7 @@ function ReturnHeader() {
   const navigate = useNavigate();
   const { endSession } = useDemo();
   const links = [['/products','Shop'], ['/order-history','My orders'], ['/customer/profile','My account']];
-  return <header className="demo-return-header"><button onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button><nav>{links.map(([path,label]) => <button key={path} onClick={() => navigate(path)}>{label}</button>)}<button onClick={() => { endSession(); navigate('/demo', { replace: true }); }}>Switch role</button></nav></header>;
+  return <header className="demo-return-header"><button onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button><nav>{links.map(([path,label]) => <button key={path} onClick={() => navigate(path)}>{label}</button>)}<button onClick={() => { endSession(); navigate('/demo', { replace: true }); }}>Switch role</button><DemoThemeToggle /></nav></header>;
 }
 
 function ReturnPage({ role, title, description, children }) {
