@@ -5,6 +5,7 @@ import { addToCart } from '../services/cartHelper';
 import ProductCard from '../components/ProductCard';
 import { getPublicDemoStores, getPublicDemoStore, getPublicDemoStoreProducts, getPublicDemoStoreReviews, saveVendorStoreProfile } from './demoStoreService';
 import './demoStore.css';
+import { VendorPage } from './DemoVendorPages';
 
 function StoreHeader() {
   const navigate = useNavigate();
@@ -14,18 +15,6 @@ function StoreHeader() {
   </header>;
 }
 
-function VendorProfileHeader({ vendorId }) {
-  const navigate = useNavigate();
-  return <header className="demo-store-header">
-    <button className="demo-store-brand" onClick={() => navigate('/vendor-dashboard')}>SellPoint <span>VENDOR</span></button>
-    <nav>
-      <button onClick={() => navigate('/vendor-dashboard')}>Dashboard</button>
-      <button onClick={() => navigate('/vendor/products')}>Manage products</button>
-      <button onClick={() => navigate('/vendor/orders')}>Orders</button>
-      <button onClick={() => navigate('/store/' + vendorId)}>Preview public store</button>
-    </nav>
-  </header>;
-}
 
 export function DemoPublicStoresPage() {
   const { demoState } = useDemo();
@@ -97,7 +86,7 @@ export function DemoVendorStoreProfile() {
   const [form, setForm] = useState(() => ({ ...emptyProfile, ...(vendor || {}) }));
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  if (!vendor) return <main className="demo-store-page"><VendorProfileHeader vendorId={vendor?.vendorId} /><section className="demo-store-content"><h1>Vendor profile unavailable</h1></section></main>;
+  if (!vendor) return <VendorPage active="store" eyebrow="VENDOR WORKSPACE" title="Vendor profile unavailable" description="The vendor profile for this demo session could not be found." />;
   const canEdit = vendor.status === 'Approved' && vendor.isActive;
   const update = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }));
   const submit = event => {
@@ -105,8 +94,7 @@ export function DemoVendorStoreProfile() {
     try { updateDemoState(currentState => saveVendorStoreProfile(currentState, session.vendorId, form)); setMessage('Your public store profile has been saved.'); setError(''); }
     catch (err) { setError(err.message); setMessage(''); }
   };
-  return <main className="demo-store-page"><VendorProfileHeader vendorId={vendor?.vendorId} /><section className="demo-store-content">
-    <p className="demo-store-eyebrow">VENDOR WORKSPACE</p><h1>Public store profile</h1><p className="demo-store-muted">These details appear on your public store page. Use public contact details that customers may see.</p>
+  return <VendorPage active="store" eyebrow="VENDOR WORKSPACE" title="Public store profile" description="These details appear on your public store page. Use public contact details that customers may see.">
     {!canEdit && <div className="demo-store-notice">Your store is not public while your vendor account is pending, rejected or inactive. Profile editing is available only to approved active vendors.</div>}
     {message && <p className="demo-store-success" role="status">{message}</p>}{error && <p className="demo-store-error" role="alert">{error}</p>}
     <form className="demo-store-profile-form" onSubmit={submit}>
@@ -120,5 +108,5 @@ export function DemoVendorStoreProfile() {
       <label>Country<input name="country" maxLength="80" value={form.country || ''} onChange={update} disabled={!canEdit} /></label>
       <div className="demo-store-form-actions"><button className="demo-store-primary" disabled={!canEdit}>Save store profile</button><button type="button" onClick={() => navigate('/store/' + vendor.vendorId)}>Preview public store</button></div>
     </form>
-  </section></main>;
+  </VendorPage>;
 }
