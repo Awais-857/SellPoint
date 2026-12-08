@@ -36,7 +36,12 @@ export default function DemoCustomerHeader() {
         {menuOpen ? <X size={20}/> : <Menu size={20}/>}
       </button>
       <nav className={menuOpen ? 'is-open' : ''} aria-label="Customer navigation">
-        {links.map(item => <button key={item.path} className={location.pathname === item.path ? 'active' : ''} aria-current={location.pathname === item.path ? 'page' : undefined} onClick={() => go(item.path)}>{item.label}</button>)}
+        {links.map(item => {
+          const active = location.pathname === item.path
+            || (item.path === '/products' && location.pathname.startsWith('/product/'))
+            || (item.path === '/customer/profile' && location.pathname === '/customer/addresses');
+          return <button key={item.path} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => go(item.path)}>{item.label}</button>;
+        })}
         <DemoNotificationCenter />
         <button className="demo-customer-icon-action" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
           {theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}
