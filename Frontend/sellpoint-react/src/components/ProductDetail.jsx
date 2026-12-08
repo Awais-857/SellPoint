@@ -6,7 +6,7 @@ import styles from './ProductDetail.module.css';
 import { addToCart } from '../services/cartHelper';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import { DemoWishlistButton } from '../demo/DemoWishlistPages';
-import DemoThemeToggle from '../demo/DemoThemeToggle';
+import DemoCustomerHeader from '../demo/DemoCustomerHeader';
 
 function ProductDetail() {
     const { id } = useParams();
@@ -154,7 +154,7 @@ function ProductDetail() {
     return (
         <div className={styles['product-detail-container']}>
             {/* Header */}
-            <div className={styles['detail-header']}>
+            {IS_DEMO_MODE ? <DemoCustomerHeader /> : <div className={styles['detail-header']}>
                 <h1 onClick={() => navigate('/products')}>SellPoint</h1>
                 <div className={styles['header-links']}>
                     <span onClick={() => navigate('/products')}>Continue Shopping</span>
@@ -176,7 +176,7 @@ function ProductDetail() {
                     <span onClick={() => navigate(IS_DEMO_MODE ? '/customer/profile' : '/dashboard')}>My Account</span>
                     {IS_DEMO_MODE && <DemoThemeToggle />}
                 </div>
-            </div>
+            </div>}
 
             {/* Breadcrumb */}
             <div className={styles['breadcrumb']}>
