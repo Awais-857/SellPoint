@@ -10,6 +10,7 @@ import {
 import './demoCustomer.css';
 import './demoVendor.css';
 import { VendorPage } from './DemoVendorPages';
+import DemoThemeToggle from './DemoThemeToggle';
 
 const dateLabel = value => new Date(value).toLocaleDateString();
 
@@ -30,6 +31,7 @@ function ReviewHeader({ vendor = false }) {
         <button onClick={() => navigate('/order-history')}>My orders</button>
         <button onClick={() => navigate('/customer/reviews')}>My reviews</button>
         <button onClick={() => navigate('/customer/profile')}>My account</button>
+        <DemoThemeToggle />
       </>}
     </nav>
   </header>;
