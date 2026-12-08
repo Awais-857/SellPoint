@@ -8,6 +8,7 @@ import { getDemoCustomerAddresses } from './demoCustomerAccountService';
 import { getDemoReviewableOrderItem } from './demoReviewService';
 import { simulateDemoCardPayment, getOrderDemoPayment } from './demoPaymentService';
 import { validateDemoCoupon } from './demoCouponService';
+import DemoThemeToggle from './DemoThemeToggle';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
@@ -27,6 +28,7 @@ function DemoHeader({ backLabel = 'Shop', backTo = '/products' }) {
         <button onClick={() => navigate('/customer/returns')}>Returns</button>
         <button onClick={() => navigate('/customer/profile')}>My account</button>
         <button onClick={() => navigate(backTo)}>{backLabel}</button>
+        <DemoThemeToggle />
       </nav>
     </header>
   );
