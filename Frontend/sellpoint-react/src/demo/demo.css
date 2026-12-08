@@ -294,3 +294,5 @@
 }
 
 .demo-portal-brand-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.demo-portal-brand-row .demo-brand{margin-bottom:0}@media(max-width:520px){.demo-portal-brand-row{align-items:flex-start;flex-wrap:wrap}}
+
+.demo-workspace-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
