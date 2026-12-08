@@ -24,7 +24,8 @@ export const getEligibleDemoReviewItems = (state, customerId) => {
         productName: item.productName,
         variantName: item.variantName || null,
         vendorId: item.vendorId,
-        orderDate: order.orderDate
+        orderDate: order.orderDate,
+        deliveredAt: item.deliveredAt || order.deliveredAt || order.orderDate
       })));
 };
 
