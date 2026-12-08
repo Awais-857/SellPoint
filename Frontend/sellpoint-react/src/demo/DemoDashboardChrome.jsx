@@ -23,6 +23,8 @@ import {
   X
 } from 'lucide-react';
 import './DemoDashboardChrome.css';
+import { DemoNotificationCenter } from './DemoNotificationCenter';
+import { resetDemoState } from './demoSeedData';
 
 const navigation = {
   vendor: [
@@ -87,7 +89,7 @@ export function DemoDashboardChrome({ role, active }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { session, endSession } = useDemo();
+  const { session, endSession, resetWorkspace } = useDemo();
   const { theme, toggleTheme } = useTheme();
   const items = navigation[role] || [];
   const roleLabel = role === 'admin' ? 'Admin' : 'Vendor';
@@ -108,6 +110,7 @@ export function DemoDashboardChrome({ role, active }) {
         </button>
         <div className="demo-dashboard-topbar-spacer" />
         <span className="demo-dashboard-greeting">Hello, {displayName}</span>
+        <DemoNotificationCenter />
         <button type="button" className="demo-dashboard-icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
           <Icon name={theme === 'light' ? 'moon' : 'sun'} />
         </button>
@@ -133,8 +136,8 @@ export function DemoDashboardChrome({ role, active }) {
           })}
         </nav>
         <div className="demo-dashboard-sidebar-footer">
-          <button type="button" onClick={() => go('/demo/workspace')} title={collapsed ? 'Demo overview' : undefined}>
-            <Icon name="layout" /><span>Demo overview</span>
+          <button type="button" onClick={() => { if (window.confirm('Reset all temporary Demo Mode changes and restore the original sample data? This cannot be undone.')) resetWorkspace(); }} title={collapsed ? 'Reset demo data' : undefined}>
+            <Icon name="return" /><span>Reset demo data</span>
           </button>
           <button type="button" onClick={leave} title={collapsed ? 'Switch role' : undefined}>
             <Icon name="logout" /><span>Switch role</span>
