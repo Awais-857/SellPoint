@@ -123,4 +123,47 @@ describe('demoAdminService', () => {
     expect(report).toHaveLength(1);
     expect(report[0].totalTax).toBe(16.2);
   });
+
+  test('cancels pending COD orders and restores the exact purchased variants', () => {
+    const order = {
+      orderId: 9991,
+      customerId: 301,
+      orderStatus: 'Processing',
+      paymentStatus: 'Pending',
+      couponCode: 'WELCOME10',
+      items: [{ orderItemId: 9992, productId: 1001, variantId: 10011, quantity: 2, itemStatus: 'Processing' }]
+    };
+    const product = state.products.find(item => item.productId === 1001);
+    const variantProduct = {
+      ...product,
+      variants: [
+        { variantId: 10011, stockQuantity: 5 },
+        { variantId: 10012, stockQuantity: 5 }
+      ],
+      stockQuantity: 10
+    };
+    const payment = { paymentId: 9993, orderId: 9991, amount: 100, status: 'Pending', refundedAmount: 0 };
+    const coupon = {
+      couponId: 1,
+      code: 'WELCOME10',
+      usageCount: 1,
+      redemptions: [{ orderId: 9991, customerId: 301 }]
+    };
+    const customState = {
+      ...state,
+      orders: [order],
+      products: state.products.map(item => item.productId === 1001 ? variantProduct : item),
+      payments: [payment],
+      coupons: [coupon]
+    };
+
+    const cancelled = updateAdminOrderStatus(customState, 9991, 'Cancelled');
+    const restored = cancelled.products.find(item => item.productId === 1001);
+
+    expect(restored.variants.map(item => item.stockQuantity)).toEqual([7, 5]);
+    expect(restored.stockQuantity).toBe(12);
+    expect(cancelled.payments[0].status).toBe('Cancelled');
+    expect(cancelled.orders[0].paymentStatus).toBe('Cancelled');
+    expect(cancelled.coupons[0]).toMatchObject({ usageCount: 0, redemptions: [] });
+  });
 });
