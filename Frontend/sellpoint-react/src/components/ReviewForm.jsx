@@ -77,13 +77,16 @@ function ReviewForm() {
                         <label>Rating *</label>
                         <div className={styles['star-rating']}>
                             {[1, 2, 3, 4, 5].map(star => (
-                                <span
+                                <button
+                                    type="button"
                                     key={star}
                                     className={`${styles['star']} ${star <= rating ? styles['selected'] : ''}`}
                                     onClick={() => setRating(star)}
+                                    aria-label={`${star} star${star === 1 ? '' : 's'}`}
+                                    aria-pressed={rating === star}
                                 >
                                     ★
-                                </span>
+                                </button>
                             ))}
                         </div>
                     </div>
