@@ -12,7 +12,7 @@ import { VendorPage } from './DemoVendorPages';
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
 
-function ReturnHeader({ role }) {
+function ReturnHeader() {
   const navigate = useNavigate();
   const { endSession } = useDemo();
   const links = [['/products','Shop'], ['/order-history','My orders'], ['/customer/profile','My account']];
@@ -26,7 +26,7 @@ function ReturnPage({ role, title, description, children }) {
   if (role === 'Vendor') {
     return <VendorPage active="returns" eyebrow="RETURNS & REFUNDS" title={title} description={description}>{children}</VendorPage>;
   }
-  return <main className="demo-return-page"><ReturnHeader role="Customer"/><section className="demo-return-content"><p className="demo-return-eyebrow">RETURNS & REFUNDS</p><h1>{title}</h1><p className="demo-return-intro">{description}</p>{children}</section></main>;
+  return <main className="demo-return-page"><ReturnHeader /><section className="demo-return-content"><p className="demo-return-eyebrow">RETURNS & REFUNDS</p><h1>{title}</h1><p className="demo-return-intro">{description}</p>{children}</section></main>;
 }
 
 function Status({ value }) {
