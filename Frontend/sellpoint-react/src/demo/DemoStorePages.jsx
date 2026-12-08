@@ -10,16 +10,16 @@ function StoreHeader() {
   const navigate = useNavigate();
   return <header className="demo-store-header">
     <button className="demo-store-brand" onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button>
-    <nav><button onClick={() => navigate('/products')}>Shop</button><button onClick={() => navigate('/stores')}>Stores</button><button onClick={() => navigate('/wishlist')}>Wishlist</button><button onClick={() => navigate('/demo/workspace')}>Workspace</button></nav>
+    <nav><button onClick={() => navigate('/products')}>Shop</button><button onClick={() => navigate('/stores')}>Stores</button><button onClick={() => navigate('/wishlist')}>Wishlist</button><button onClick={() => navigate('/demo/workspace')}>Demo overview</button></nav>
   </header>;
 }
 
 function VendorProfileHeader({ vendorId }) {
   const navigate = useNavigate();
   return <header className="demo-store-header">
-    <button className="demo-store-brand" onClick={() => navigate('/demo/workspace')}>SellPoint <span>VENDOR</span></button>
+    <button className="demo-store-brand" onClick={() => navigate('/vendor-dashboard')}>SellPoint <span>VENDOR</span></button>
     <nav>
-      <button onClick={() => navigate('/demo/workspace')}>Dashboard</button>
+      <button onClick={() => navigate('/vendor-dashboard')}>Dashboard</button>
       <button onClick={() => navigate('/vendor/products')}>Manage products</button>
       <button onClick={() => navigate('/vendor/orders')}>Orders</button>
       <button onClick={() => navigate('/store/' + vendorId)}>Preview public store</button>
