@@ -39,6 +39,10 @@
  .demo-dashboard-account span:not(.demo-dashboard-avatar),.demo-dashboard-account svg{display:none}
  .demo-dashboard-account{padding:6px}
  .demo-dashboard-logout{display:none}
+ .demo-dashboard-topbar .demo-notification-trigger{gap:0;padding:8px;font-size:0}
+ .demo-dashboard-topbar .demo-notification-trigger svg{flex:0 0 auto}
+ .demo-dashboard-topbar .demo-controls-trigger{width:38px;justify-content:center;padding:8px}
+ .demo-dashboard-topbar .demo-controls-trigger span{display:none}
  .demo-dashboard-sidebar{top:0;z-index:42;width:min(290px,84vw);padding-top:84px;transform:translateX(-105%);transition:transform var(--sp-transition-normal)}
  .demo-dashboard-chrome.mobile-open .demo-dashboard-sidebar{transform:translateX(0)}
  .demo-dashboard-collapse{display:none}
