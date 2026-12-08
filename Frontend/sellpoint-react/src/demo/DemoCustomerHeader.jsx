@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Menu, Moon, RotateCcw, Sun, X, LogOut } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useDemo } from './DemoProvider';
 import { useTheme } from '../theme/ThemeProvider';
 import { DemoNotificationCenter } from './DemoNotificationCenter';
+import DemoControls from './DemoControls';
 import './DemoCustomerHeader.css';
 
 const links = [
@@ -21,17 +22,9 @@ export default function DemoCustomerHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { endSession, resetWorkspace } = useDemo();
+
   const { theme, toggleTheme } = useTheme();
 
-  const switchRole = () => {
-    endSession();
-    navigate('/demo', { replace: true });
-  };
-  const resetDemo = () => {
-    const confirmed = window.confirm('Reset all temporary Demo Mode changes and restore the original sample data? This cannot be undone.');
-    if (confirmed) resetWorkspace();
-  };
   const go = path => {
     navigate(path);
     setMenuOpen(false);
@@ -49,8 +42,7 @@ export default function DemoCustomerHeader() {
         <button className="demo-customer-icon-action" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme'} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
           {theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}
         </button>
-        <button className="demo-customer-icon-action" type="button" onClick={resetDemo} title="Reset demo data"><RotateCcw size={17}/><span>Reset demo</span></button>
-        <button className="demo-customer-icon-action" type="button" onClick={switchRole} title="Switch demo role"><LogOut size={17}/><span>Switch role</span></button>
+        <DemoControls />
       </nav>
     </header>
   );
