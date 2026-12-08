@@ -267,6 +267,11 @@
     padding: 15px;
 }
 
+.product-name-heading {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+}
+
 .product-name {
     display: block;
     width: 100%;
