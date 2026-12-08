@@ -152,24 +152,8 @@ function ProductListing() {
             {IS_DEMO_MODE ? <DemoCustomerHeader /> : <div className={styles['listing-header']}>
                 <h1>SellPoint</h1>
                 <div className={styles['header-links']}>
-                    <span onClick={() => navigate(IS_DEMO_MODE ? '/customer/profile' : '/dashboard')}>{IS_DEMO_MODE ? 'My Account' : 'My Dashboard'}</span>
+                    <span onClick={() => navigate('/dashboard')}>My Dashboard</span>
                     <span onClick={() => navigate('/cart')}>Cart 🛒</span>
-                    {IS_DEMO_MODE && <span onClick={() => navigate('/stores')}>Stores 🏪</span>}
-                    {IS_DEMO_MODE && <span onClick={() => navigate('/wishlist')}>Wishlist ♥</span>}
-                    {IS_DEMO_MODE && (
-                      <span className="sp-demo-pill">
-                        DEMO
-                        <button
-                          type="button"
-                          className="sp-demo-pill-button"
-                          onClick={() => navigate('/demo?switchRole=1')}
-                          aria-label="Switch role"
-                        >
-                          Switch role
-                        </button>
-                      </span>
-                    )}
-                    {IS_DEMO_MODE && <DemoThemeToggle />}
                 </div>
             </div>}
 
