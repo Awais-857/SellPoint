@@ -43,6 +43,7 @@ import { DemoPublicStoresPage, DemoPublicStorePage, DemoVendorStoreProfile } fro
 import { DemoCheckout, DemoOrderConfirmation, DemoOrderHistory, DemoOrderDetail, DemoOrderTracking } from './demo/DemoCustomerPages';
 import { DemoVendorDashboard, DemoVendorProducts, DemoVendorOrders, DemoVendorRevenue } from './demo/DemoVendorPages';
 import { DemoAdminDashboard, DemoAdminVendors, DemoAdminProducts, DemoAdminCategories, DemoAdminOrders, DemoAdminPayments, DemoAdminCoupons, DemoAdminDisputes, DemoAdminReviews, DemoAdminReports } from './demo/DemoAdminPages';
+import './demo/demoDesignSystem.css';
 
 // Public Route Component (redirects to dashboard if already logged in)
 function PublicRoute({ children }) {
@@ -295,4 +296,3 @@ function App() {
 }
 
 export default App;
-import './demo/demoDesignSystem.css';
