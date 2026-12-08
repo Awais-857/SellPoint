@@ -25,7 +25,7 @@ function useAdminState() {
   return { demoState, updateDemoState };
 }
 
-function AdminPage({ active, eyebrow, title, description, children, className = '' }) {
+export function AdminPage({ active, eyebrow, title, description, children, className = '' }) {
   return <main className={`demo-admin-page ${className}`.trim()}><AdminHeader active={active}/><section className="demo-admin-content"><PageHeading eyebrow={eyebrow} title={title} description={description}/>{children}</section></main>;
 }
 
