@@ -45,7 +45,7 @@ export function DemoCustomerReviewsPage() {
     <p className="demo-shop-muted">Reviews can be submitted for delivered purchases. Each purchased item can be reviewed once.</p>
     <section className="demo-review-panel"><h2>Purchases waiting for your review</h2>
       {eligible.length ? <div className="demo-review-purchase-list">{eligible.map(item => <article className="demo-shop-card demo-review-purchase" key={item.orderItemId}>
-        <div><strong>{item.productName}{item.variantName ? ` — ${item.variantName}` : ''}</strong><small>Order #{item.orderId} · Delivered {dateLabel(item.orderDate)}</small></div>
+        <div><strong>{item.productName}{item.variantName ? ` — ${item.variantName}` : ''}</strong><small>Order #{item.orderId} · Delivered {dateLabel(item.deliveredAt)}</small></div>
         <button className="demo-primary-button" onClick={() => navigate(`/product/${item.productId}/review?orderItemId=${item.orderItemId}`, { state: { orderItemId: item.orderItemId } })}>Write a review</button>
       </article>)}</div> : <div className="demo-shop-card demo-empty-state"><h3>No purchases waiting for a review</h3><p>Once an order item is marked delivered, you can share your experience here.</p><button className="demo-outline-button" onClick={() => navigate('/order-history')}>View my orders</button></div>}
     </section>
