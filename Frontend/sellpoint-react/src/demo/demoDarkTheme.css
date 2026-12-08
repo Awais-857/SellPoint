@@ -236,3 +236,159 @@
 ) :is(button, input, select, textarea):focus-visible {
   outline-color: var(--sp-color-primary);
 }
+
+
+/* Additional page-specific surfaces and controls that use legacy page CSS. */
+:root[data-theme="dark"] :is(
+  .demo-shop-card,
+  .demo-summary-item,
+  .demo-summary-line,
+  .demo-confirmation-card,
+  .demo-detail-grid,
+  .demo-order-card,
+  .demo-payment-choice,
+  .demo-payment-simulation,
+  .demo-account-form,
+  .demo-address-form,
+  .demo-saved-address,
+  .demo-review-history article,
+  .demo-review-form,
+  .demo-dispute-card,
+  .demo-wishlist-card,
+  .demo-store-review-list article,
+  .demo-store-profile-form,
+  .demo-admin-report-card,
+  .demo-coupon-admin-form,
+  .demo-vendor-review-reply,
+  .demo-vendor-review-response,
+  .demo-vendor-stock-editor,
+  .demo-vendor-stock-grid,
+  .demo-return-list article
+) {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-filter-row button,
+  .demo-vendor-filter button,
+  .demo-vendor-period button,
+  .demo-vendor-row-actions button,
+  .demo-admin-filter button,
+  .demo-admin-coupon-actions > button:not(.demo-admin-primary),
+  .demo-store-pagination button,
+  .demo-return-secondary,
+  .demo-return-danger
+) {
+  background: var(--sp-surface);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-content,
+  .demo-vendor-content,
+  .demo-admin-content,
+  .demo-store-content,
+  .demo-return-content
+) :is(
+  h1, h2, h3, strong,
+  .demo-order-card-top strong,
+  .demo-confirmation-card strong,
+  .demo-detail-grid strong,
+  .demo-summary-item strong,
+  .demo-summary-line strong,
+  .demo-store-card h2,
+  .demo-store-section-heading h2,
+  .demo-admin-report-card h2,
+  .demo-vendor-stock-editor h2
+) {
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-content,
+  .demo-vendor-content,
+  .demo-admin-content,
+  .demo-store-content,
+  .demo-return-content
+) :is(
+  .demo-order-card p,
+  .demo-order-card-top div span,
+  .demo-confirmation-card span,
+  .demo-detail-grid span,
+  .demo-summary-item,
+  .demo-summary-line,
+  .demo-payment-simulation > p,
+  .demo-review-history article > p,
+  .demo-review-meta,
+  .demo-vendor-review-card > p,
+  .demo-vendor-stock-editor .demo-vendor-form-heading p,
+  .demo-admin-report-card > p span,
+  .demo-store-card-main > p,
+  .demo-store-card-stats,
+  .demo-store-review-list small,
+  .demo-store-review-list article > p,
+  .demo-return-list article > p,
+  .demo-return-card-heading small
+) {
+  color: var(--sp-text-muted);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-page,
+  .demo-vendor-page,
+  .demo-admin-page,
+  .demo-store-page,
+  .demo-return-page
+) :is(
+  .demo-shop-card,
+  .demo-summary-item,
+  .demo-summary-line,
+  .demo-confirmation-card,
+  .demo-detail-grid,
+  .demo-order-card,
+  .demo-payment-choice,
+  .demo-payment-simulation,
+  .demo-account-form,
+  .demo-address-form,
+  .demo-saved-address,
+  .demo-review-history article,
+  .demo-review-form,
+  .demo-dispute-card,
+  .demo-wishlist-card,
+  .demo-store-review-list article,
+  .demo-store-profile-form,
+  .demo-admin-report-card,
+  .demo-coupon-admin-form,
+  .demo-vendor-review-reply,
+  .demo-vendor-review-response,
+  .demo-vendor-stock-editor,
+  .demo-return-list article
+) {
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-page,
+  .demo-vendor-page,
+  .demo-admin-page,
+  .demo-store-page,
+  .demo-return-page
+) :is(input, select, textarea) {
+  background: var(--sp-input-bg);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-page,
+  .demo-vendor-page,
+  .demo-admin-page,
+  .demo-store-page,
+  .demo-return-page
+) :is(input, select, textarea)::placeholder {
+  color: var(--sp-text-muted);
+  opacity: 1;
+}
