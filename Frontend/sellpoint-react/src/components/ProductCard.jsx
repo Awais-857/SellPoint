@@ -29,13 +29,15 @@ function ProductCard({ product, onAddToCart }) {
             </button>
 
             <div className={styles['product-card-info']}>
-                <button
-                    type="button"
-                    onClick={() => navigate(`/product/${product.productId}`)}
-                    className={styles['product-name']}
-                >
-                    {product.productName}
-                </button>
+                <h3 className={styles['product-name-heading']}>
+                    <button
+                        type="button"
+                        onClick={() => navigate(`/product/${product.productId}`)}
+                        className={styles['product-name']}
+                    >
+                        {product.productName}
+                    </button>
+                </h3>
 
                 <p className={styles['product-vendor']}>{IS_DEMO_MODE ? <button type="button" className="demo-product-store-link" onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button> : product.businessName}</p>
                 {IS_DEMO_MODE && <DemoWishlistButton product={product} />}
