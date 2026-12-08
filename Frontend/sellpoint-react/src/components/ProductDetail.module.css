@@ -530,3 +530,39 @@
 :global([data-theme="dark"]) .no-image-small {
   color: var(--sp-text-muted);
 }
+
+
+:global([data-theme="dark"]) .product-main,
+:global([data-theme="dark"]) .product-price-section {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .product-meta {
+  border-color: var(--sp-border);
+}
+:global([data-theme="dark"]) .product-rating-large {
+  color: #fbbf24;
+}
+
+@media (max-width: 760px) {
+  .detail-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .header-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    width: 100%;
+  }
+  .header-links span {
+    margin-left: 0;
+  }
+  .product-main {
+    padding: 14px;
+  }
+}
