@@ -43,14 +43,14 @@ export function DemoCustomerReturns() {
   const submit = (orderId, item) => {
     const draft = drafts[item.orderItemId] || {};
     try {
-      updateDemoState(createDemoReturnRequest(demoState, { orderId, orderItemId: item.orderItemId, customerId: session.userId, quantity: draft.quantity || 1, reason: draft.reason || '' }));
+      updateDemoState(currentState => createDemoReturnRequest(currentState, { orderId, orderItemId: item.orderItemId, customerId: session.userId, quantity: draft.quantity || 1, reason: draft.reason || '' }));
       setMessage('Your return request has been submitted to the vendor.');
       setError('');
     } catch (e) { setError(e.message); }
   };
   const escalate = request => {
     const explanation = window.prompt('Why should an administrator review this rejection?') || '';
-    try { updateDemoState(escalateDemoReturn(demoState, request.returnId, session.userId, explanation)); setMessage('Your request has been escalated to the admin team.'); setError(''); }
+    try { updateDemoState(currentState => escalateDemoReturn(currentState, request.returnId, session.userId, explanation)); setMessage('Your request has been escalated to the admin team.'); setError(''); }
     catch (e) { setError(e.message); }
   };
   return <ReturnPage role="Customer" title="My returns" description="Request a return for an eligible delivered item, track the vendor decision, or ask an administrator to review a rejection.">
@@ -85,7 +85,7 @@ export function DemoVendorReturns() {
   const requests = getVendorDemoReturns(demoState, session.vendorId);
   const decide = (request, decision) => {
     try {
-      updateDemoState(decideDemoReturnAsVendor(demoState, request.returnId, session.vendorId, decision, { restock: Boolean(restock[request.returnId]), notes: notes[request.returnId] || '' }));
+      updateDemoState(currentState => decideDemoReturnAsVendor(currentState, request.returnId, session.vendorId, decision, { restock: Boolean(restock[request.returnId]), notes: notes[request.returnId] || '' }));
       setMessage(`Return #${request.returnId} ${decision.toLowerCase()}.`); setError('');
     } catch (e) { setError(e.message); }
   };
@@ -112,7 +112,7 @@ export function DemoAdminReturns() {
   const escalated = requests.filter(request => request.status === 'Escalated');
   const decide = (request, decision) => {
     try {
-      updateDemoState(decideDemoReturnAsAdmin(demoState, request.returnId, decision, { restock: Boolean(restock[request.returnId]), notes: notes[request.returnId] || '' }));
+      updateDemoState(currentState => decideDemoReturnAsAdmin(currentState, request.returnId, decision, { restock: Boolean(restock[request.returnId]), notes: notes[request.returnId] || '' }));
       setMessage(`Admin decision saved for return #${request.returnId}.`); setError('');
     } catch (e) { setError(e.message); }
   };
