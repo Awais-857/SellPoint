@@ -1,0 +1,186 @@
+/* Shared Demo Mode styling mapped to the approved SellPoint design tokens. */
+.demo-shell,
+.demo-shop-page,
+.demo-vendor-page,
+.demo-admin-page,
+.demo-store-page,
+.demo-return-page {
+  font-family: var(--sp-font-sans);
+  background: var(--sp-bg);
+  color: var(--sp-text);
+}
+
+.demo-panel,
+.demo-role-card,
+.demo-stat,
+.demo-vendor-choice,
+.demo-shop-card,
+.demo-vendor-welcome,
+.demo-vendor-stats article,
+.demo-vendor-action-grid button,
+.demo-vendor-shop-card,
+.demo-vendor-form,
+.demo-vendor-table-wrap,
+.demo-vendor-order-card,
+.demo-vendor-chart-card,
+.demo-vendor-stock-editor,
+.demo-vendor-review-card,
+.demo-admin-stats article,
+.demo-admin-action-grid button,
+.demo-admin-table-wrap,
+.demo-admin-form,
+.demo-admin-modal,
+.demo-admin-review-list article,
+.demo-admin-report-card,
+.demo-store-card,
+.demo-store-hero,
+.demo-store-about,
+.demo-store-contact,
+.demo-store-reviews,
+.demo-store-profile-form,
+.demo-return-list article {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+
+.demo-shop-header,
+.demo-vendor-header,
+.demo-admin-header,
+.demo-store-header,
+.demo-return-header {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+
+.demo-shop-content,
+.demo-vendor-content,
+.demo-admin-content,
+.demo-store-content,
+.demo-return-content {
+  font-family: var(--sp-font-sans);
+}
+
+.demo-shop-content h1,
+.demo-shop-content h2,
+.demo-vendor-content h1,
+.demo-vendor-content h2,
+.demo-admin-content h1,
+.demo-admin-content h2,
+.demo-store-content h1,
+.demo-store-content h2,
+.demo-return-content h1,
+.demo-return-content h2,
+.demo-admin-page-heading h1,
+.demo-vendor-page-heading h1,
+.sp-page-heading h1 {
+  color: var(--sp-text);
+  font-family: var(--sp-font-sans);
+}
+
+.demo-shop-content p,
+.demo-vendor-content p,
+.demo-admin-content p,
+.demo-store-content p,
+.demo-return-content p,
+.demo-shop-muted,
+.demo-store-muted,
+.demo-return-intro {
+  color: var(--sp-text-muted);
+}
+
+.demo-primary-button,
+.demo-vendor-primary,
+.demo-admin-primary,
+.demo-store-primary,
+.demo-return-primary {
+  border-color: var(--sp-color-primary);
+  background: var(--sp-color-primary);
+  color: var(--sp-color-primary-foreground);
+}
+
+.demo-primary-button:hover,
+.demo-vendor-primary:hover,
+.demo-admin-primary:hover,
+.demo-store-primary:hover,
+.demo-return-primary:hover {
+  border-color: var(--sp-color-primary-hover);
+  background: var(--sp-color-primary-hover);
+}
+
+.demo-outline-button,
+.demo-secondary-button,
+.demo-reset-button,
+.demo-vendor-form-heading button,
+.demo-vendor-form-actions button:not(.demo-vendor-primary),
+.demo-admin-toolbar button,
+.demo-admin-report-toolbar button,
+.demo-admin-form-actions button:not(.demo-admin-primary),
+.demo-store-form-actions button:not(.demo-store-primary),
+.demo-return-secondary {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-surface);
+  color: var(--sp-text);
+}
+
+.demo-shop-page input,
+.demo-shop-page select,
+.demo-shop-page textarea,
+.demo-vendor-page input,
+.demo-vendor-page select,
+.demo-vendor-page textarea,
+.demo-admin-page input,
+.demo-admin-page select,
+.demo-admin-page textarea,
+.demo-store-page input,
+.demo-store-page select,
+.demo-store-page textarea,
+.demo-return-page input,
+.demo-return-page select,
+.demo-return-page textarea {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-input-bg);
+  color: var(--sp-text);
+}
+
+.demo-admin-table th,
+.demo-vendor-table th {
+  background: var(--sp-surface-muted);
+  color: var(--sp-text-muted);
+}
+
+.demo-admin-table td,
+.demo-vendor-table td {
+  border-color: var(--sp-border);
+}
+
+.demo-admin-table-wrap,
+.demo-vendor-table-wrap {
+  overflow-x: auto;
+}
+
+.demo-admin-pill,
+.demo-vendor-pill,
+.demo-return-status,
+.demo-review-status,
+.demo-order-status {
+  border-radius: var(--sp-radius-full);
+  font-weight: 650;
+}
+
+.demo-shop-page :is(button, input, select, textarea),
+.demo-vendor-page :is(button, input, select, textarea),
+.demo-admin-page :is(button, input, select, textarea),
+.demo-store-page :is(button, input, select, textarea),
+.demo-return-page :is(button, input, select, textarea) {
+  font-family: var(--sp-font-sans);
+}
+
+.demo-shop-page :is(button, input, select, textarea):focus-visible,
+.demo-vendor-page :is(button, input, select, textarea):focus-visible,
+.demo-admin-page :is(button, input, select, textarea):focus-visible,
+.demo-store-page :is(button, input, select, textarea):focus-visible,
+.demo-return-page :is(button, input, select, textarea):focus-visible {
+  outline-color: var(--sp-color-primary);
+}
