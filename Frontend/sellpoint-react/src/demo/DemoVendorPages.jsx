@@ -112,13 +112,13 @@ export function DemoVendorProducts() {
   const submit = event => {
     event.preventDefault();
     try {
-      updateDemoState(saveVendorProduct(demoState, vendorId, form, editing));
+      updateDemoState(currentState => saveVendorProduct(currentState, vendorId, form, editing));
       setShowForm(false); setEditing(null); setForm(emptyForm); setError('');
     } catch (err) { setError(err.message); }
   };
   const remove = productId => {
     if (!window.confirm('Remove this product from your demo store?')) return;
-    try { updateDemoState(deleteVendorProduct(demoState, vendorId, productId)); }
+    try { updateDemoState(currentState => deleteVendorProduct(currentState, vendorId, productId)); }
     catch (err) { setError(err.message); }
   };
   const openStockEditor = product => {
@@ -128,12 +128,12 @@ export function DemoVendorProducts() {
   };
   const saveStock = productId => {
     try {
-      updateDemoState(updateVendorVariantStock(demoState, vendorId, productId, stockDraft));
+      updateDemoState(currentState => updateVendorVariantStock(currentState, vendorId, productId, stockDraft));
       setStockProductId(null); setStockDraft({}); setError('');
     } catch (err) { setError(err.message); }
   };
   const toggle = productId => {
-    try { updateDemoState(toggleVendorProduct(demoState, vendorId, productId)); }
+    try { updateDemoState(currentState => toggleVendorProduct(currentState, vendorId, productId)); }
     catch (err) { setError(err.message); }
   };
 
@@ -179,7 +179,7 @@ export function DemoVendorOrders() {
   const filtered = filter === 'All' ? orders : orders.filter(order => order.orderStatus.toLowerCase() === filter.toLowerCase());
 
   const updateStatus = (orderItemId, status) => {
-    try { updateDemoState(updateVendorOrderItemStatus(demoState, vendorId, orderItemId, status)); setError(''); }
+    try { updateDemoState(currentState => updateVendorOrderItemStatus(currentState, vendorId, orderItemId, status)); setError(''); }
     catch (err) { setError(err.message); }
   };
 
