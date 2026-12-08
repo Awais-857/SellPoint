@@ -165,7 +165,7 @@ function ProductDetail() {
                         <button
                           type="button"
                           className="sp-demo-pill-button"
-                          onClick={() => navigate('/demo')}
+                          onClick={() => navigate('/demo?switchRole=1')}
                           aria-label="Switch role"
                         >
                           Switch role
