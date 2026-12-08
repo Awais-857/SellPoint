@@ -97,6 +97,9 @@ export const updateAdminOrderStatus = (state, orderId, status, now = new Date())
     throw new Error('A cancelled order cannot be reopened.');
   }
   if (order.orderStatus === 'Cancelled' && status === 'Cancelled') return state;
+  if (status === 'Cancelled' && !['Pending', 'Processing'].includes(order.orderStatus)) {
+    throw new Error('Only pending or processing orders can be cancelled.');
+  }
 
   let nextState = {
     ...state,
