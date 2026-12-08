@@ -24,8 +24,8 @@ function VendorHeader({ active }) {
   return <DemoDashboardChrome role="vendor" active={active} />;
 }
 
-export function VendorPage({ active, eyebrow, title, description, children, className = '' }) {
-  return <main className={`demo-vendor-page ${className}`.trim()}><VendorHeader active={active}/><section className="demo-vendor-content"><PageHeading eyebrow={eyebrow} title={title} description={description}/>{children}</section></main>;
+export function VendorPage({ active, eyebrow, title, description, action, children, className = '' }) {
+  return <main className={`demo-vendor-page ${className}`.trim()}><VendorHeader active={active}/><section className="demo-vendor-content"><PageHeading eyebrow={eyebrow} title={title} description={description} action={action}/>{children}</section></main>;
 }
 
 function useVendorContext() {
@@ -37,7 +37,7 @@ function useVendorContext() {
 export function DemoVendorDashboard() {
   const navigate = useNavigate();
   const { demoState, vendor, vendorId } = useVendorContext();
-  if (!vendor) return <main className="demo-vendor-page demo-vendor-dashboard"><VendorHeader active="dashboard" /><p className="demo-vendor-error">Vendor profile not found.</p></main>;
+  if (!vendor) return <VendorPage active="dashboard" className="demo-vendor-dashboard" eyebrow="VENDOR WORKSPACE" title="Vendor profile not found" description="The vendor profile for this demo session could not be found." />;
   const products = getVendorProducts(demoState, vendorId);
   const orders = getVendorOrders(demoState, vendorId);
   const revenue = getVendorRevenue(demoState, vendorId);
@@ -51,14 +51,7 @@ export function DemoVendorDashboard() {
   ];
 
   return (
-    <main className="demo-vendor-page demo-vendor-dashboard">
-      <VendorHeader active="dashboard" />
-      <section className="demo-vendor-content">
-        <PageHeading
-          eyebrow="VENDOR WORKSPACE"
-          title={`Welcome, ${vendor.ownerName}`}
-          description={<>{vendor.businessName} · <StatusBadge status={vendor.status === 'Approved' && !vendor.isActive ? 'Suspended' : vendor.status} /></>}
-        />
+    <VendorPage active="dashboard" className="demo-vendor-dashboard" eyebrow="VENDOR WORKSPACE" title={`Welcome, ${vendor.ownerName}`} description={<>{vendor.businessName} · <StatusBadge status={vendor.status === 'Approved' && !vendor.isActive ? 'Suspended' : vendor.status} /></>}>
         {(vendor.status !== 'Approved' || !vendor.isActive) && (
           <Alert tone={vendor.status === 'Rejected' ? 'danger' : 'warning'} className="demo-vendor-dashboard-alert">
             {vendor.status === 'Pending'
@@ -88,8 +81,7 @@ export function DemoVendorDashboard() {
           <div><h2>Store information</h2><p>Business owner: {vendor.ownerName}</p><p>Contact: {vendor.email}</p><p>Joined: {dateLabel(vendor.joinedAt)}</p></div>
           <div><span>Store status</span><StatusBadge status={vendor.isActive ? 'Active' : 'Inactive'} /></div>
         </Card>
-      </section>
-    </main>
+    </VendorPage>
   );
 }
 
@@ -142,8 +134,7 @@ export function DemoVendorProducts() {
   };
 
   return (
-    <main className="demo-vendor-page"><VendorHeader active="products" /><section className="demo-vendor-content">
-      <div className="demo-vendor-page-heading"><div><p className="demo-vendor-eyebrow">YOUR STORE</p><h1>Product management</h1><p>New listings and resubmitted rejected products require admin approval before they appear publicly.</p></div><button className="demo-vendor-primary" onClick={openNew} disabled={!vendor || vendor.status !== 'Approved' || !vendor.isActive}>+ Add product</button></div>
+    <VendorPage active="products" eyebrow="YOUR STORE" title="Product management" description="New listings and resubmitted rejected products require admin approval before they appear publicly." action={<button className="demo-vendor-primary" onClick={openNew} disabled={!vendor || vendor.status !== 'Approved' || !vendor.isActive}>+ Add product</button>}>
       {error && <div className="demo-vendor-alert" role="alert">{error}</div>}
       {showForm && <form className="demo-vendor-form" onSubmit={submit}><p className="demo-vendor-review-note">New product submissions are saved as Pending and will remain hidden from customers until an admin approves them.</p><div className="demo-vendor-form-heading"><h2>{editing ? 'Edit product' : 'Add a product'}</h2><button type="button" onClick={() => setShowForm(false)}>Close</button></div>
         <div className="demo-vendor-form-grid">
@@ -171,7 +162,7 @@ export function DemoVendorProducts() {
           <div className="demo-vendor-form-actions"><button className="demo-vendor-primary" type="button" onClick={() => saveStock(stockProductId)}>Save inventory</button><button type="button" onClick={() => setStockProductId(null)}>Cancel</button></div>
         </section>;
       })()}
-    </section></main>
+    </VendorPage>
   );
 }
 
@@ -188,8 +179,7 @@ export function DemoVendorOrders() {
   };
 
   return (
-    <main className="demo-vendor-page"><VendorHeader active="orders" /><section className="demo-vendor-content">
-      <div className="demo-vendor-page-heading"><div><p className="demo-vendor-eyebrow">FULFILMENT</p><h1>Customer orders</h1><p>Orders are filtered to include only items sold by your store.</p></div></div>
+    <VendorPage active="orders" eyebrow="FULFILMENT" title="Customer orders" description="Orders are filtered to include only items sold by your store.">
       <div className="demo-vendor-filter">{['All','Pending','Processing','Shipped','Delivered','Cancelled'].map(value => <button className={filter === value ? 'active' : ''} key={value} onClick={() => setFilter(value)}>{value}</button>)}</div>
       {error && <div className="demo-vendor-alert" role="alert">{error}</div>}
       {filtered.length === 0 ? <div className="demo-vendor-empty">No matching orders found.</div> :
@@ -197,7 +187,7 @@ export function DemoVendorOrders() {
           <div className="demo-vendor-order-heading"><div><span>ORDER #{order.orderId}</span><strong>{order.customerName}</strong><small>{dateLabel(order.orderDate)} · {order.customerEmail || 'Demo customer'}</small></div><div><span className="demo-vendor-pill">{order.orderStatus}</span><strong>{money(order.vendorSubtotal)}</strong></div></div>
           {order.vendorItems.map(item => <div className="demo-vendor-order-item" key={item.orderItemId}><div><strong>{item.productName}</strong><small>{item.quantity} × {money(item.unitPrice)}</small></div><div><span>{money(item.itemTotal)}</span><select value={item.itemStatus || order.orderStatus} onChange={e => updateStatus(item.orderItemId, e.target.value)}><option value="Pending">Pending</option><option value="Processing">Processing</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option><option value="Cancelled" disabled>Cancelled</option></select></div></div>)}
         </article>)}</div>}
-    </section></main>
+    </VendorPage>
   );
 }
 
@@ -208,10 +198,7 @@ export function DemoVendorRevenue() {
   const max = Math.max(1, ...revenue.chartData.map(item => item.totalRevenue));
 
   return (
-    <main className="demo-vendor-page"><VendorHeader active="revenue" /><section className="demo-vendor-content">
-      <div className="demo-vendor-page-heading"><div><p className="demo-vendor-eyebrow">STORE PERFORMANCE</p><h1>Revenue overview</h1><p>Calculated from fictional orders and your store's order items.</p></div>
-        <div className="demo-vendor-period"><button className={period === 'monthly' ? 'active' : ''} onClick={() => setPeriod('monthly')}>Monthly</button><button className={period === 'yearly' ? 'active' : ''} onClick={() => setPeriod('yearly')}>Yearly</button></div>
-      </div>
+    <VendorPage active="revenue" eyebrow="STORE PERFORMANCE" title="Revenue overview" description="Calculated from fictional orders and your store's order items." action={<div className="demo-vendor-period"><button className={period === 'monthly' ? 'active' : ''} onClick={() => setPeriod('monthly')}>Monthly</button><button className={period === 'yearly' ? 'active' : ''} onClick={() => setPeriod('yearly')}>Yearly</button></div>}>
       <div className="demo-vendor-stats"><article><span>Total sales</span><strong>{money(revenue.summary.totalSales)}</strong><small>Excludes cancelled/refunded orders</small></article><article><span>Average order value</span><strong>{money(revenue.summary.averageOrderValue)}</strong><small>Based on eligible revenue orders</small></article><article><span>Pending payments</span><strong>{money(revenue.summary.pendingPayments)}</strong><small>Awaiting payment in demo records</small></article><article><span>Total orders</span><strong>{revenue.summary.totalOrders}</strong><small>{revenue.summary.deliveredOrders} delivered</small></article></div>
       <section className="demo-vendor-chart-card"><h2>{period === 'monthly' ? 'Monthly' : 'Yearly'} sales</h2>
         {revenue.chartData.length === 0 ? <p>No revenue records yet.</p> : <div className="demo-vendor-chart">{revenue.chartData.map(item => <div className="demo-vendor-chart-column" key={item.period}><strong>{money(item.totalRevenue)}</strong><div style={{ height: `${Math.max(8, item.totalRevenue / max * 190)}px` }} /><span>{item.period}</span></div>)}</div>}
@@ -219,6 +206,6 @@ export function DemoVendorRevenue() {
       <section className="demo-vendor-chart-card"><h2>Recent transactions</h2>
         {revenue.transactions.length === 0 ? <p>No transactions available.</p> : <div className="demo-vendor-table-wrap"><table className="demo-vendor-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead><tbody>{revenue.transactions.map((item,index) => <tr key={`${item.orderId}-${index}`}><td>#{item.orderId}</td><td>{dateLabel(item.orderDate)}</td><td>{item.customerName}</td><td>{item.productName} × {item.quantity}</td><td>{money(item.amount)}</td><td>{item.orderStatus}</td></tr>)}</tbody></table></div>}
       </section>
-    </section></main>
+    </VendorPage>
   );
 }
