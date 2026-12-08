@@ -111,4 +111,18 @@ describe('demoOrderService', () => {
     expect(result.disputes[0]).toMatchObject({ orderId: 5001, customerId: 301, reason: 'Item arrived damaged', status: 'Open' });
     expect(() => addDemoDispute({ ...state, orders: [order] }, 5001, 302, 'Issue')).toThrow(/not found/);
   });
+
+  test('marks a pending payment as cancelled when its customer cancels the order', () => {
+    const order = { orderId: 5003, customerId: 301, orderStatus: 'Pending', paymentStatus: 'Pending', items: [{ productId: 1, quantity: 1 }] };
+    const payment = { paymentId: 20003, orderId: 5003, customerId: 301, amount: 101, status: 'Pending', refundedAmount: 0 };
+    const cancelled = cancelDemoOrder({
+      ...state,
+      orders: [order],
+      payments: [payment],
+      products: [{ ...product, stockQuantity: 4 }]
+    }, 5003, 301);
+
+    expect(cancelled.orders[0]).toMatchObject({ orderStatus: 'Cancelled', paymentStatus: 'Cancelled' });
+    expect(cancelled.payments[0].status).toBe('Cancelled');
+  });
 });
