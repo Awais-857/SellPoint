@@ -11,6 +11,7 @@ import {
 } from '../services/cartHelper';
 import styles from './Cart.module.css';
 import { IS_DEMO_MODE } from '../config/appConfig';
+import DemoCustomerHeader from '../demo/DemoCustomerHeader';
 
 function Cart() {
     const navigate = useNavigate();
@@ -131,17 +132,17 @@ function Cart() {
     if (loading) {
         return (
             <div className={styles['cart-container']}>
-                <div className={styles['cart-header']}>
+                {demoMode ? <DemoCustomerHeader /> : <div className={styles['cart-header']}>
                     <h1 onClick={() => navigate('/products')}>SellPoint</h1>
                     <div className={styles['header-links']}>
                         <span onClick={() => navigate('/products')}>Continue Shopping</span>
                         {demoMode
-                            ? <><span onClick={() => navigate('/wishlist')}>Wishlist ♥</span><span onClick={() => navigate('/demo/workspace')}>Demo Workspace</span></>
+                            ? <span onClick={() => navigate('/wishlist')}>Wishlist ♥</span>
                             : loggedIn
                                 ? <span onClick={() => navigate('/dashboard')}>My Account</span>
                                 : <span onClick={() => navigate('/login')}>Login</span>}
                     </div>
-                </div>
+                </div>}
                 <div className={styles['loading-state']}>
                     <div className={styles['spinner']}></div>
                     <p>Loading your cart...</p>
@@ -152,18 +153,14 @@ function Cart() {
 
     return (
         <div className={styles['cart-container']}>
-            <div className={styles['cart-header']}>
+            {demoMode ? <DemoCustomerHeader /> : <div className={styles['cart-header']}>
                 <h1 onClick={() => navigate('/products')}>SellPoint</h1>
                 <div className={styles['header-links']}>
                     <span onClick={handleContinueShopping}>Continue Shopping</span>
                     {demoMode && <span onClick={() => navigate('/wishlist')}>Wishlist ♥</span>}
-                    {demoMode
-                        ? <span onClick={() => navigate('/demo/workspace')}>Demo Workspace</span>
-                        : loggedIn
-                            ? <span onClick={() => navigate('/dashboard')}>My Account</span>
-                            : <span onClick={() => navigate('/login')}>Login</span>}
+                    {loggedIn ? <span onClick={() => navigate('/dashboard')}>My Account</span> : <span onClick={() => navigate('/login')}>Login</span>}
                 </div>
-            </div>
+            </div>}
 
             <div className={styles['cart-main']}>
                 <h2>Shopping Cart</h2>
