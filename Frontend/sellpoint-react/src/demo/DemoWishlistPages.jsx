@@ -10,7 +10,7 @@ import {
   toggleDemoWishlistItem
 } from './demoWishlistService';
 import './demoCustomer.css';
-import DemoThemeToggle from './DemoThemeToggle';
+import DemoCustomerHeader from './DemoCustomerHeader';
 
 export function DemoWishlistButton({ product }) {
   const [saved, setSaved] = useState(() => getDemoWishlistIds().includes(Number(product.productId)));
@@ -56,16 +56,7 @@ export function DemoWishlistPage() {
   };
 
   return <main className="demo-shop-page">
-    <header className="demo-shop-header">
-      <button className="demo-shop-brand" onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button>
-      <nav>
-        <button onClick={() => navigate('/products')}>Shop</button>
-        <button onClick={() => navigate('/cart')}>Cart</button>
-        <button onClick={() => navigate('/order-history')}>My orders</button>
-        <button onClick={() => navigate('/customer/profile')}>My account</button>
-        <DemoThemeToggle />
-      </nav>
-    </header>
+    <DemoCustomerHeader />
     <section className="demo-shop-content">
       <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p>
       <h1>My wishlist</h1>
