@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Moon, Sun, X } from 'lucide-react';
-import { useDemo } from './DemoProvider';
 import { useTheme } from '../theme/ThemeProvider';
 import { DemoNotificationCenter } from './DemoNotificationCenter';
 import DemoControls from './DemoControls';
@@ -39,7 +38,7 @@ export default function DemoCustomerHeader() {
       <nav className={menuOpen ? 'is-open' : ''} aria-label="Customer navigation">
         {links.map(item => <button key={item.path} className={location.pathname === item.path ? 'active' : ''} aria-current={location.pathname === item.path ? 'page' : undefined} onClick={() => go(item.path)}>{item.label}</button>)}
         <DemoNotificationCenter />
-        <button className="demo-customer-icon-action" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme'} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
+        <button className="demo-customer-icon-action" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
           {theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}
         </button>
         <DemoControls />
