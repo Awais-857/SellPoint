@@ -71,7 +71,7 @@ describe('demoVendorService', () => {
 
   test('toggles and deletes only owned products', () => {
     expect(toggleVendorProduct(state, 101, 1001).products[0].isActive).toBe(false);
-    expect(deleteVendorProduct(state, 101, 1001).products).toHaveLength(0);
+    expect(deleteVendorProduct({ ...state, orders: [] }, 101, 1001).products).toHaveLength(0);
     expect(() => deleteVendorProduct(state, 102, 1001)).toThrow(/not found/);
   });
 
