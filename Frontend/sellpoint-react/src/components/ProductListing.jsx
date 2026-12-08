@@ -6,7 +6,7 @@ import ProductCard from './ProductCard';
 import styles from './ProductListing.module.css';
 import { addToCart } from '../services/cartHelper';
 import { IS_DEMO_MODE } from '../config/appConfig';
-import DemoThemeToggle from '../demo/DemoThemeToggle';
+import DemoCustomerHeader from '../demo/DemoCustomerHeader';
 
 function ProductListing() {
     const navigate = useNavigate();
@@ -149,7 +149,7 @@ function ProductListing() {
     return (
         <div className={styles['product-listing-container']}>
             {/* Header with navigation */}
-            <div className={styles['listing-header']}>
+            {IS_DEMO_MODE ? <DemoCustomerHeader /> : <div className={styles['listing-header']}>
                 <h1>SellPoint</h1>
                 <div className={styles['header-links']}>
                     <span onClick={() => navigate(IS_DEMO_MODE ? '/customer/profile' : '/dashboard')}>{IS_DEMO_MODE ? 'My Account' : 'My Dashboard'}</span>
@@ -171,7 +171,7 @@ function ProductListing() {
                     )}
                     {IS_DEMO_MODE && <DemoThemeToggle />}
                 </div>
-            </div>
+            </div>}
 
             <div className={styles['listing-main']}>
                 {/* Sidebar Filters */}
