@@ -79,14 +79,11 @@
   font-family: var(--sp-font-sans);
 }
 
-.demo-shop-content p,
-.demo-vendor-content p,
-.demo-admin-content p,
-.demo-store-content p,
-.demo-return-content p,
 .demo-shop-muted,
 .demo-store-muted,
-.demo-return-intro {
+.demo-return-intro,
+.demo-vendor-content .sp-page-description,
+.demo-admin-content .sp-page-description {
   color: var(--sp-text-muted);
 }
 
