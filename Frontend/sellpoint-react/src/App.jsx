@@ -33,8 +33,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 import { IS_DEMO_MODE } from './config/appConfig';
 import { DemoProvider, useDemo } from './demo/DemoProvider';
-import { DemoNotificationCenter } from './demo/DemoNotificationCenter';
-import { DemoPortal, DemoWorkspace } from './demo/DemoPortal';
+import { DemoPortal } from './demo/DemoPortal';
 import { DemoWishlistPage } from './demo/DemoWishlistPages';
 import { DemoCustomerProfilePage, DemoCustomerAddressesPage } from './demo/DemoCustomerAccountPages';
 import { DemoCustomerReviewsPage, DemoReviewForm, DemoVendorReviewsPage } from './demo/DemoReviewPages';
@@ -106,7 +105,6 @@ function App() {
           <div className="App">
             <Routes>
               <Route path="/demo" element={<DemoPortal />} />
-              <Route path="/demo/workspace" element={<DemoWorkspace />} />
               <Route path="/products" element={<DemoCustomerRoute><ProductListing /></DemoCustomerRoute>} />
               <Route path="/stores" element={<DemoSessionRoute><DemoPublicStoresPage /></DemoSessionRoute>} />
               <Route path="/store/:vendorId" element={<DemoSessionRoute><DemoPublicStorePage /></DemoSessionRoute>} />
@@ -144,7 +142,6 @@ function App() {
               <Route path="/" element={<Navigate to="/products" replace />} />
               <Route path="*" element={<Navigate to="/demo" replace />} />
             </Routes>
-            <DemoNotificationCenter />
           </div>
         </DemoProvider>
       </BrowserRouter>
