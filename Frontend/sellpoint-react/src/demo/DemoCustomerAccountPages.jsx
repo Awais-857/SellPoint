@@ -37,7 +37,7 @@ export function DemoCustomerProfilePage() {
   const save = event => {
     event.preventDefault();
     try {
-      updateDemoState(updateDemoCustomerProfile(demoState, session.userId, form));
+      updateDemoState(currentState => updateDemoCustomerProfile(currentState, session.userId, form));
       updateSessionProfile({ displayName: form.name.trim(), email: form.email.trim().toLowerCase() });
       setFeedback('Your demo profile has been updated.');
       setError('');
@@ -74,16 +74,16 @@ export function DemoCustomerAddressesPage() {
   const save = event => {
     event.preventDefault();
     try {
-      updateDemoState(saveDemoCustomerAddress(demoState, session.userId, form, editingId));
+      updateDemoState(currentState => saveDemoCustomerAddress(currentState, session.userId, form, editingId));
       setEditingId(null); setForm(emptyAddress); setError(''); setFeedback('Address saved successfully.');
     } catch (err) { setError(err.message); setFeedback(''); }
   };
   const remove = addressId => {
-    try { updateDemoState(deleteDemoCustomerAddress(demoState, session.userId, addressId)); setFeedback('Address deleted.'); setError(''); }
+    try { updateDemoState(currentState => deleteDemoCustomerAddress(currentState, session.userId, addressId)); setFeedback('Address deleted.'); setError(''); }
     catch (err) { setError(err.message); }
   };
   const makeDefault = addressId => {
-    try { updateDemoState(setDemoDefaultAddress(demoState, session.userId, addressId)); setFeedback('Default address updated.'); setError(''); }
+    try { updateDemoState(currentState => setDemoDefaultAddress(currentState, session.userId, addressId)); setFeedback('Default address updated.'); setError(''); }
     catch (err) { setError(err.message); }
   };
   return <main className="demo-shop-page"><AccountHeader /><section className="demo-shop-content">
