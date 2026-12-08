@@ -24,7 +24,6 @@ import {
 } from 'lucide-react';
 import './DemoDashboardChrome.css';
 import { DemoNotificationCenter } from './DemoNotificationCenter';
-import { resetDemoState } from './demoSeedData';
 
 const navigation = {
   vendor: [
