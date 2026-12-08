@@ -491,3 +491,42 @@
 :global([data-theme="dark"]) .original-price {
   color: var(--sp-text-muted);
 }
+
+
+@media (max-width: 760px) {
+  .listing-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .header-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    width: 100%;
+  }
+  .header-links span {
+    margin-left: 0;
+  }
+  .sp-demo-pill {
+    margin-left: 0;
+  }
+  .listing-main {
+    padding: 14px;
+  }
+  .filters-sidebar {
+    position: static;
+    width: 100%;
+  }
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .products-grid {
+    grid-template-columns: 1fr;
+  }
+}
