@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import {
   clearDemoSession,
   clearDemoStorage,
@@ -16,6 +16,7 @@ const DemoContext = createContext(null);
 export function DemoProvider({ children }) {
   const [session, setSession] = useState(() => getDemoSession());
   const [demoState, setDemoState] = useState(() => getDemoState());
+  const demoStateRef = useRef(demoState);
 
   const beginSession = useCallback((role, vendorId) => {
     const nextSession = startDemoSession(role, vendorId);
@@ -29,12 +30,14 @@ export function DemoProvider({ children }) {
   }, []);
 
   const updateDemoState = useCallback((updater) => {
-    const proposedState = typeof updater === 'function' ? updater(demoState) : updater;
-    const nextState = createNotificationsForStateChange(demoState, proposedState);
+    const currentState = demoStateRef.current;
+    const proposedState = typeof updater === 'function' ? updater(currentState) : updater;
+    const nextState = createNotificationsForStateChange(currentState, proposedState);
+    demoStateRef.current = nextState;
     saveDemoState(nextState);
     setDemoState(nextState);
     return nextState;
-  }, [demoState]);
+  }, []);
 
   const updateSessionProfile = useCallback((changes) => {
     if (!session || session.role !== 'Customer') return;
@@ -46,6 +49,7 @@ export function DemoProvider({ children }) {
   const resetWorkspace = useCallback(() => {
     clearDemoStorage();
     const nextState = resetDemoState();
+    demoStateRef.current = nextState;
     setDemoState(nextState);
 
     if (session) {
