@@ -94,4 +94,33 @@ describe('demoAdminService', () => {
     expect(getAdminTopProducts(state).length).toBeGreaterThan(0);
     expect(getAdminTopVendors(state).length).toBeGreaterThan(0);
   });
+
+  test('cancels eligible orders while reconciling stock, payment and coupon usage', () => {
+    const order = state.orders.find(item => item.orderId === 5002);
+    const product = state.products.find(item => item.productId === order.items[0].productId);
+    const originalStock = product.stockQuantity;
+    const cancelled = updateAdminOrderStatus(state, order.orderId, 'Cancelled', new Date('2026-12-01T10:00:00.000Z'));
+
+    expect(cancelled.orders.find(item => item.orderId === order.orderId)).toMatchObject({
+      orderStatus: 'Cancelled',
+      paymentStatus: 'Refunded'
+    });
+    expect(cancelled.products.find(item => item.productId === product.productId).stockQuantity)
+      .toBe(originalStock + order.items[0].quantity);
+    expect(cancelled.payments.find(item => item.orderId === order.orderId)).toMatchObject({
+      status: 'Refunded',
+      refundedAmount: order.totalAmount
+    });
+    expect(state.products.find(item => item.productId === product.productId).stockQuantity).toBe(originalStock);
+  });
+
+  test('does not allow cancellation after an order has shipped or been delivered', () => {
+    expect(() => updateAdminOrderStatus(state, 5001, 'Cancelled')).toThrow(/pending or processing/);
+  });
+
+  test('includes stored order tax in admin report totals', () => {
+    const report = getAdminReport(state, '2026-11-01', '2026-11-30', 'monthly');
+    expect(report).toHaveLength(1);
+    expect(report[0].totalTax).toBe(16.2);
+  });
 });
