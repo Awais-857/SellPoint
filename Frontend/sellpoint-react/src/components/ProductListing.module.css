@@ -224,8 +224,14 @@
 
 .product-card-image {
     position: relative;
+    display: block;
+    width: 100%;
     height: 200px;
+    padding: 0;
+    border: 0;
     background: #f7fafc;
+    color: inherit;
+    text-align: left;
     cursor: pointer;
     overflow: hidden;
 }
@@ -262,8 +268,16 @@
 }
 
 .product-name {
+    display: block;
+    width: 100%;
     margin: 0 0 5px 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
     font-size: 16px;
+    font-weight: 650;
+    text-align: left;
     cursor: pointer;
     color: #333;
 }
