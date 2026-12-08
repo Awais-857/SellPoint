@@ -9,6 +9,7 @@ import {
 } from './demoReviewService';
 import './demoCustomer.css';
 import './demoVendor.css';
+import { VendorPage } from './DemoVendorPages';
 
 const dateLabel = value => new Date(value).toLocaleDateString();
 
@@ -58,7 +59,7 @@ export function DemoCustomerReviewsPage() {
         {review.vendorResponse && <div className="demo-vendor-review-response"><strong>Response from {review.vendorResponse.vendorName}</strong><p>{review.vendorResponse.comment}</p><small>{dateLabel(review.vendorResponse.respondedAt)}</small></div>}
       </article>)}</div> : <p className="demo-shop-muted">You haven't submitted any reviews yet.</p>}
     </section>
-  </section></main>;
+  </VendorPage>;
 }
 
 export function DemoReviewForm() {
@@ -107,8 +108,7 @@ export function DemoVendorReviewsPage() {
       setMessage('Your response has been published.');
     } catch (err) { setMessage(err.message); }
   };
-  return <main className="demo-vendor-page"><ReviewHeader vendor /><section className="demo-vendor-content">
-    <p className="demo-vendor-eyebrow">CUSTOMER FEEDBACK</p><h1>Product reviews</h1><p className="demo-shop-muted">Review feedback for products sold by your store. You can respond after an admin approves a review.</p>
+  return <VendorPage active="reviews" eyebrow="CUSTOMER FEEDBACK" title="Product reviews" description="Review feedback for products sold by your store. You can respond after an admin approves a review.">
     {message && <p className="demo-vendor-alert" role="status">{message}</p>}
     {reviews.length ? <div className="demo-vendor-review-list">{reviews.map(review=><article className="demo-vendor-review-card" key={review.reviewId}>
       <div className="demo-vendor-review-heading"><div><strong>{review.productName}</strong><small>{review.customerName} · {dateLabel(review.createdAt)}</small></div><span className={`demo-review-status ${review.status.toLowerCase()}`}>{review.status}</span></div>
