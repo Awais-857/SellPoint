@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import './demo.css';
+import DemoThemeToggle from './DemoThemeToggle';
 
 const roles = [
   { role: 'Customer', title: 'Customer Demo', description: 'Explore the shopping experience, products, cart and customer workflows.', icon: '🛍️' },
@@ -45,7 +46,7 @@ export function DemoPortal() {
   return (
     <main className="demo-shell">
       <section className="demo-panel demo-portal">
-        <div className="demo-brand">SellPoint <span>DEMO</span></div>
+        <div className="demo-portal-brand-row"><div className="demo-brand">SellPoint <span>DEMO</span></div><DemoThemeToggle /></div>
         <p className="demo-eyebrow">INTERACTIVE PORTFOLIO PREVIEW</p>
         <h1>Explore SellPoint</h1>
         <p className="demo-intro">Choose a role to explore the marketplace. No registration, password, or real payment is required.</p>
