@@ -93,4 +93,19 @@ describe('demoReviewService', () => {
     expect(() => respondToDemoReview(approvedState, 101, 7003, '  ')).toThrow(/Enter a response/);
     expect(() => respondToDemoReview(approvedState, 101, 7003, 'x'.repeat(1001))).toThrow(/1,000 characters/);
   });
+
+  test('uses the actual item delivery date when it is available', () => {
+    const deliveredState = {
+      ...state,
+      orders: state.orders.map(order => order.orderId === 5001 ? {
+        ...order,
+        deliveredAt: '2026-03-07T10:00:00.000Z',
+        items: order.items.map(item => item.orderItemId === 8001
+          ? { ...item, deliveredAt: '2026-03-08T10:00:00.000Z' }
+          : item)
+      } : order)
+    };
+    expect(getEligibleDemoReviewItems(deliveredState, 301)[0].deliveredAt)
+      .toBe('2026-03-08T10:00:00.000Z');
+  });
 });
