@@ -1,0 +1,238 @@
+/* Shared dark-theme coverage for the Demo Mode pages. */
+:root[data-theme="dark"] :is(
+  .demo-shell,
+  .demo-shop-page,
+  .demo-vendor-page,
+  .demo-admin-page,
+  .demo-store-page,
+  .demo-return-page
+) {
+  background: var(--sp-bg);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-panel,
+  .demo-role-card,
+  .demo-stat,
+  .demo-vendor-choice,
+  .demo-shop-header,
+  .demo-shop-card,
+  .demo-checkout-address-list label,
+  .demo-filter-row button,
+  .demo-saved-address,
+  .demo-account-nav,
+  .demo-review-history article,
+  .demo-payment-simulation,
+  .demo-vendor-header,
+  .demo-vendor-welcome,
+  .demo-vendor-stats article,
+  .demo-vendor-action-grid button,
+  .demo-vendor-shop-card,
+  .demo-vendor-form,
+  .demo-vendor-table-wrap,
+  .demo-vendor-order-card,
+  .demo-vendor-chart-card,
+  .demo-vendor-stock-editor,
+  .demo-vendor-review-card,
+  .demo-admin-header,
+  .demo-admin-stats article,
+  .demo-admin-action-grid button,
+  .demo-admin-table-wrap,
+  .demo-admin-form,
+  .demo-admin-modal,
+  .demo-admin-review-list article,
+  .demo-store-header,
+  .demo-store-card,
+  .demo-store-hero,
+  .demo-store-about,
+  .demo-store-contact,
+  .demo-store-reviews,
+  .demo-store-empty,
+  .demo-store-profile-form,
+  .demo-return-header,
+  .demo-return-list article,
+  .demo-return-empty,
+  .demo-notification-panel
+) {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-page,
+  .demo-vendor-page,
+  .demo-admin-page,
+  .demo-store-page,
+  .demo-return-page
+) :is(h1, h2, h3, strong),
+:root[data-theme="dark"] .demo-panel :is(h1, h2, h3),
+:root[data-theme="dark"] .demo-role-title,
+:root[data-theme="dark"] .demo-stat strong {
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-page,
+  .demo-vendor-page,
+  .demo-admin-page,
+  .demo-store-page,
+  .demo-return-page,
+  .demo-shell
+) :is(p, small, label, .demo-shop-muted, .demo-store-muted, .demo-return-intro) {
+  color: var(--sp-text-muted);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-page input,
+  .demo-shop-page textarea,
+  .demo-shop-page select,
+  .demo-vendor-page input,
+  .demo-vendor-page textarea,
+  .demo-vendor-page select,
+  .demo-admin-page input,
+  .demo-admin-page textarea,
+  .demo-admin-page select,
+  .demo-store-page input,
+  .demo-store-page textarea,
+  .demo-store-page select,
+  .demo-return-page input,
+  .demo-return-page textarea,
+  .demo-return-page select,
+  .demo-vendor-choice select
+) {
+  background: var(--sp-input-bg);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-header button,
+  .demo-vendor-header button,
+  .demo-admin-header button,
+  .demo-store-header button,
+  .demo-return-header button,
+  .demo-account-nav button,
+  .demo-outline-button,
+  .demo-secondary-button,
+  .demo-reset-button,
+  .demo-vendor-form-heading button,
+  .demo-vendor-form-actions button:not(.demo-vendor-primary),
+  .demo-admin-toolbar button,
+  .demo-admin-report-toolbar button,
+  .demo-admin-table button,
+  .demo-admin-review-actions button,
+  .demo-store-form-actions button:not(.demo-store-primary),
+  .demo-return-secondary,
+  .demo-return-danger
+) {
+  background: var(--sp-surface);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-notice,
+  .demo-return-reason,
+  .demo-store-review-list blockquote,
+  .demo-checkout-address-list label.selected,
+  .demo-admin-table th,
+  .demo-vendor-table th
+) {
+  background: var(--sp-surface-muted);
+  border-color: var(--sp-border);
+  color: var(--sp-text-muted);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-order-status,
+  .demo-return-status,
+  .demo-vendor-pill,
+  .demo-admin-pill,
+  .demo-review-status
+) {
+  background: var(--sp-surface-muted);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-error,
+  .demo-vendor-alert,
+  .demo-admin-error,
+  .demo-return-error,
+  .demo-store-error
+) {
+  background: rgb(185 28 28 / 0.16);
+  border-color: rgb(248 113 113 / 0.35);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-feedback,
+  .demo-vendor-review-note,
+  .demo-store-notice,
+  .demo-return-notice
+) {
+  background: var(--sp-surface-muted);
+  border-color: var(--sp-border);
+  color: var(--sp-text-muted);
+}
+
+:root[data-theme="dark"] .demo-notification-panel {
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] .demo-notification-item {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] .demo-notification-item:hover,
+:root[data-theme="dark"] .demo-notification-item.unread {
+  background: var(--sp-surface-muted);
+}
+
+:root[data-theme="dark"] .demo-notification-copy > span,
+:root[data-theme="dark"] .demo-notification-copy small {
+  color: var(--sp-text-muted);
+}
+
+:root[data-theme="dark"] .demo-wishlist-toggle {
+  background: var(--sp-surface);
+  border-color: var(--sp-border-strong);
+}
+
+:root[data-theme="dark"] .demo-success-mark {
+  background: rgb(21 128 61 / 0.2);
+  color: #86efac;
+}
+
+:root[data-theme="dark"] .demo-shop-page hr,
+:root[data-theme="dark"] .demo-vendor-page hr,
+:root[data-theme="dark"] .demo-admin-page hr,
+:root[data-theme="dark"] .demo-store-page hr,
+:root[data-theme="dark"] .demo-return-page hr {
+  border-color: var(--sp-border);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-page,
+  .demo-vendor-page,
+  .demo-admin-page,
+  .demo-store-page,
+  .demo-return-page
+) :is(table td, table th) {
+  border-color: var(--sp-border);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-shop-page,
+  .demo-vendor-page,
+  .demo-admin-page,
+  .demo-store-page,
+  .demo-return-page
+) :is(button, input, select, textarea):focus-visible {
+  outline-color: var(--sp-color-primary);
+}
