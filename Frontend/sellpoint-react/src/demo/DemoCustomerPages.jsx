@@ -8,31 +8,12 @@ import { getDemoCustomerAddresses } from './demoCustomerAccountService';
 import { getDemoReviewableOrderItem } from './demoReviewService';
 import { simulateDemoCardPayment, getOrderDemoPayment } from './demoPaymentService';
 import { validateDemoCoupon } from './demoCouponService';
-import DemoThemeToggle from './DemoThemeToggle';
+import DemoCustomerHeader from './DemoCustomerHeader';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
 
-function DemoHeader({ backLabel = 'Shop', backTo = '/products' }) {
-  const navigate = useNavigate();
-  return (
-    <header className="demo-shop-header">
-      <button className="demo-shop-brand" onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button>
-      <nav>
-        <button onClick={() => navigate('/products')}>Shop</button>
-        <button onClick={() => navigate('/stores')}>Stores</button>
-        <button onClick={() => navigate('/cart')}>Cart</button>
-        <button onClick={() => navigate('/wishlist')}>Wishlist</button>
-        <button onClick={() => navigate('/order-history')}>My orders</button>
-        <button onClick={() => navigate('/customer/reviews')}>My reviews</button>
-        <button onClick={() => navigate('/customer/returns')}>Returns</button>
-        <button onClick={() => navigate('/customer/profile')}>My account</button>
-        <button onClick={() => navigate(backTo)}>{backLabel}</button>
-        <DemoThemeToggle />
-      </nav>
-    </header>
-  );
-}
+function DemoHeader() { return <DemoCustomerHeader />; }
 
 export function DemoCheckout() {
   const navigate = useNavigate();
