@@ -478,3 +478,55 @@
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     }
 }
+
+/* Demo Mode dark theme: customer product details and reviews. */
+:global([data-theme="dark"]) .product-detail-container {
+  background: var(--sp-bg);
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .detail-header {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+}
+:global([data-theme="dark"]) .detail-header h1,
+:global([data-theme="dark"]) .breadcrumb .current,
+:global([data-theme="dark"]) .product-title,
+:global([data-theme="dark"]) .product-description h3,
+:global([data-theme="dark"]) .reviews-section h2,
+:global([data-theme="dark"]) .related-products h2,
+:global([data-theme="dark"]) .reviewer-name,
+:global([data-theme="dark"]) .related-card h4 {
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .header-links span,
+:global([data-theme="dark"]) .breadcrumb span,
+:global([data-theme="dark"]) .vendor-name,
+:global([data-theme="dark"]) .product-sku,
+:global([data-theme="dark"]) .product-description p,
+:global([data-theme="dark"]) .review-date,
+:global([data-theme="dark"]) .review-comment,
+:global([data-theme="dark"]) .no-reviews {
+  color: var(--sp-text-muted);
+}
+:global([data-theme="dark"]) .main-image,
+:global([data-theme="dark"]) .no-image-large,
+:global([data-theme="dark"]) .quantity-controls,
+:global([data-theme="dark"]) .review-card,
+:global([data-theme="dark"]) .related-card,
+:global([data-theme="dark"]) .related-image {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .quantity-controls button,
+:global([data-theme="dark"]) .quantity-controls input {
+  background: var(--sp-surface-muted);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .quantity-controls button:disabled {
+  color: var(--sp-text-muted);
+}
+:global([data-theme="dark"]) .no-image-small {
+  color: var(--sp-text-muted);
+}
