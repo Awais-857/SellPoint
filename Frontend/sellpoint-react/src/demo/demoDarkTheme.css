@@ -392,3 +392,130 @@
   color: var(--sp-text-muted);
   opacity: 1;
 }
+
+
+/* Preserve readable semantic states and smaller legacy controls in dark mode. */
+:root[data-theme="dark"] :is(
+  .demo-admin-form-heading button,
+  .demo-admin-form-actions button:not(.demo-admin-primary),
+  .demo-vendor-filter button.active,
+  .demo-vendor-period button.active,
+  .demo-admin-filter button.active,
+  .demo-filter-row button.active,
+  .demo-account-nav button.active,
+  .demo-review-rating-picker button
+) {
+  background: var(--sp-surface-muted);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-admin-filter button.active,
+  .demo-vendor-filter button.active,
+  .demo-vendor-period button.active,
+  .demo-filter-row button.active,
+  .demo-account-nav button.active
+) {
+  background: var(--sp-color-primary-soft);
+  border-color: var(--sp-color-primary);
+  color: #93c5fd;
+}
+
+:root[data-theme="dark"] :is(
+  .demo-admin-message,
+  .demo-store-success,
+  .demo-return-message,
+  .demo-coupon-success
+) {
+  background: rgb(21 128 61 / 0.18);
+  border-color: rgb(74 222 128 / 0.3);
+  color: #86efac;
+}
+
+:root[data-theme="dark"] :is(
+  .demo-admin-table button.danger,
+  .demo-admin-review-actions button.danger,
+  .demo-vendor-row-actions button.danger
+) {
+  background: rgb(185 28 28 / 0.12);
+  border-color: rgb(248 113 113 / 0.35);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] :is(
+  .demo-admin-pill.approved,
+  .demo-vendor-pill.active,
+  .demo-return-status.approved,
+  .demo-return-status.approved-by-admin,
+  .demo-review-status.approved,
+  .demo-default-address
+) {
+  background: rgb(21 128 61 / 0.2);
+  color: #86efac;
+}
+
+:root[data-theme="dark"] :is(
+  .demo-admin-pill.pending,
+  .demo-vendor-pill.pending,
+  .demo-return-status.escalated,
+  .demo-review-status.pending
+) {
+  background: rgb(180 83 9 / 0.2);
+  color: #fcd34d;
+}
+
+:root[data-theme="dark"] :is(
+  .demo-admin-pill.rejected,
+  .demo-vendor-pill.rejected,
+  .demo-vendor-pill.inactive,
+  .demo-return-status.rejected,
+  .demo-return-status.rejected-by-admin,
+  .demo-review-status.rejected,
+  .demo-review-status.removed
+) {
+  background: rgb(185 28 28 / 0.2);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] :is(
+  .demo-admin-empty,
+  .demo-vendor-empty,
+  .demo-vendor-error,
+  .demo-address-grid label,
+  .demo-wishlist-unavailable,
+  .demo-review-vendor-response,
+  .demo-store-card-banner,
+  .demo-store-logo
+) {
+  background: var(--sp-surface-muted);
+  border-color: var(--sp-border);
+  color: var(--sp-text-muted);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-tracking-steps .completed,
+  .demo-wishlist-status
+) {
+  background: var(--sp-color-primary-soft);
+  color: #93c5fd;
+}
+
+:root[data-theme="dark"] .demo-review-rating-picker button.selected {
+  background: var(--sp-color-warning-soft);
+  color: #fcd34d;
+}
+
+:root[data-theme="dark"] .demo-modal-backdrop,
+:root[data-theme="dark"] .demo-admin-modal-backdrop {
+  background: rgb(2 6 23 / 0.78);
+}
+
+:root[data-theme="dark"] :is(
+  .demo-role-description,
+  .demo-footnote,
+  .demo-workspace-footer p,
+  .demo-vendor-stock-total
+) {
+  color: var(--sp-text-muted);
+}
