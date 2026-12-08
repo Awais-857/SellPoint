@@ -95,9 +95,9 @@ export const createDemoReturnRequest = (demoState, { orderId, orderItemId, custo
 };
 
 export const decideDemoReturnAsVendor = (demoState, returnId, vendorId, decision, { restock = false, notes = '' } = {}, now = new Date()) => {
-  assertActiveVendor(demoState, vendorId);
   const request = (demoState.returnRequests || []).find(entry => Number(entry.returnId) === Number(returnId));
   if (!request || Number(request.vendorId) !== Number(vendorId)) throw new Error('Return request not found for this vendor.');
+  assertActiveVendor(demoState, vendorId);
   if (request.status !== 'Pending Vendor Review') throw new Error('This return request is no longer awaiting vendor review.');
   if (!['Approved', 'Rejected'].includes(decision)) throw new Error('Choose a valid vendor decision.');
   const updated = {
