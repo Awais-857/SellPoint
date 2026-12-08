@@ -295,3 +295,4 @@ function App() {
 }
 
 export default App;
+import './demo/demoDesignSystem.css';
