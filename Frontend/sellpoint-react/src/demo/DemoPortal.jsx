@@ -114,7 +114,7 @@ export function DemoWorkspace() {
             <h1>Welcome, {session.displayName}</h1>
             <p className="demo-intro">You are exploring SellPoint as a <strong>{session.role}</strong>.</p>
           </div>
-          <button className="demo-secondary-button" onClick={leaveDemo}>Switch role</button>
+          <div className="demo-workspace-header-actions"><DemoThemeToggle /><button className="demo-secondary-button" onClick={leaveDemo}>Switch role</button></div>
         </header>
 
         <div className="demo-notice">
