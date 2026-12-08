@@ -77,7 +77,7 @@ export function DemoReviewForm() {
   const submit = event => {
     event.preventDefault();
     try {
-      updateDemoState(submitDemoReview(demoState, session, id, orderItemId, rating, comment));
+      updateDemoState(currentState => submitDemoReview(currentState, session, id, orderItemId, rating, comment));
       setSuccess(true); setError('');
     } catch (err) { setError(err.message); }
   };
@@ -102,7 +102,7 @@ export function DemoVendorReviewsPage() {
   const reviews = getVendorDemoReviews(demoState, session.vendorId);
   const reply = reviewId => {
     try {
-      updateDemoState(respondToDemoReview(demoState, session.vendorId, reviewId, drafts[reviewId] || ''));
+      updateDemoState(currentState => respondToDemoReview(currentState, session.vendorId, reviewId, drafts[reviewId] || ''));
       setDrafts(current => ({ ...current, [reviewId]: '' }));
       setMessage('Your response has been published.');
     } catch (err) { setMessage(err.message); }
