@@ -127,7 +127,7 @@ describe('demoReturnService', () => {
 
     const collected = recordDemoCashCollection(approved, 5017, new Date('2026-11-28T10:00:00.000Z'));
     expect(collected.payments[0]).toMatchObject({ status: 'Partially Refunded', refundedAmount: 80.99 });
-    expect(collected.orders[0].paymentStatus).toBe('Paid');
+    expect(collected.orders[0].paymentStatus).toBe('Partially Refunded');
     expect(collected.returnRequests[0]).toMatchObject({
       refundStatus: 'Simulated refund recorded',
       refundedAt: '2026-11-28T10:00:00.000Z'
