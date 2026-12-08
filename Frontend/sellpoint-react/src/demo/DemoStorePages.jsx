@@ -102,7 +102,7 @@ export function DemoVendorStoreProfile() {
   const update = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }));
   const submit = event => {
     event.preventDefault();
-    try { updateDemoState(saveVendorStoreProfile(demoState, session.vendorId, form)); setMessage('Your public store profile has been saved.'); setError(''); }
+    try { updateDemoState(currentState => saveVendorStoreProfile(currentState, session.vendorId, form)); setMessage('Your public store profile has been saved.'); setError(''); }
     catch (err) { setError(err.message); setMessage(''); }
   };
   return <main className="demo-store-page"><VendorProfileHeader vendorId={vendor?.vendorId} /><section className="demo-store-content">
