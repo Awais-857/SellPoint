@@ -114,9 +114,9 @@ export const updateVendorVariantStock = (state, vendorId, productId, stockUpdate
 };
 
 export const deleteVendorProduct = (state, vendorId, productId) => {
-  assertActiveVendor(state, vendorId, 'product management');
   const product = state.products.find(item => item.productId === Number(productId) && item.vendorId === vendorId);
   if (!product) throw new Error('Product not found in this vendor store.');
+  assertActiveVendor(state, vendorId, 'product management');
   const hasOrderHistory = state.orders.some(order =>
     (order.items || []).some(item => Number(item.productId) === Number(product.productId))
   );
@@ -131,9 +131,9 @@ export const deleteVendorProduct = (state, vendorId, productId) => {
 };
 
 export const toggleVendorProduct = (state, vendorId, productId) => {
-  assertActiveVendor(state, vendorId, 'product management');
   const product = state.products.find(item => item.productId === Number(productId) && item.vendorId === vendorId);
   if (!product) throw new Error('Product not found in this vendor store.');
+  assertActiveVendor(state, vendorId, 'product management');
   if (getProductModerationStatus(product) !== 'Approved') throw new Error('Only approved products can be activated or paused.');
   return {
     ...state,
@@ -152,6 +152,10 @@ export const getVendorOrders = (state, vendorId) => state.orders
   .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
 
 export const updateVendorOrderItemStatus = (state, vendorId, orderItemId, status) => {
+  const hasOwnedOrderItem = state.orders.some(order =>
+    (order.items || []).some(item => Number(item.orderItemId) === Number(orderItemId) && item.vendorId === vendorId)
+  );
+  if (!hasOwnedOrderItem) throw new Error('Order item not found in this vendor store.');
   assertActiveVendor(state, vendorId, 'order management');
   if (!VENDOR_ORDER_STATUSES.includes(status)) throw new Error('Choose a valid order status.');
   let found = false;
