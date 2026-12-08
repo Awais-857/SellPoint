@@ -8,7 +8,7 @@ function ReviewForm() {
     const { id } = useParams(); // productId
     const location = useLocation();
     const navigate = useNavigate();
-    const orderItemId = location.state?.orderItemId;
+    const orderItemId = new URLSearchParams(location.search).get('orderItemId') || location.state?.orderItemId;
 
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState('');
