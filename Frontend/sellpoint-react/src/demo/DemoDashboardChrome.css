@@ -94,3 +94,9 @@
     min-width: 0;
   }
 }
+@media(max-width:420px){
+ .demo-dashboard-topbar{gap:6px;padding:0 10px}
+ .demo-dashboard-account{display:none}
+ .demo-dashboard-logo{gap:6px;font-size:15px}
+ .demo-dashboard-logo-mark{width:29px;height:29px}
+}
