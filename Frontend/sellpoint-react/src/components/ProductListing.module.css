@@ -431,3 +431,63 @@
         grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     }
 }
+
+/* Demo Mode dark theme: customer catalogue and product cards. */
+:global([data-theme="dark"]) .product-listing-container {
+  background: var(--sp-bg);
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .listing-header {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+}
+:global([data-theme="dark"]) .listing-header h1,
+:global([data-theme="dark"]) .filters-sidebar h3,
+:global([data-theme="dark"]) .filter-section h4,
+:global([data-theme="dark"]) .product-name,
+:global([data-theme="dark"]) .product-price .price,
+:global([data-theme="dark"]) .product-price .discounted-price {
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .header-links span,
+:global([data-theme="dark"]) .filter-section label,
+:global([data-theme="dark"]) .results-info,
+:global([data-theme="dark"]) .product-vendor,
+:global([data-theme="dark"]) .pagination span {
+  color: var(--sp-text-muted);
+}
+:global([data-theme="dark"]) .filters-sidebar,
+:global([data-theme="dark"]) .product-card {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .category-filter,
+:global([data-theme="dark"]) .pagination button,
+:global([data-theme="dark"]) .clear-filters-btn {
+  background: var(--sp-surface-muted);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .category-filter.active,
+:global([data-theme="dark"]) .pagination button.active {
+  background: var(--sp-color-primary);
+  border-color: var(--sp-color-primary);
+  color: #fff;
+}
+:global([data-theme="dark"]) .price-inputs input,
+:global([data-theme="dark"]) .filter-section select,
+:global([data-theme="dark"]) .search-bar,
+:global([data-theme="dark"]) .search-bar input {
+  background: var(--sp-input-bg);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+:global([data-theme="dark"]) .product-card-image,
+:global([data-theme="dark"]) .no-image {
+  background: var(--sp-surface-muted);
+  color: var(--sp-text-muted);
+}
+:global([data-theme="dark"]) .original-price {
+  color: var(--sp-text-muted);
+}
