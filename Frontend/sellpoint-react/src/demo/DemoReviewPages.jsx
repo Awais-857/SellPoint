@@ -59,7 +59,7 @@ export function DemoCustomerReviewsPage() {
         {review.vendorResponse && <div className="demo-vendor-review-response"><strong>Response from {review.vendorResponse.vendorName}</strong><p>{review.vendorResponse.comment}</p><small>{dateLabel(review.vendorResponse.respondedAt)}</small></div>}
       </article>)}</div> : <p className="demo-shop-muted">You haven't submitted any reviews yet.</p>}
     </section>
-  </VendorPage>;
+  </section></main>;
 }
 
 export function DemoReviewForm() {
@@ -116,5 +116,5 @@ export function DemoVendorReviewsPage() {
       {review.verifiedPurchase && <small>Verified purchase</small>}
       {review.vendorResponse ? <div className="demo-vendor-review-response"><strong>Your response</strong><p>{review.vendorResponse.comment}</p><small>{dateLabel(review.vendorResponse.respondedAt)}</small></div> : review.status === 'Approved' ? <div className="demo-vendor-review-reply"><label htmlFor={`reply-${review.reviewId}`}>Write a public response</label><textarea id={`reply-${review.reviewId}`} rows={3} maxLength={1000} value={drafts[review.reviewId] || ''} onChange={event=>setDrafts(current=>({...current,[review.reviewId]:event.target.value}))} placeholder="Thank the customer or address their feedback..." /><button className="demo-vendor-primary" onClick={()=>reply(review.reviewId)}>Publish response</button></div> : <p className="demo-shop-muted">A response will be available after approval.</p>}
     </article>)}</div> : <div className="demo-vendor-empty">No product reviews have been submitted for your store yet.</div>}
-  </section></main>;
+  </VendorPage>;
 }
