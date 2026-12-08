@@ -15,12 +15,8 @@ const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
 function ReturnHeader({ role }) {
   const navigate = useNavigate();
   const { endSession } = useDemo();
-  const links = role === 'Customer'
-    ? [['/order-history','My orders'], ['/customer/returns','My returns'], ['/demo/workspace','Workspace']]
-    : role === 'Vendor'
-      ? [['/vendor/orders','Orders'], ['/vendor/returns','Returns'], ['/demo/workspace','Workspace']]
-      : [['/admin/orders','Orders'], ['/admin/returns','Returns'], ['/demo/workspace','Workspace']];
-  return <header className="demo-return-header"><button onClick={() => navigate('/demo/workspace')}>SellPoint <span>{role.toUpperCase()} DEMO</span></button><nav>{links.map(([path,label]) => <button key={path} onClick={() => navigate(path)}>{label}</button>)}<button onClick={() => { endSession(); navigate('/demo', { replace: true }); }}>Switch role</button></nav></header>;
+  const links = [['/products','Shop'], ['/order-history','My orders'], ['/customer/profile','My account']];
+  return <header className="demo-return-header"><button onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button><nav>{links.map(([path,label]) => <button key={path} onClick={() => navigate(path)}>{label}</button>)}<button onClick={() => { endSession(); navigate('/demo', { replace: true }); }}>Switch role</button></nav></header>;
 }
 
 function ReturnPage({ role, title, description, children }) {
