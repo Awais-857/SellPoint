@@ -32,6 +32,29 @@
     color: var(--sp-color-primary, #2563eb);
 }
 
+.sp-demo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--sp-color-primary-soft, #dbeafe);
+    color: var(--sp-color-primary, #2563eb);
+    padding: 4px 8px;
+    border-radius: var(--sp-radius-sm, 0.375rem);
+    fontSize: var(--sp-text-xxs, 0.625rem);
+    fontWeight: 600;
+    marginLeft: 12px;
+}
+
+.sp-demo-pill-button {
+    background: none;
+    border: none;
+    color: var(--sp-color-primary, #2563eb);
+    padding: 0;
+    fontSize: inherit;
+    fontWeight: inherit;
+    cursor: pointer;
+}
+
 /* Main Layout */
 .listing-main {
     display: flex;

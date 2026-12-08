@@ -159,6 +159,19 @@ function ProductDetail() {
                     <span onClick={() => navigate('/products')}>Continue Shopping</span>
                     <span onClick={() => navigate('/cart')}>Cart 🛒</span>
                     {IS_DEMO_MODE && <span onClick={() => navigate('/wishlist')}>Wishlist ♥</span>}
+                    {IS_DEMO_MODE && (
+                      <span className="sp-demo-pill">
+                        DEMO
+                        <button
+                          type="button"
+                          className="sp-demo-pill-button"
+                          onClick={() => navigate('/demo')}
+                          aria-label="Switch role"
+                        >
+                          Switch role
+                        </button>
+                      </span>
+                    )}
                     <span onClick={() => navigate(IS_DEMO_MODE ? '/demo/workspace' : '/dashboard')}>My Account</span>
                 </div>
             </div>

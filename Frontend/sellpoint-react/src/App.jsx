@@ -103,7 +103,6 @@ function App() {
       <BrowserRouter>
         <DemoProvider>
           <div className="App">
-            <DemoModeBanner />
             <Routes>
               <Route path="/demo" element={<DemoPortal />} />
               <Route path="/demo/workspace" element={<DemoWorkspace />} />

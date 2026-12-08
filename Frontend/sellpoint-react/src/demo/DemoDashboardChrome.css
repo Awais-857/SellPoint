@@ -29,7 +29,7 @@
 .demo-dashboard-overlay{display:none}
 .demo-vendor-page,.demo-admin-page{box-sizing:border-box;padding-top:72px;padding-left:var(--sp-sidebar-expanded-width);transition:padding-left var(--sp-transition-normal)}
 .demo-vendor-page:has(.demo-dashboard-chrome.is-collapsed),.demo-admin-page:has(.demo-dashboard-chrome.is-collapsed){padding-left:var(--sp-sidebar-collapsed-width)}
-.demo-notification-center{position:fixed;z-index:36;top:17px;right:265px;bottom:auto;box-sizing:border-box}
+.demo-notification-center{position:fixed;z-index:36;top:17px;right:105px;bottom:auto;box-sizing:border-box}
 @media(max-width:760px){
  .demo-dashboard-topbar{left:0!important;padding:0 13px;gap:9px}
  .demo-dashboard-menu{display:flex;flex:0 0 auto}
