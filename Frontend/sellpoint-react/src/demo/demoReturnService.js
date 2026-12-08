@@ -5,6 +5,13 @@ const RETURN_WINDOW_DAYS = 30;
 const nextId = (requests) => Math.max(10000, ...requests.map(item => Number(item.returnId) || 0)) + 1;
 const roundMoney = value => Number(Number(value || 0).toFixed(2));
 
+const assertActiveVendor = (demoState, vendorId) => {
+  const vendor = (demoState.vendors || []).find(item => Number(item.vendorId) === Number(vendorId));
+  if (!vendor || vendor.status !== 'Approved' || !vendor.isActive) {
+    throw new Error('Only approved and active vendors can manage return requests.');
+  }
+};
+
 const setReturnRefundStatus = (state, request, refundStatus, now) => ({
   ...state,
   returnRequests: state.returnRequests.map(item => item.returnId === request.returnId
@@ -88,6 +95,7 @@ export const createDemoReturnRequest = (demoState, { orderId, orderItemId, custo
 };
 
 export const decideDemoReturnAsVendor = (demoState, returnId, vendorId, decision, { restock = false, notes = '' } = {}, now = new Date()) => {
+  assertActiveVendor(demoState, vendorId);
   const request = (demoState.returnRequests || []).find(entry => Number(entry.returnId) === Number(returnId));
   if (!request || Number(request.vendorId) !== Number(vendorId)) throw new Error('Return request not found for this vendor.');
   if (request.status !== 'Pending Vendor Review') throw new Error('This return request is no longer awaiting vendor review.');
