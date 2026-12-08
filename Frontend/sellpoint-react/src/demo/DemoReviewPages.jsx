@@ -10,32 +10,11 @@ import {
 import './demoCustomer.css';
 import './demoVendor.css';
 import { VendorPage } from './DemoVendorPages';
-import DemoThemeToggle from './DemoThemeToggle';
+import DemoCustomerHeader from './DemoCustomerHeader';
 
 const dateLabel = value => new Date(value).toLocaleDateString();
 
-function ReviewHeader({ vendor = false }) {
-  const navigate = useNavigate();
-  return <header className={vendor ? 'demo-vendor-header' : 'demo-shop-header'}>
-    <button className={vendor ? 'demo-vendor-brand' : 'demo-shop-brand'} onClick={() => navigate(vendor ? '/vendor-dashboard' : '/products')}>SellPoint <span>{vendor ? 'VENDOR DEMO' : 'DEMO'}</span></button>
-    <nav>
-      {vendor ? <>
-        <button onClick={() => navigate('/vendor-dashboard')}>Overview</button>
-        <button onClick={() => navigate('/vendor/products')}>Products</button>
-        <button onClick={() => navigate('/vendor/orders')}>Orders</button>
-        <button onClick={() => navigate('/vendor/reviews')}>Reviews</button>
-        <button onClick={() => navigate('/vendor/revenue')}>Revenue</button>
-        <button onClick={() => navigate('/vendor-dashboard')}>Dashboard</button>
-      </> : <>
-        <button onClick={() => navigate('/products')}>Shop</button>
-        <button onClick={() => navigate('/order-history')}>My orders</button>
-        <button onClick={() => navigate('/customer/reviews')}>My reviews</button>
-        <button onClick={() => navigate('/customer/profile')}>My account</button>
-        <DemoThemeToggle />
-      </>}
-    </nav>
-  </header>;
-}
+function ReviewHeader() { return <DemoCustomerHeader />; }
 
 export function DemoCustomerReviewsPage() {
   const navigate = useNavigate();
