@@ -8,7 +8,6 @@ import {
   ClipboardList,
   Grid2X2,
   LayoutDashboard,
-  LogOut,
   Menu,
   Moon,
   Package,
@@ -69,7 +68,6 @@ const iconComponents = {
   sun: Sun,
   moon: Moon,
   chevron: ChevronRight,
-  logout: LogOut
 };
 
 function Icon({ name, size = 19 }) {
@@ -89,12 +87,11 @@ export function DemoDashboardChrome({ role, active }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { session, endSession } = useDemo();
+  const { session } = useDemo();
   const { theme, toggleTheme } = useTheme();
   const items = navigation[role] || [];
   const roleLabel = role === 'admin' ? 'Admin' : 'Vendor';
   const displayName = session?.displayName || (role === 'admin' ? 'Marketplace admin' : 'Vendor workspace');
-  const leave = () => { endSession(); navigate('/demo', { replace: true }); };
   const go = path => { navigate(path); setMobileOpen(false); };
 
   return (
