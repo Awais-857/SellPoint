@@ -1,71 +1,73 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useDemo } from '../demo/DemoProvider';
 import { Info } from 'lucide-react';
+import { useDemo } from '../demo/DemoProvider';
 
-/*
-  DemoModeBanner — Unobtrusive banner shown when app runs in Demo Mode.
-  - Appears at the top of the page (non-blocking)
-  - Clearly communicates fictional data, temporary changes, simulated checkout
-  - Provides "Reset Demo" action with confirmation
-  - Responsive: full width on mobile, padded on desktop
-  - Uses design tokens from tokens.css/themes.css
-  - Accessible: proper ARIA labels, focus-visible state
-*/
 export function DemoModeBanner() {
-  const { session, demoState, resetWorkspace } = useDemo();
   const navigate = useNavigate();
+  const { resetWorkspace } = useDemo();
 
-  // Show banner only when in demo mode (IS_DEMO_MODE from appConfig)
-  // This component is typically used conditionally in App.jsx or layout wrappers
-
-  if (!session) return null;
+  const handleReset = (e) => {
+    e.preventDefault();
+    if (
+      window.confirm(
+        'This will reset all demo data to the original sample data. This action cannot be undone. Continue?'
+      )
+    ) {
+      resetWorkspace();
+      window.location.reload();
+    }
+  };
 
   return (
     <div
-      className="sp-demo-mode-banner"
-      aria-label="Demo mode active"
       role="status"
+      aria-label="Demo mode notice"
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '12px',
+        padding: '10px 20px',
+        backgroundColor: 'var(--sp-color-primary-soft, #dbeafe)',
+        color: 'var(--sp-color-text, #0f172a)',
+        borderBottom: '1px solid var(--sp-color-border, #e2e8f0)',
+        fontSize: 'var(--sp-text-sm, 13px)',
+      }}
     >
-      <div
-        className="sp-demo-mode-banner-inner"
-        style={{
-          // Use design tokens
-          background: 'var(--sp-color-primary-soft, #dbeafe)',
-          border: '1px solid var(--sp-color-primary, #2563eb)',
-          borderRadius: 'var(--sp-radius-md, 0.625rem)',
-          padding: 'var(--sp-space-3, 1rem) var(--sp-space-4, 1rem)',
-          marginBottom: 'var(--sp-space-4, 1rem)',
-          color: 'var(--sp-color-primary, #2563eb)',
-          fontSize: 'var(--sp-text-sm, 0.875rem)',
-          lineHeight: 1.5,
-        }}
-      >
-        <Info className="sp-demo-mode-icon" width={16} height={16} />
-        <strong>SellPoint — Demo Mode</strong>
-        <span className="sp-demo-mode-text">
-          This is a demonstration environment. Demo data is fictional and changes are
-          temporary. Orders and checkout are simulated. No real payments or shipping
-          transactions occur.{' '}
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              if (
-                window.confirm(
-                  'This will reset all demo data to the original sample data. ' +
-                    'This action cannot be undone. Continue?'
-                )
-              ) {
-                resetWorkspace();
-                window.location.reload();
-              }
-            }}
-          >
-            Reset Demo
-          </a>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <Info
+          size={16}
+          aria-hidden="true"
+          style={{ color: 'var(--sp-color-primary, #2563eb)', flexShrink: 0 }}
+        />
+        <span>
+          <strong>SellPoint Demo Mode:</strong> Data is fictional and changes are temporary. Orders and checkout are simulated.
         </span>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontWeight: 600 }}>
+        <a
+          href="/demo"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate('/demo');
+          }}
+          style={{ color: 'var(--sp-color-primary, #2563eb)', textDecoration: 'none' }}
+        >
+          Switch Role
+        </a>
+        <a
+          href="#reset-demo"
+          onClick={handleReset}
+          style={{ color: 'var(--sp-color-danger, #b91c1c)', textDecoration: 'none' }}
+        >
+          Reset Demo
+        </a>
       </div>
     </div>
   );
 }
+
+export default DemoModeBanner;

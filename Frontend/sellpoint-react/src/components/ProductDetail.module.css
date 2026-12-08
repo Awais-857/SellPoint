@@ -2,7 +2,7 @@
 
 .product-detail-container {
     min-height: 100vh;
-    background: #f5f5f5;
+    background: var(--sp-color-primary-soft, #dbeafe);
 }
 
 /* Header */
@@ -16,7 +16,7 @@
 }
 
 .detail-header h1 {
-    color: #667eea;
+    color: var(--sp-color-primary, #2563eb);
     margin: 0;
     cursor: pointer;
 }
@@ -29,7 +29,7 @@
 }
 
 .header-links span:hover {
-    color: #667eea;
+    color: var(--sp-color-primary, #2563eb);
 }
 
 /* Breadcrumb */
@@ -100,7 +100,7 @@
     position: absolute;
     top: 15px;
     right: 15px;
-    background: #f56565;
+    background: var(--sp-color-danger, #b91c1c);
     color: white;
     padding: 8px 12px;
     border-radius: 5px;
@@ -157,14 +157,14 @@
 .discounted-price-large {
     font-size: 32px;
     font-weight: bold;
-    color: #667eea;
+    color: var(--sp-color-primary, #2563eb);
     margin-right: 12px;
 }
 
 .price-large {
     font-size: 32px;
     font-weight: bold;
-    color: #667eea;
+    color: var(--sp-color-primary, #2563eb);
 }
 
 .savings {

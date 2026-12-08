@@ -23,7 +23,11 @@ export function DemoPortal() {
       return;
     }
     beginSession(role);
-    navigate('/demo/workspace');
+    if (role === 'Customer') {
+      navigate('/products');
+    } else {
+      navigate('/demo/workspace');
+    }
   };
 
   const enterVendorDemo = () => {

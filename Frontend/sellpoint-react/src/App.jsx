@@ -141,7 +141,7 @@ function App() {
               <Route path="/admin/reviews" element={<DemoAdminRoute><DemoAdminReviews /></DemoAdminRoute>} />
               <Route path="/admin/returns" element={<DemoAdminRoute><DemoAdminReturns /></DemoAdminRoute>} />
               <Route path="/admin/reports" element={<DemoAdminRoute><DemoAdminReports /></DemoAdminRoute>} />
-              <Route path="/" element={<Navigate to="/demo" replace />} />
+              <Route path="/" element={<Navigate to="/products" replace />} />
               <Route path="*" element={<Navigate to="/demo" replace />} />
             </Routes>
             <DemoNotificationCenter />
