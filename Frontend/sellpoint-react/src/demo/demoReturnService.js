@@ -5,6 +5,29 @@ const RETURN_WINDOW_DAYS = 30;
 const nextId = (requests) => Math.max(10000, ...requests.map(item => Number(item.returnId) || 0)) + 1;
 const roundMoney = value => Number(Number(value || 0).toFixed(2));
 
+const setReturnRefundStatus = (state, request, refundStatus, now) => ({
+  ...state,
+  returnRequests: state.returnRequests.map(item => item.returnId === request.returnId
+    ? { ...item, refundStatus, ...(refundStatus === 'Simulated refund recorded' ? { refundedAt: new Date(now).toISOString() } : {}) }
+    : item)
+});
+
+const completeApprovedReturn = (state, request, now) => {
+  if (Number(request.refundAmount) <= 0) return setReturnRefundStatus(state, request, 'No refund due', now);
+
+  const payment = (state.payments || []).find(item => Number(item.orderId) === Number(request.orderId));
+  const isPendingCashOnDelivery = payment
+    && ['CashOnDelivery', 'Cash on delivery'].includes(payment.method)
+    && payment.status === 'Pending';
+
+  if (isPendingCashOnDelivery) {
+    return setReturnRefundStatus(state, request, 'Awaiting cash collection', now);
+  }
+
+  const refunded = recordDemoRefund(state, request.orderId, request.refundAmount, `return-${request.returnId}`, now);
+  return setReturnRefundStatus(refunded, request, 'Simulated refund recorded', now);
+};
+
 export const getReturnEligibility = (demoState, orderId, orderItemId, customerId, now = new Date()) => {
   const order = demoState.orders.find(item => String(item.orderId) === String(orderId) && Number(item.customerId) === Number(customerId));
   if (!order) return { eligible: false, reason: 'Order not found.' };
@@ -75,12 +98,11 @@ export const decideDemoReturnAsVendor = (demoState, returnId, vendorId, decision
     vendorDecision: { decision, notes: String(notes || '').trim(), decidedAt: new Date(now).toISOString(), restock: decision === 'Approved' && Boolean(restock) }
   };
   if (decision === 'Approved') {
-    updated.refundStatus = request.refundAmount > 0 ? 'Simulated refund recorded' : 'No refund due';
-    updated.refundedAt = new Date(now).toISOString();
+    updated.refundStatus = request.refundAmount > 0 ? 'Not processed' : 'No refund due';
     updated.restocked = false;
   }
   let next = { ...demoState, returnRequests: demoState.returnRequests.map(entry => entry.returnId === request.returnId ? updated : entry) };
-  if (decision === 'Approved' && request.refundAmount > 0) next = recordDemoRefund(next, request.orderId, request.refundAmount, `return-${request.returnId}`, now);
+  if (decision === 'Approved') next = completeApprovedReturn(next, updated, now);
   return decision === 'Approved' && restock ? restockReturnedItem(next, updated) : next;
 };
 
@@ -126,12 +148,9 @@ export const decideDemoReturnAsAdmin = (demoState, returnId, decision, { restock
     status: decision === 'Approved' ? 'Approved by Admin' : 'Rejected by Admin',
     adminDecision: { decision, notes: String(notes || '').trim(), decidedAt: new Date(now).toISOString(), restock: decision === 'Approved' && Boolean(restock) }
   };
-  if (decision === 'Approved') {
-    updated.refundStatus = request.refundAmount > 0 ? 'Simulated refund recorded' : 'No refund due';
-    updated.refundedAt = new Date(now).toISOString();
-  }
+  if (decision === 'Approved') updated.refundStatus = request.refundAmount > 0 ? 'Not processed' : 'No refund due';
   let next = { ...demoState, returnRequests: demoState.returnRequests.map(entry => entry.returnId === request.returnId ? updated : entry) };
-  if (decision === 'Approved' && request.refundAmount > 0) next = recordDemoRefund(next, request.orderId, request.refundAmount, `return-${request.returnId}`, now);
+  if (decision === 'Approved') next = completeApprovedReturn(next, updated, now);
   return decision === 'Approved' && restock ? restockReturnedItem(next, updated) : next;
 };
 
