@@ -11,6 +11,7 @@ import AdminDashboard from './components/AdminDashboard';
 import VendorDashboard from './components/VendorDashboard';
 import CustomerDashboard from './components/CustomerDashboard';
 import ProductListing from './components/ProductListing';
+import MarketplaceHome from './components/MarketplaceHome';
 import ProductDetail from './components/ProductDetail';
 import Cart from './components/Cart';
 import Checkout from './components/Checkout';
@@ -105,6 +106,7 @@ function App() {
           <div className="App">
             <Routes>
               <Route path="/demo" element={<DemoPortal />} />
+              <Route path="/" element={<DemoCustomerRoute><MarketplaceHome /></DemoCustomerRoute>} />
               <Route path="/products" element={<DemoCustomerRoute><ProductListing /></DemoCustomerRoute>} />
               <Route path="/stores" element={<DemoSessionRoute><DemoPublicStoresPage /></DemoSessionRoute>} />
               <Route path="/store/:vendorId" element={<DemoSessionRoute><DemoPublicStorePage /></DemoSessionRoute>} />
@@ -139,7 +141,6 @@ function App() {
               <Route path="/admin/reviews" element={<DemoAdminRoute><DemoAdminReviews /></DemoAdminRoute>} />
               <Route path="/admin/returns" element={<DemoAdminRoute><DemoAdminReturns /></DemoAdminRoute>} />
               <Route path="/admin/reports" element={<DemoAdminRoute><DemoAdminReports /></DemoAdminRoute>} />
-              <Route path="/" element={<Navigate to="/products" replace />} />
               <Route path="*" element={<Navigate to="/demo" replace />} />
             </Routes>
           </div>
@@ -184,6 +185,9 @@ function App() {
               <ResetPassword />
             </PublicRoute>
           } />
+
+          {/* Public marketplace homepage */}
+          <Route path="/" element={<MarketplaceHome />} />
 
           {/* Public Product Browsing - No login required */}
           <Route path="/products" element={<ProductListing />} />
@@ -284,7 +288,7 @@ function App() {
           } />
 
           {/* Default redirects */}
-          <Route path="/" element={<Navigate to="/products" replace />} />
+
           <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
       </div>

@@ -7,7 +7,9 @@ import DemoControls from './DemoControls';
 import './DemoCustomerHeader.css';
 
 const links = [
+  { label: 'Home', path: '/' },
   { label: 'Shop', path: '/products' },
+  { label: 'Categories', path: '/#market-categories' },
   { label: 'Stores', path: '/stores' },
   { label: 'Cart', path: '/cart' },
   { label: 'Wishlist', path: '/wishlist' },
@@ -31,13 +33,13 @@ export default function DemoCustomerHeader() {
 
   return (
     <header className="demo-shop-header demo-customer-header">
-      <button className="demo-shop-brand" onClick={() => go('/products')} aria-label="SellPoint home">SellPoint <span>DEMO</span></button>
+      <button className="demo-shop-brand" onClick={() => go('/')} aria-label="SellPoint home">SellPoint <span>DEMO</span></button>
       <button className="demo-customer-menu-toggle" type="button" aria-label={menuOpen ? 'Close customer navigation' : 'Open customer navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>
         {menuOpen ? <X size={20}/> : <Menu size={20}/>}
       </button>
       <nav className={menuOpen ? 'is-open' : ''} aria-label="Customer navigation">
         {links.map(item => {
-          const active = location.pathname === item.path
+          const active = location.pathname === item.path || (item.path === '/#market-categories' && location.pathname === '/')
             || (item.path === '/products' && location.pathname.startsWith('/product/'))
             || (item.path === '/customer/profile' && location.pathname === '/customer/addresses');
           return <button key={item.path} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => go(item.path)}>{item.label}</button>;
