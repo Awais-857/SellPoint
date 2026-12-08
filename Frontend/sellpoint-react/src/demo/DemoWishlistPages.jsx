@@ -10,6 +10,7 @@ import {
   toggleDemoWishlistItem
 } from './demoWishlistService';
 import './demoCustomer.css';
+import DemoThemeToggle from './DemoThemeToggle';
 
 export function DemoWishlistButton({ product }) {
   const [saved, setSaved] = useState(() => getDemoWishlistIds().includes(Number(product.productId)));
@@ -61,7 +62,8 @@ export function DemoWishlistPage() {
         <button onClick={() => navigate('/products')}>Shop</button>
         <button onClick={() => navigate('/cart')}>Cart</button>
         <button onClick={() => navigate('/order-history')}>My orders</button>
-        <button onClick={() => navigate('/demo/workspace')}>Demo workspace</button>
+        <button onClick={() => navigate('/customer/profile')}>My account</button>
+        <DemoThemeToggle />
       </nav>
     </header>
     <section className="demo-shop-content">
