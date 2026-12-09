@@ -23,6 +23,7 @@ export default function CustomerHeader({
     const [menuOpen, setMenuOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
     const accountRef = useRef(null);
+    const headerRef = useRef(null);
     const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(location.search).get('search') || '');
     const [cartCount, setCartCount] = useState(0);
     const [wishlistCount, setWishlistCount] = useState(0);
@@ -82,6 +83,26 @@ export default function CustomerHeader({
     }, [signedIn]);
 
     useEffect(() => {
+        if (!menuOpen) return undefined;
+
+        const closeOnOutsideClick = event => {
+            if (headerRef.current && !headerRef.current.contains(event.target)) {
+                setMenuOpen(false);
+            }
+        };
+        const closeOnEscape = event => {
+            if (event.key === 'Escape') setMenuOpen(false);
+        };
+
+        document.addEventListener('pointerdown', closeOnOutsideClick);
+        document.addEventListener('keydown', closeOnEscape);
+        return () => {
+            document.removeEventListener('pointerdown', closeOnOutsideClick);
+            document.removeEventListener('keydown', closeOnEscape);
+        };
+    }, [menuOpen]);
+
+    useEffect(() => {
         if (!accountOpen) return undefined;
 
         const closeOnOutsideClick = event => {
@@ -134,7 +155,7 @@ export default function CustomerHeader({
                 : location.pathname === path;
 
     return (
-        <header className="sp-customer-header">
+        <header className="sp-customer-header" ref={headerRef}>
             <button className="sp-customer-brand" type="button" onClick={() => go('/')} aria-label="SellPoint home">
                 SellPoint
             </button>
