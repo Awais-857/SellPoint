@@ -12,12 +12,12 @@ const accountLinks = [
 ];
 
 export default function DemoCustomerHeader() {
-    const accountTools = (
-        <>
-            <DemoNotificationCenter />
-            <DemoControls />
-        </>
+    return (
+        <CustomerHeader
+            demo
+            accountLinks={accountLinks}
+            headerTools={<DemoNotificationCenter />}
+            accountTools={<DemoControls />}
+        />
     );
-
-    return <CustomerHeader demo accountLinks={accountLinks} accountTools={accountTools} />;
 }

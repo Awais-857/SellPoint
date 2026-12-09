@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
@@ -9,17 +9,49 @@ import './demoNotifications.css';
 export function DemoNotificationCenter() {
   const { session, demoState, updateDemoState } = useDemo();
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const [panelPosition, setPanelPosition] = useState(null);
   const navigate = useNavigate();
   const notifications = useMemo(() => getDemoNotifications(demoState, session), [demoState, session]);
   const unreadCount = notifications.filter(item => !item.isRead).length;
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) {
+      setPanelPosition(null);
+      return undefined;
+    }
+
+    const updatePanelPosition = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+
+      const rect = trigger.getBoundingClientRect();
+      const panelWidth = Math.min(420, window.innerWidth - 24);
+      const left = Math.max(12, Math.min(rect.right - panelWidth, window.innerWidth - panelWidth - 12));
+      const topLimit = Math.max(12, window.innerHeight - 232);
+      const top = Math.min(rect.bottom + 8, topLimit);
+
+      setPanelPosition({
+        position: 'fixed',
+        top,
+        left,
+        width: panelWidth,
+        maxHeight: Math.max(120, window.innerHeight - top - 12)
+      });
+    };
     const closeOnEscape = event => {
       if (event.key === 'Escape') setOpen(false);
     };
+
+    updatePanelPosition();
+    window.addEventListener('resize', updatePanelPosition);
+    window.addEventListener('scroll', updatePanelPosition, true);
     document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
+    return () => {
+      window.removeEventListener('resize', updatePanelPosition);
+      window.removeEventListener('scroll', updatePanelPosition, true);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
   }, [open]);
 
   if (!session) return null;
@@ -34,13 +66,24 @@ export function DemoNotificationCenter() {
 
   return (
     <div className="demo-notification-center">
-      <button className="demo-notification-trigger" type="button" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(value => !value)}>
-        <Bell aria-hidden="true" size={18} strokeWidth={1.9} /> Notifications
-        {unreadCount > 0 && <span className="demo-notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+      <button
+        ref={triggerRef}
+        className="demo-notification-trigger"
+        type="button"
+        aria-label={`Notifications, ${unreadCount} unread`}
+        title="Notifications"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(value => !value)}
+      >
+        <span className="sp-customer-action-icon">
+          <Bell aria-hidden="true" size={18} strokeWidth={1.9} />
+          {unreadCount > 0 && <span className="demo-notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+        </span>
       </button>
       {open && createPortal(
         <div className="demo-notification-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
-          <section className="demo-notification-panel" role="dialog" aria-modal="true" aria-label="Notifications">
+          <section className="demo-notification-panel" style={panelPosition || undefined} role="dialog" aria-modal="true" aria-label="Notifications">
             <header>
               <div><h2>Notifications</h2><p>{unreadCount ? `${unreadCount} unread` : 'You are all caught up'}</p></div>
               <div className="demo-notification-header-actions">
