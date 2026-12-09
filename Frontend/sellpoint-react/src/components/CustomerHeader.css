@@ -12,6 +12,7 @@
 .sp-customer-actions .sp-customer-icon-action{width:38px;height:38px;min-height:38px;padding:0}
 .sp-customer-action-icon{position:relative;display:inline-flex;align-items:center;justify-content:center}
 .sp-customer-action-icon small,.demo-notification-count{position:absolute;top:-5px;right:-9px;display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 3px;border-radius:10px;background:var(--sp-color-primary,#2563eb);color:#fff;font:700 9px/16px var(--sp-font-sans,Arial,sans-serif);text-align:center}
+.sp-customer-actions .demo-notification-count{top:-5px;right:-9px}
 .sp-customer-actions .demo-notification-center{display:flex;align-items:center;flex:0 0 auto}
 .sp-customer-actions .demo-notification-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--sp-text-muted,#64748b);cursor:pointer}
 .sp-customer-account{position:relative;flex:0 0 auto}
