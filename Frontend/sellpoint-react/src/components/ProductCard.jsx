@@ -48,6 +48,7 @@ function ProductCard({ product, onAddToCart }) {
 
                 <div
                     className={styles['product-rating']}
+                    role="img"
                     aria-label={product.reviewCount ? `${product.averageRating || 0} out of 5 stars, ${product.reviewCount} reviews` : 'No reviews yet'}
                 >
                     {product.reviewCount ? (
