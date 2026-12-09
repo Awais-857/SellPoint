@@ -76,8 +76,10 @@ export function DemoNotificationCenter() {
         aria-haspopup="dialog"
         onClick={() => setOpen(value => !value)}
       >
-        <Bell aria-hidden="true" size={18} strokeWidth={1.9} />
-        {unreadCount > 0 && <span className="demo-notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+        <span className="sp-customer-action-icon">
+          <Bell aria-hidden="true" size={18} strokeWidth={1.9} />
+          {unreadCount > 0 && <span className="demo-notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+        </span>
       </button>
       {open && createPortal(
         <div className="demo-notification-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
