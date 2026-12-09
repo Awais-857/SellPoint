@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Search, ShoppingCart, UserRound, X, Heart, Moon, Sun } from 'lucide-react';
 import { getCart } from '../services/cartHelper';
-import { wishlistService, WISHLIST_UPDATED_EVENT } from '../services/wishlistService';
+import { wishlistService, WISHLIST_UPDATED_EVENT, DEMO_WISHLIST_UPDATED_EVENT } from '../services/wishlistService';
 import { useTheme } from '../theme/ThemeProvider';
 import './CustomerHeader.css';
 
@@ -70,10 +70,12 @@ export default function CustomerHeader({
 
         refreshWishlistCount();
         window.addEventListener(WISHLIST_UPDATED_EVENT, refreshWishlistCount);
+        window.addEventListener(DEMO_WISHLIST_UPDATED_EVENT, refreshWishlistCount);
         window.addEventListener('storage', refreshWishlistCount);
         return () => {
             active = false;
             window.removeEventListener(WISHLIST_UPDATED_EVENT, refreshWishlistCount);
+            window.removeEventListener(DEMO_WISHLIST_UPDATED_EVENT, refreshWishlistCount);
             window.removeEventListener('storage', refreshWishlistCount);
         };
     }, [signedIn]);
