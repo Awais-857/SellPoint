@@ -41,3 +41,8 @@
  .demo-customer-account-menu{position:static;width:100%;margin-top:5px;box-shadow:none}
  .demo-customer-account-tools .demo-notification-panel{top:calc(100% + 8px);right:auto;left:0;bottom:auto}
 }
+ 
+/* Keep nested Demo Controls inside the Customer account menu at every viewport. */
+.demo-customer-account-menu{box-sizing:border-box;max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
+.demo-customer-account-tools .demo-controls{width:100%;min-width:0}
+.demo-customer-account-tools .demo-controls-panel{position:static;inset:auto;width:100%;max-width:100%;margin-top:8px;box-sizing:border-box}
