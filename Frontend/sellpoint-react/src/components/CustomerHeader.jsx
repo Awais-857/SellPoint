@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Search, ShoppingCart, UserRound, X, Heart, Moon, Sun } from 'lucide-react';
 import { getCart } from '../services/cartHelper';
@@ -22,6 +22,7 @@ export default function CustomerHeader({
     const location = useLocation();
     const [menuOpen, setMenuOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
+    const accountRef = useRef(null);
     const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(location.search).get('search') || '');
     const [cartCount, setCartCount] = useState(0);
     const [wishlistCount, setWishlistCount] = useState(0);
@@ -79,6 +80,26 @@ export default function CustomerHeader({
             window.removeEventListener('storage', refreshWishlistCount);
         };
     }, [signedIn]);
+
+    useEffect(() => {
+        if (!accountOpen) return undefined;
+
+        const closeOnOutsideClick = event => {
+            if (accountRef.current && !accountRef.current.contains(event.target)) {
+                setAccountOpen(false);
+            }
+        };
+        const closeOnEscape = event => {
+            if (event.key === 'Escape') setAccountOpen(false);
+        };
+
+        document.addEventListener('pointerdown', closeOnOutsideClick);
+        document.addEventListener('keydown', closeOnEscape);
+        return () => {
+            document.removeEventListener('pointerdown', closeOnOutsideClick);
+            document.removeEventListener('keydown', closeOnEscape);
+        };
+    }, [accountOpen]);
 
     const closeMenus = () => {
         setMenuOpen(false);
@@ -177,7 +198,7 @@ export default function CustomerHeader({
                         {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
                     </button>
                     {headerTools}
-                    <div className="sp-customer-account">
+                    <div className="sp-customer-account" ref={accountRef}>
                         <button
                             type="button"
                             className="sp-customer-account-trigger"
