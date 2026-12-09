@@ -292,7 +292,7 @@ function ProductListing() {
                                 aria-label="Minimum price"
                                 min="0"
                                 value={minPrice}
-                                onChange={(e) => setMinPrice(e.target.value)}
+                                onChange={(e) => { setMinPrice(e.target.value); setCurrentPage(1); }}
                             />
                             <span>-</span>
                             <input
@@ -301,12 +301,9 @@ function ProductListing() {
                                 aria-label="Maximum price"
                                 min="0"
                                 value={maxPrice}
-                                onChange={(e) => setMaxPrice(e.target.value)}
+                                onChange={(e) => { setMaxPrice(e.target.value); setCurrentPage(1); }}
                             />
                         </div>
-                        <button onClick={fetchProducts} className={styles['apply-price-btn']}>
-                            Apply
-                        </button>
                     </div>
 
                     {IS_DEMO_MODE && (
