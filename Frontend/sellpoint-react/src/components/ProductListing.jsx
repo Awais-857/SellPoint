@@ -29,6 +29,29 @@ function ProductListing() {
     const [sortOrder, setSortOrder] = useState('DESC');
     const [filtersOpen, setFiltersOpen] = useState(false);
 
+    // Keep the filter drawer from trapping page scroll and allow keyboard dismissal.
+    useEffect(() => {
+        if (!filtersOpen) return undefined;
+
+        const previousOverflow = document.body.style.overflow;
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') setFiltersOpen(false);
+        };
+        const handleResize = () => {
+            if (window.innerWidth > 900) setFiltersOpen(false);
+        };
+
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('resize', handleResize);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [filtersOpen]);
+
     // Pagination
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
@@ -247,17 +270,43 @@ function ProductListing() {
                     onClick={() => setFiltersOpen(value => !value)}
                 >
                     <span aria-hidden="true">☷</span>
-                    {filtersOpen ? 'Hide Filters' : 'Filters'}
+                    Filters
+                    {activeFilters.length > 0 && (
+                        <span className={styles['filters-count']}>{activeFilters.length}</span>
+                    )}
                 </button>
+
+                {/* Backdrop and drawer for tablet/mobile filter controls. */}
+                {filtersOpen && (
+                    <button
+                        type="button"
+                        className={styles['filters-backdrop']}
+                        aria-label="Close filters"
+                        onClick={() => setFiltersOpen(false)}
+                    />
+                )}
 
                 {/* Sidebar Filters */}
                 <div
                     id="product-filters"
                     className={`${styles['filters-sidebar']} ${filtersOpen ? styles['filters-sidebar-open'] : ''}`}
+                    role={filtersOpen ? 'dialog' : undefined}
+                    aria-modal={filtersOpen ? 'true' : undefined}
+                    aria-labelledby="product-filters-title"
                 >
                     <div className={styles['filters-heading']}>
-                        <h2>Filters</h2>
-                        <span>Refine your results</span>
+                        <div>
+                            <h2 id="product-filters-title">Filters</h2>
+                            <span>Refine your results</span>
+                        </div>
+                        <button
+                            type="button"
+                            className={styles['filters-close']}
+                            aria-label="Close filters"
+                            onClick={() => setFiltersOpen(false)}
+                        >
+                            ×
+                        </button>
                     </div>
 
                     <div className={styles['filter-section']}>
@@ -323,16 +372,18 @@ function ProductListing() {
                         </>
                     )}
 
-                    <button type="button" onClick={handleClearFilters} className={styles['clear-filters-btn']}>
-                        Clear All Filters
-                    </button>
-                    <button
-                        type="button"
-                        className={styles['show-products-btn']}
-                        onClick={() => setFiltersOpen(false)}
-                    >
-                        Show Products
-                    </button>
+                    <div className={styles['filters-footer']}>
+                        <button type="button" onClick={handleClearFilters} className={styles['clear-filters-btn']}>
+                            Clear All Filters
+                        </button>
+                        <button
+                            type="button"
+                            className={styles['show-products-btn']}
+                            onClick={() => setFiltersOpen(false)}
+                        >
+                            Show Products
+                        </button>
+                    </div>
                 </div>
 
                 {/* Products Grid */}
