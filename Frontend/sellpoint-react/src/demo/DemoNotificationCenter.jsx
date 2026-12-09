@@ -15,12 +15,12 @@ export function DemoNotificationCenter() {
   if (!session) return null;
 
   const openNotification = notification => {
-    updateDemoState(markDemoNotificationRead(demoState, notification.notificationId, session));
+    updateDemoState(currentState => markDemoNotificationRead(currentState, notification.notificationId, session));
     setOpen(false);
     if (notification.link) navigate(notification.link);
   };
 
-  const markAllRead = () => updateDemoState(markAllDemoNotificationsRead(demoState, session));
+  const markAllRead = () => updateDemoState(currentState => markAllDemoNotificationsRead(currentState, session));
 
   return (
     <div className="demo-notification-center">
