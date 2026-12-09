@@ -68,7 +68,7 @@ export default function CustomerHeader({
         { label: 'Home', path: '/' },
         { label: 'Shop', path: '/products' },
         { label: 'Categories', path: '/#market-categories' },
-        ...(demo ? [{ label: 'Stores', path: '/stores' }] : [])
+        { label: 'Stores', path: '/stores' }
     ];
 
     const isActive = path => path === '/'
@@ -122,11 +122,9 @@ export default function CustomerHeader({
                 </form>
 
                 <div className="sp-customer-actions">
-                    {demo && (
-                        <button type="button" onClick={() => go('/wishlist')} aria-label="Wishlist" title="Wishlist">
-                            <Heart size={18} /><span>Wishlist</span>
-                        </button>
-                    )}
+                    <button type="button" onClick={() => go('/wishlist')} aria-label="Wishlist" title="Wishlist">
+                        <Heart size={18} /><span>Wishlist</span>
+                    </button>
                     <button type="button" onClick={() => go('/cart')} aria-label={`Shopping cart, ${cartCount} items`}>
                         <span className="sp-customer-cart-icon"><ShoppingCart size={18} />{cartCount > 0 && <small>{cartCount > 99 ? '99+' : cartCount}</small>}</span>
                         <span>Cart</span>
