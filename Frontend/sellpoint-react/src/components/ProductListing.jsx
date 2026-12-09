@@ -102,11 +102,13 @@ function ProductListing() {
         e.preventDefault();
         setCurrentPage(1);
         setAppliedSearchTerm(searchTerm);
+        updateQueryParam('search', searchTerm.trim());
     };
 
     const handleCategoryChange = (categoryId) => {
         setSelectedCategory(categoryId);
         setCurrentPage(1);
+        updateQueryParam('category', categoryId);
     };
 
     const handleSortChange = (e) => {
@@ -119,6 +121,20 @@ function ProductListing() {
     const removeQueryParams = (keys) => {
         const params = new URLSearchParams(location.search);
         keys.forEach(key => params.delete(key));
+        const query = params.toString();
+        navigate({
+            pathname: location.pathname,
+            search: query ? '?' + query : ''
+        }, { replace: true });
+    };
+
+    const updateQueryParam = (key, value) => {
+        const params = new URLSearchParams(location.search);
+        if (value) {
+            params.set(key, String(value));
+        } else {
+            params.delete(key);
+        }
         const query = params.toString();
         navigate({
             pathname: location.pathname,
