@@ -601,8 +601,8 @@ function Checkout() {
                     </div>
                 </div>
             </div>
-        </div>
         <CustomerFooter compact />
+</div>
     );
 }
 
