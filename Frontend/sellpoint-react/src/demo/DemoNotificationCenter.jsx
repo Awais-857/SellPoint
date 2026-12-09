@@ -67,6 +67,7 @@ export function DemoNotificationCenter() {
   return (
     <div className="demo-notification-center">
       <button
+        ref={triggerRef}
         className="demo-notification-trigger"
         type="button"
         aria-label={`Notifications, ${unreadCount} unread`}
