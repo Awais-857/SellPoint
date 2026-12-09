@@ -25,7 +25,7 @@ export function DemoPortal() {
   }, [switchingRole, session, endSession, navigate]);
 
   if (session && !switchingRole) {
-    const destination = session.role === 'Admin' ? '/admin-dashboard' : session.role === 'Vendor' ? '/vendor-dashboard' : '/products';
+    const destination = session.role === 'Admin' ? '/admin-dashboard' : session.role === 'Vendor' ? '/vendor-dashboard' : '/';
     return <Navigate to={destination} replace />;
   }
 
@@ -35,7 +35,7 @@ export function DemoPortal() {
       return;
     }
     beginSession(role);
-    navigate(role === 'Admin' ? '/admin-dashboard' : '/products');
+    navigate(role === 'Admin' ? '/admin-dashboard' : '/');
   };
 
   const enterVendorDemo = () => {

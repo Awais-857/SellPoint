@@ -38,10 +38,12 @@ function ProductListing() {
     // Parse URL query params on load
     useEffect(() => {
         const params = new URLSearchParams(location.search);
-        const categoryParam = params.get('category');
-        if (categoryParam) {
-            setSelectedCategory(categoryParam);
-        }
+        const categoryParam = params.get('category') || '';
+        const searchParam = params.get('search') || '';
+        setSelectedCategory(categoryParam);
+        setSearchTerm(searchParam);
+        setAppliedSearchTerm(searchParam);
+        setCurrentPage(1);
     }, [location]);
 
     // Fetch categories on load
