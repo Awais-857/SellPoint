@@ -1365,10 +1365,11 @@
   color: var(--sp-color-success, #15803d);
   font-size: 12px;
   font-weight: 650;
+  line-height: 1.4;
 }
 
-.product-stock-status:where(:not(:empty)) {
-  line-height: 1.4;
+.product-stock-status.out-of-stock {
+  color: var(--sp-color-danger, #b91c1c);
 }
 
 @media (max-width: 900px) {
