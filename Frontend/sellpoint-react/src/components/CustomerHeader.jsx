@@ -53,6 +53,11 @@ export default function CustomerHeader({
     }, []);
 
     useEffect(() => {
+        if (!signedIn) {
+            setWishlistCount(0);
+            return undefined;
+        }
+
         let active = true;
         const refreshWishlistCount = async () => {
             try {
@@ -71,7 +76,7 @@ export default function CustomerHeader({
             window.removeEventListener(WISHLIST_UPDATED_EVENT, refreshWishlistCount);
             window.removeEventListener('storage', refreshWishlistCount);
         };
-    }, []);
+    }, [signedIn]);
 
     const closeMenus = () => {
         setMenuOpen(false);
