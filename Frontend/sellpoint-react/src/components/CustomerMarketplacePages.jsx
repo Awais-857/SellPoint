@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, Heart, Store } from 'lucide-react';
-import api from '../services/api';
 import { storeService } from '../services/storeService';
 import { wishlistService, WISHLIST_UPDATED_EVENT } from '../services/wishlistService';
 import { catalogService } from '../services/catalogService';
