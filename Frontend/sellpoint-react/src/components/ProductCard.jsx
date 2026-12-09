@@ -39,13 +39,26 @@ function ProductCard({ product, onAddToCart }) {
                     </button>
                 </h3>
 
-                <p className={styles['product-vendor']}>{IS_DEMO_MODE ? <button type="button" className="demo-product-store-link" onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button> : product.businessName}</p>
+                <p className={styles['product-vendor']}>
+                    {IS_DEMO_MODE
+                        ? <button type="button" className={styles['product-store-link']} onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button>
+                        : product.businessName}
+                </p>
                 {IS_DEMO_MODE && <DemoWishlistButton product={product} />}
 
-                <div className={styles['product-rating']}>
-                    {'★'.repeat(Math.floor(product.averageRating || 0))}
-                    {'☆'.repeat(5 - Math.floor(product.averageRating || 0))}
-                    <span>({product.reviewCount || 0})</span>
+                <div
+                    className={styles['product-rating']}
+                    aria-label={product.reviewCount ? `${product.averageRating || 0} out of 5 stars, ${product.reviewCount} reviews` : 'No reviews yet'}
+                >
+                    {product.reviewCount ? (
+                        <>
+                            {'★'.repeat(Math.floor(product.averageRating || 0))}
+                            {'☆'.repeat(5 - Math.floor(product.averageRating || 0))}
+                            <span>({product.reviewCount})</span>
+                        </>
+                    ) : (
+                        <span className={styles['no-reviews']}>No reviews yet</span>
+                    )}
                 </div>
 
                 <div className={styles['product-price']}>
