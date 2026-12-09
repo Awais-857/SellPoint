@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Heart, Store } from 'lucide-react';
+import { ArrowRight, Store } from 'lucide-react';
 import { storeService } from '../services/storeService';
 import { wishlistService, WISHLIST_UPDATED_EVENT } from '../services/wishlistService';
 import { catalogService } from '../services/catalogService';
@@ -69,30 +69,6 @@ export function ApiStorePage() {
         {products.length ? <div className="sp-public-products">{products.map(product => <ProductCard key={product.productId} product={product} onAddToCart={add} />)}</div> :
           <div className="sp-public-empty"><p>This store has no active products at the moment.</p></div>}</>}
   </section></PageLayout>;
-}
-
-export function ApiWishlistButton({ product }) {
-  const navigate = useNavigate();
-  const [saved, setSaved] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const signedIn = Boolean(localStorage.getItem('token')) && localStorage.getItem('userType') === 'Customer';
-  useEffect(() => {
-    let active = true;
-    if (signedIn) wishlistService.isSaved(product.productId).then(value => { if (active) setSaved(value); }).catch(() => {});
-    const refresh = () => { if (signedIn) wishlistService.isSaved(product.productId).then(value => { if (active) setSaved(value); }).catch(() => {}); };
-    window.addEventListener(WISHLIST_UPDATED_EVENT, refresh);
-    return () => { active = false; window.removeEventListener(WISHLIST_UPDATED_EVENT, refresh); };
-  }, [product.productId, signedIn]);
-  const toggle = async event => {
-    event.stopPropagation();
-    if (!signedIn) { navigate('/login'); return; }
-    if (busy) return;
-    setBusy(true);
-    try { await wishlistService.toggle(product.productId, saved); setSaved(!saved); }
-    catch (e) { window.alert(e.response?.data?.message || 'Unable to update your wishlist.'); }
-    finally { setBusy(false); }
-  };
-  return <button type="button" className={'sp-wishlist-button' + (saved ? ' is-saved' : '')} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={saved} disabled={busy} onClick={toggle}><Heart size={18} fill={saved ? 'currentColor' : 'none'} /></button>;
 }
 
 export function ApiWishlistPage() {
