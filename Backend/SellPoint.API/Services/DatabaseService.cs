@@ -601,7 +601,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                 return new Models.OrderDetail
                 {
                     OrderId = reader.GetInt32(reader.GetOrdinal("OrderID")),
-                    CustomerId = reader.GetInt32(reader.GetOrdinal("CustomerID"))
+                    CustomerId = reader.GetInt32(reader.GetOrdinal("CustomerID")),
                     OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
                     OrderStatus = reader.GetString(reader.GetOrdinal("OrderStatus")),
                     PaymentStatus = reader.GetString(reader.GetOrdinal("PaymentStatus")),
