@@ -907,6 +907,10 @@ BEGIN
     INNER JOIN VendorProfiles vp ON u.UserID = vp.UserID
     LEFT JOIN Reviews r ON p.ProductID = r.ProductID
     WHERE p.ProductID = @ProductID
+      AND p.IsActive = 1
+      AND u.IsActive = 1
+      AND u.UserType = 'Vendor'
+      AND vp.ApprovalStatus = 'Approved'
     GROUP BY 
         p.ProductID, p.VendorID, p.CategoryID, p.ProductName, p.Description,
         p.Price, p.StockQuantity, p.DiscountPercent, p.SKU, p.ImageUrl, p.IsActive,
@@ -947,6 +951,9 @@ BEGIN
     INNER JOIN VendorProfiles vp ON u.UserID = vp.UserID
     LEFT JOIN Reviews r ON p.ProductID = r.ProductID AND r.IsApproved = 1
     WHERE p.IsActive = 1
+      AND u.IsActive = 1
+      AND u.UserType = 'Vendor'
+      AND vp.ApprovalStatus = 'Approved'
       AND (@CategoryID IS NULL OR p.CategoryID = @CategoryID)
       AND (@VendorID IS NULL OR p.VendorID = @VendorID)
       AND (@MinPrice IS NULL OR p.Price >= @MinPrice)
@@ -1029,18 +1036,20 @@ GO
 -- SP: Update Cart Quantity
 CREATE PROCEDURE sp_UpdateCartQuantity
     @CartID INT,
+    @CustomerID INT,
     @Quantity INT
 AS
 BEGIN
     SET NOCOUNT ON;
     IF @Quantity <= 0
     BEGIN
-        DELETE FROM ShoppingCart WHERE CartID = @CartID;
-        SELECT 1 AS RowsAffected;
+        DELETE FROM ShoppingCart WHERE CartID = @CartID AND CustomerID = @CustomerID;
+        SELECT @@ROWCOUNT AS RowsAffected;
     END
     ELSE
     BEGIN
-        UPDATE ShoppingCart SET Quantity = @Quantity WHERE CartID = @CartID;
+        UPDATE ShoppingCart SET Quantity = @Quantity
+        WHERE CartID = @CartID AND CustomerID = @CustomerID;
         SELECT @@ROWCOUNT AS RowsAffected;
     END
 END;
@@ -1048,11 +1057,12 @@ GO
 
 -- SP: Remove from Cart
 CREATE PROCEDURE sp_RemoveFromCart
-    @CartID INT
+    @CartID INT,
+    @CustomerID INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    DELETE FROM ShoppingCart WHERE CartID = @CartID;
+    DELETE FROM ShoppingCart WHERE CartID = @CartID AND CustomerID = @CustomerID;
     SELECT @@ROWCOUNT AS RowsAffected;
 END;
 GO
@@ -1231,11 +1241,14 @@ GO
 
 -- SP: Get Order By ID
 CREATE PROCEDURE sp_GetOrderById
-    @OrderID INT
+    @OrderID INT,
+    @UserID INT,
+    @UserType NVARCHAR(20)
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT 
+
+    SELECT
         o.OrderID, o.CustomerID, o.AddressID, o.OrderDate, o.OrderStatus, o.PaymentStatus,
         o.PaymentMethod, o.SubTotal, o.ShippingCost, o.TaxAmount, o.DiscountAmount, o.TotalAmount,
         o.TrackingNumber, o.Notes, o.EstimatedDeliveryDate,
@@ -1244,7 +1257,20 @@ BEGIN
     FROM Orders o
     INNER JOIN Users u ON o.CustomerID = u.UserID
     INNER JOIN Addresses a ON o.AddressID = a.AddressID
-    WHERE o.OrderID = @OrderID;
+    WHERE o.OrderID = @OrderID
+      AND (
+          @UserType = 'Admin'
+          OR (@UserType = 'Customer' AND o.CustomerID = @UserID)
+          OR (
+              @UserType = 'Vendor'
+              AND EXISTS (
+                  SELECT 1
+                  FROM OrderItems oi
+                  WHERE oi.OrderID = o.OrderID
+                    AND oi.VendorID = @UserID
+              )
+          )
+      );
 END;
 GO
 
