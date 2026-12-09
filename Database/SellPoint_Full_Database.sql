@@ -1246,12 +1246,9 @@ CREATE PROCEDURE sp_GetOrderById
     @UserType NVARCHAR(20)
 AS
 BEGIN
-    SET NOCOUNT ON;CREATE PROCEDURE sp_GetOrderById
-    @OrderID INT
-AS
-BEGIN
     SET NOCOUNT ON;
-    SELECT 
+
+    SELECT
         o.OrderID, o.CustomerID, o.AddressID, o.OrderDate, o.OrderStatus, o.PaymentStatus,
         o.PaymentMethod, o.SubTotal, o.ShippingCost, o.TaxAmount, o.DiscountAmount, o.TotalAmount,
         o.TrackingNumber, o.Notes, o.EstimatedDeliveryDate,
@@ -1260,15 +1257,19 @@ BEGIN
     FROM Orders o
     INNER JOIN Users u ON o.CustomerID = u.UserID
     INNER JOIN Addresses a ON o.AddressID = a.AddressID
-    WHERE o.OrderID = @OrderID;
-END;
+    WHERE o.OrderID = @OrderID
       AND (
           @UserType = 'Admin'
           OR (@UserType = 'Customer' AND o.CustomerID = @UserID)
-          OR (@UserType = 'Vendor' AND EXISTS (
-              SELECT 1 FROM OrderItems oi
-              WHERE oi.OrderID = o.OrderID AND oi.VendorID = @UserID
-          ))
+          OR (
+              @UserType = 'Vendor'
+              AND EXISTS (
+                  SELECT 1
+                  FROM OrderItems oi
+                  WHERE oi.OrderID = o.OrderID
+                    AND oi.VendorID = @UserID
+              )
+          )
       );
 END;
 GO
