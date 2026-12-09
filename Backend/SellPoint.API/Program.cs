@@ -13,6 +13,7 @@ builder.Services.AddDirectoryBrowser();
 
 // Register DatabaseService
 builder.Services.AddScoped<DatabaseService>();
+builder.Services.AddScoped<CustomerMarketplaceService>();
 
 // Configure CORS
 builder.Services.AddCors(options =>
