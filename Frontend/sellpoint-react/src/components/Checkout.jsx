@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import styles from './Checkout.module.css';
 import CustomerHeader from './CustomerHeader';
+import CustomerFooter from './CustomerFooter';
 
 function Checkout() {
     const navigate = useNavigate();
@@ -601,6 +602,7 @@ function Checkout() {
                 </div>
             </div>
         </div>
+        <CustomerFooter compact />
     );
 }
 
