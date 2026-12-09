@@ -82,7 +82,7 @@ export default function CustomerHeader({
     return (
         <header className="sp-customer-header">
             <button className="sp-customer-brand" type="button" onClick={() => go('/')} aria-label="SellPoint home">
-                SellPoint {demo && <span>DEMO</span>}
+                SellPoint
             </button>
 
             <button
