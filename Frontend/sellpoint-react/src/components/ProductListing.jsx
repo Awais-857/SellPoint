@@ -124,8 +124,32 @@ function ProductListing() {
         setMaxPrice('');
         setMinRating('');
         setInStock(false);
-        setSortBy('CreatedDate');
-        setSortOrder('DESC');
+        // Sorting is a separate preference, so clearing filters keeps it unchanged.
+        setCurrentPage(1);
+    };
+
+    const handleRemoveFilter = (filterKey) => {
+        switch (filterKey) {
+            case 'category':
+                setSelectedCategory('');
+                break;
+            case 'search':
+                setSearchTerm('');
+                setAppliedSearchTerm('');
+                break;
+            case 'price':
+                setMinPrice('');
+                setMaxPrice('');
+                break;
+            case 'rating':
+                setMinRating('');
+                break;
+            case 'stock':
+                setInStock(false);
+                break;
+            default:
+                return;
+        }
         setCurrentPage(1);
     };
 
@@ -149,6 +173,35 @@ function ProductListing() {
             alert('Failed to add to cart. Please try again.');
         }
     };
+
+    // Build the visible chips from filters that are currently applied.
+    const activeFilters = [];
+    if (selectedCategory) {
+        const selectedCategoryData = categories.find(
+            category => String(category.categoryId) === String(selectedCategory)
+        );
+        activeFilters.push({
+            key: 'category',
+            label: 'Category: ' + (selectedCategoryData?.categoryName || selectedCategory)
+        });
+    }
+    if (appliedSearchTerm.trim()) {
+        activeFilters.push({ key: 'search', label: 'Search: ' + appliedSearchTerm.trim() });
+    }
+    if (minPrice !== '' || maxPrice !== '') {
+        const priceLabel = minPrice !== '' && maxPrice !== ''
+            ? 'Price: ' + minPrice + ' – ' + maxPrice
+            : minPrice !== ''
+                ? 'Price: from ' + minPrice
+                : 'Price: up to ' + maxPrice;
+        activeFilters.push({ key: 'price', label: priceLabel });
+    }
+    if (IS_DEMO_MODE && minRating !== '') {
+        activeFilters.push({ key: 'rating', label: 'Rating: ' + minRating + ' stars & up' });
+    }
+    if (IS_DEMO_MODE && inStock) {
+        activeFilters.push({ key: 'stock', label: 'In stock only' });
+    }
 
     return (
         <div className={styles['product-listing-container']}>
@@ -271,7 +324,9 @@ function ProductListing() {
                         <input
                             type="search"
                             aria-label="Search marketplace products"
-                            placeholder="Search products, stores or categories..."
+                            placeholder={IS_DEMO_MODE
+                                ? "Search products, stores or categories..."
+                                : "Search products..."}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -297,6 +352,34 @@ function ProductListing() {
                         </label>
                     </div>
 
+                    {/* Applied filters: each chip removes only its own filter. */}
+                    {activeFilters.length > 0 && (
+                        <div className={styles['active-filters']} aria-label="Active filters">
+                            <span className={styles['active-filters-label']}>Active filters</span>
+                            <div className={styles['active-filter-chips']}>
+                                {activeFilters.map(filter => (
+                                    <button
+                                        key={filter.key}
+                                        type="button"
+                                        className={styles['active-filter-chip']}
+                                        onClick={() => handleRemoveFilter(filter.key)}
+                                        aria-label={'Remove ' + filter.label + ' filter'}
+                                    >
+                                        <span>{filter.label}</span>
+                                        <span aria-hidden="true">×</span>
+                                    </button>
+                                ))}
+                            </div>
+                            <button
+                                type="button"
+                                className={styles['clear-active-filters']}
+                                onClick={handleClearFilters}
+                            >
+                                Clear all
+                            </button>
+                        </div>
+                    )}
+
                     {/* Loading State */}
                     {loading && (
                         <div className={styles['loading-state']}>
@@ -318,8 +401,17 @@ function ProductListing() {
                         <>
                             {products.length === 0 ? (
                                 <div className={styles['no-products']}>
-                                    <p>No products found.</p>
-                                    <button onClick={handleClearFilters}>Clear Filters</button>
+                                    <h2>No products found</h2>
+                                    <p>
+                                        {activeFilters.length > 0
+                                            ? 'No products match your current search and filters. Try removing one or more filters.'
+                                            : 'There are no products available to display right now.'}
+                                    </p>
+                                    {activeFilters.length > 0 && (
+                                        <button type="button" onClick={handleClearFilters}>
+                                            Clear all filters
+                                        </button>
+                                    )}
                                 </div>
                             ) : (
                                 <div className={styles['products-grid']}>

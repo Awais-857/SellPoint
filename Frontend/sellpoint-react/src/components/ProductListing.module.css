@@ -1085,3 +1085,186 @@
 :global([data-theme="dark"]) .product-store-link {
   color: var(--sp-color-primary);
 }
+
+
+/* Active filter chips and final catalogue polish. */
+.filter-section + .filter-section {
+  padding-top: 18px;
+  border-top: 1px solid var(--sp-border, #e2e8f0);
+}
+
+.clear-filters-btn {
+  border: 1px solid var(--sp-border, #e2e8f0);
+  background: var(--sp-surface-muted, #f8fafc);
+  color: var(--sp-text-muted, #64748b);
+  font-weight: 600;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.clear-filters-btn:hover {
+  border-color: var(--sp-border-strong, #cbd5e1);
+  background: var(--sp-surface, #fff);
+  color: var(--sp-text, #0f172a);
+}
+
+.search-bar button {
+  border: 0;
+  box-shadow: none;
+  appearance: none;
+}
+
+.search-bar button:focus-visible {
+  outline: 3px solid rgb(37 99 235 / .35);
+  outline-offset: 2px;
+}
+
+.active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: -2px 0 20px;
+}
+
+.active-filters-label {
+  color: var(--sp-text-muted, #64748b);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.active-filter-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--sp-color-primary-soft, #dbeafe);
+  border-radius: 999px;
+  background: var(--sp-color-primary-soft, #dbeafe);
+  color: var(--sp-color-primary, #2563eb);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.active-filter-chip span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-filter-chip span:last-child {
+  flex: 0 0 auto;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.active-filter-chip:hover {
+  border-color: var(--sp-color-primary, #2563eb);
+  background: var(--sp-surface, #fff);
+}
+
+.clear-active-filters {
+  padding: 5px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--sp-text-muted, #64748b);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.clear-active-filters:hover {
+  color: var(--sp-color-primary, #2563eb);
+}
+
+.active-filter-chip:focus-visible,
+.clear-active-filters:focus-visible {
+  outline: 3px solid rgb(37 99 235 / .35);
+  outline-offset: 2px;
+}
+
+.no-products {
+  border: 1px solid var(--sp-border, #e2e8f0);
+  border-radius: var(--sp-radius-lg, 14px);
+  background: var(--sp-surface, #fff);
+  color: var(--sp-text, #0f172a);
+}
+
+.no-products h2 {
+  margin: 0 0 8px;
+  color: var(--sp-text, #0f172a);
+  font-size: 19px;
+}
+
+.no-products p {
+  margin: 0;
+  color: var(--sp-text-muted, #64748b);
+  line-height: 1.6;
+}
+
+.no-products button {
+  border: 0;
+  border-radius: var(--sp-radius-md, 10px);
+  background: var(--sp-color-primary, #2563eb);
+  color: #fff;
+  font-weight: 650;
+}
+
+.no-products button:hover {
+  background: var(--sp-color-primary-hover, #1d4ed8);
+}
+
+:global([data-theme="dark"]) .clear-filters-btn {
+  border-color: var(--sp-border);
+  background: var(--sp-surface-muted);
+  color: var(--sp-text-muted);
+}
+
+:global([data-theme="dark"]) .clear-filters-btn:hover {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-surface);
+  color: var(--sp-text);
+}
+
+:global([data-theme="dark"]) .active-filter-chip {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-surface-muted);
+  color: var(--sp-color-primary);
+}
+
+:global([data-theme="dark"]) .active-filter-chip:hover {
+  background: var(--sp-surface);
+}
+
+:global([data-theme="dark"]) .no-products {
+  border-color: var(--sp-border);
+  background: var(--sp-surface);
+  color: var(--sp-text);
+}
+
+@media (max-width: 600px) {
+  .active-filters {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .active-filter-chips {
+    width: 100%;
+  }
+}
