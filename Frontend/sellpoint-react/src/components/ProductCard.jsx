@@ -12,21 +12,29 @@ function ProductCard({ product, onAddToCart }) {
 
     return (
         <div className={styles['product-card']}>
-            <button
-                type="button"
+            <div
                 className={styles['product-card-image']}
+                role="link"
+                tabIndex={0}
                 onClick={() => navigate(`/product/${product.productId}`)}
+                onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        navigate(`/product/${product.productId}`);
+                    }
+                }}
                 aria-label={`View ${product.productName}`}
             >
                 {product.imageUrl ? (
-                    <img src={product.imageUrl} alt={product.productName} />
+                    <img src={product.imageUrl} alt="" />
                 ) : (
                     <div className={styles['no-image']}>No Image</div>
                 )}
                 {hasDiscount && (
                     <span className={styles['discount-badge']}>-{product.discountPercent}%</span>
                 )}
-            </button>
+                {IS_DEMO_MODE && <DemoWishlistButton product={product} />}
+            </div>
 
             <div className={styles['product-card-info']}>
                 <h3 className={styles['product-name-heading']}>
@@ -44,7 +52,11 @@ function ProductCard({ product, onAddToCart }) {
                         ? <button type="button" className={styles['product-store-link']} onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button>
                         : product.businessName}
                 </p>
-                {IS_DEMO_MODE && <DemoWishlistButton product={product} />}
+                {product.stockQuantity !== undefined && product.stockQuantity !== null && (
+                    <p className={styles['product-stock-status']}>
+                        {Number(product.stockQuantity) > 0 ? 'In stock' : 'Out of stock'}
+                    </p>
+                )}
 
                 <div
                     className={styles['product-rating']}
