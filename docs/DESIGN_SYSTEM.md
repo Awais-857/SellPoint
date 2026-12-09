@@ -2,7 +2,7 @@
 
 **Document type:** Design System and User Experience Specification  
 **Project:** SellPoint — Multi-Vendor Marketplace  
-**Version:** 1.1 (proposed design updates approved)  
+**Version:** 1.2 (Customer storefront decisions approved)  
 **Status:** Approved
 
 ---
@@ -238,7 +238,7 @@ Recommended homepage sections:
    - Useful navigation links.
    - Customer account and shopping links.
    - Relevant marketplace information.
-   - Demo disclaimer where appropriate.
+   - Keep the footer focused on marketplace navigation and project information; do not add a site-wide Demo or fictional-data notice.
 
 Only display sections when suitable data is available. Do not invent business information or fill unsupported sections with fabricated content. Keep the homepage balanced and avoid excessive promotional clutter.
 
@@ -512,25 +512,17 @@ Both modes should use:
 
 Differences between the modes should primarily concern data handling, authentication and application behavior, not overall visual design.
 
-### 10.2 Demo Mode Indicator
+### 10.2 Demo Mode Presentation
 
-Provide a clear but unobtrusive Demo Mode indicator. Visitors should recognize that they are using a demonstration environment.
+Do not add a site-wide Demo Mode badge, fictional-data banner or general Demo disclaimer to the Customer storefront, header or footer. Keep the shopping experience visually consistent with API Mode. Demo-specific controls and role-selection flows may still identify the selected operating mode where needed for navigation and operation.
 
-### 10.3 Fictional Data Notice
+Simulation information should remain contextual to the action it describes. In particular, preserve the existing checkout and order-flow notices that explain when a checkout or transaction is simulated. Do not remove or weaken those notices.
 
-Clearly communicate that:
-- Demo data is fictional.
-- Changes are temporary.
-- Orders and checkout are simulated.
-- No real payment or shipping transactions occur.
-
-The notice should be visible without disrupting the shopping experience.
-
-### 10.4 Reset Demo
+### 10.3 Reset Demo
 
 Provide an accessible Reset Demo action. It should be easy to find, clearly communicate its purpose, ask for confirmation, restore original sample data and clear temporary demo changes.
 
-### 10.5 Demo Navigation
+### 10.4 Demo Navigation
 
 Where appropriate, provide a convenient way to return to the demo role-selection screen, switch between demo roles and exit the current demo session.
 
