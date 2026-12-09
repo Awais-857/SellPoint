@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import styles from './OrderHistory.module.css';
+import CustomerHeader from './CustomerHeader';
 
 function OrderHistory() {
     const navigate = useNavigate();
@@ -114,14 +115,7 @@ function OrderHistory() {
     if (loading) {
         return (
             <div className={styles['order-history-container']}>
-                <div className={styles['order-history-header']}>
-                    <h1 onClick={() => navigate('/products')}>SellPoint</h1>
-                    <div className={styles['header-links']}>
-                        <span onClick={() => navigate('/products')}>Continue Shopping</span>
-                        <span onClick={() => navigate('/cart')}>Cart 🛒</span>
-                        <span onClick={() => navigate('/dashboard')}>My Account</span>
-                    </div>
-                </div>
+                <CustomerHeader />
                 <div className={styles['loading-state']}>
                     <div className={styles['spinner']}></div>
                     <p>Loading your orders...</p>
@@ -135,14 +129,7 @@ function OrderHistory() {
     return (
         <div className={styles['order-history-container']}>
             {/* Header */}
-            <div className={styles['order-history-header']}>
-                <h1 onClick={() => navigate('/products')}>SellPoint</h1>
-                <div className={styles['header-links']}>
-                    <span onClick={() => navigate('/products')}>Continue Shopping</span>
-                    <span onClick={() => navigate('/cart')}>Cart 🛒</span>
-                    <span onClick={() => navigate('/dashboard')}>My Account</span>
-                </div>
-            </div>
+                <CustomerHeader />
 
             <div className={styles['order-history-main']}>
                 <h2>My Orders</h2>

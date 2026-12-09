@@ -7,6 +7,7 @@ import styles from './ProductListing.module.css';
 import { addToCart } from '../services/cartHelper';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import DemoCustomerHeader from '../demo/DemoCustomerHeader';
+import CustomerHeader from './CustomerHeader';
 
 function ProductListing() {
     const navigate = useNavigate();
@@ -152,13 +153,7 @@ function ProductListing() {
     return (
         <div className={styles['product-listing-container']}>
             {/* Header with navigation */}
-            {IS_DEMO_MODE ? <DemoCustomerHeader /> : <div className={styles['listing-header']}>
-                <h1>SellPoint</h1>
-                <div className={styles['header-links']}>
-                    <span onClick={() => navigate('/dashboard')}>My Dashboard</span>
-                    <span onClick={() => navigate('/cart')}>Cart 🛒</span>
-                </div>
-            </div>}
+            {IS_DEMO_MODE ? <DemoCustomerHeader /> : <CustomerHeader />}
 
             <div className={styles['listing-main']}>
                 {/* Compact filter control for tablet and mobile layouts */}

@@ -12,6 +12,7 @@ import {
 import styles from './Cart.module.css';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import DemoCustomerHeader from '../demo/DemoCustomerHeader';
+import CustomerHeader from './CustomerHeader';
 
 function Cart() {
     const navigate = useNavigate();
@@ -132,17 +133,7 @@ function Cart() {
     if (loading) {
         return (
             <div className={styles['cart-container']}>
-                {demoMode ? <DemoCustomerHeader /> : <div className={styles['cart-header']}>
-                    <h1 onClick={() => navigate('/products')}>SellPoint</h1>
-                    <div className={styles['header-links']}>
-                        <span onClick={() => navigate('/products')}>Continue Shopping</span>
-                        {demoMode
-                            ? <span onClick={() => navigate('/wishlist')}>Wishlist ♥</span>
-                            : loggedIn
-                                ? <span onClick={() => navigate('/dashboard')}>My Account</span>
-                                : <span onClick={() => navigate('/login')}>Login</span>}
-                    </div>
-                </div>}
+                {demoMode ? <DemoCustomerHeader /> : <CustomerHeader />}
                 <div className={styles['loading-state']}>
                     <div className={styles['spinner']}></div>
                     <p>Loading your cart...</p>
@@ -153,14 +144,7 @@ function Cart() {
 
     return (
         <div className={styles['cart-container']}>
-            {demoMode ? <DemoCustomerHeader /> : <div className={styles['cart-header']}>
-                <h1 onClick={() => navigate('/products')}>SellPoint</h1>
-                <div className={styles['header-links']}>
-                    <span onClick={handleContinueShopping}>Continue Shopping</span>
-                    {demoMode && <span onClick={() => navigate('/wishlist')}>Wishlist ♥</span>}
-                    {loggedIn ? <span onClick={() => navigate('/dashboard')}>My Account</span> : <span onClick={() => navigate('/login')}>Login</span>}
-                </div>
-            </div>}
+            {demoMode ? <DemoCustomerHeader /> : <CustomerHeader />}
 
             <div className={styles['cart-main']}>
                 <h2>Shopping Cart</h2>

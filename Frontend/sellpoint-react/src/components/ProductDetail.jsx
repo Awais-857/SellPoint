@@ -7,6 +7,7 @@ import { addToCart } from '../services/cartHelper';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import { DemoWishlistButton } from '../demo/DemoWishlistPages';
 import DemoCustomerHeader from '../demo/DemoCustomerHeader';
+import CustomerHeader from './CustomerHeader';
 
 function ProductDetail() {
     const { id } = useParams();
@@ -132,6 +133,7 @@ function ProductDetail() {
     if (loading) {
         return (
             <div className={styles['product-detail-container']}>
+                {IS_DEMO_MODE ? <DemoCustomerHeader /> : <CustomerHeader />}
                 <div className={styles['loading-state']}>
                     <div className={styles['spinner']}></div>
                     <p>Loading product details...</p>
@@ -143,6 +145,7 @@ function ProductDetail() {
     if (error || !product) {
         return (
             <div className={styles['product-detail-container']}>
+                {IS_DEMO_MODE ? <DemoCustomerHeader /> : <CustomerHeader />}
                 <div className={styles['error-state']}>
                     <p>{error || 'Product not found'}</p>
                     <button onClick={() => navigate('/products')}>Back to Shop</button>
@@ -154,14 +157,7 @@ function ProductDetail() {
     return (
         <div className={styles['product-detail-container']}>
             {/* Header */}
-            {IS_DEMO_MODE ? <DemoCustomerHeader /> : <div className={styles['detail-header']}>
-                <h1 onClick={() => navigate('/products')}>SellPoint</h1>
-                <div className={styles['header-links']}>
-                    <span onClick={() => navigate('/products')}>Continue Shopping</span>
-                    <span onClick={() => navigate('/cart')}>Cart 🛒</span>
-                    <span onClick={() => navigate('/dashboard')}>My Account</span>
-                </div>
-            </div>}
+            {IS_DEMO_MODE ? <DemoCustomerHeader /> : <CustomerHeader />}
 
             {/* Breadcrumb */}
             <div className={styles['breadcrumb']}>
