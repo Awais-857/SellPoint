@@ -34,8 +34,16 @@ export function DemoNotificationCenter() {
 
   return (
     <div className="demo-notification-center">
-      <button className="demo-notification-trigger" type="button" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(value => !value)}>
-        <Bell aria-hidden="true" size={18} strokeWidth={1.9} /> Notifications
+      <button
+        className="demo-notification-trigger"
+        type="button"
+        aria-label={`Notifications, ${unreadCount} unread`}
+        title="Notifications"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(value => !value)}
+      >
+        <Bell aria-hidden="true" size={18} strokeWidth={1.9} />
         {unreadCount > 0 && <span className="demo-notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
       </button>
       {open && createPortal(
