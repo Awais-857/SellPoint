@@ -102,11 +102,13 @@ function ProductListing() {
         e.preventDefault();
         setCurrentPage(1);
         setAppliedSearchTerm(searchTerm);
+        updateQueryParam('search', searchTerm.trim());
     };
 
     const handleCategoryChange = (categoryId) => {
         setSelectedCategory(categoryId);
         setCurrentPage(1);
+        updateQueryParam('category', categoryId);
     };
 
     const handleSortChange = (e) => {
@@ -116,7 +118,32 @@ function ProductListing() {
         setCurrentPage(1);
     };
 
+    const removeQueryParams = (keys) => {
+        const params = new URLSearchParams(location.search);
+        keys.forEach(key => params.delete(key));
+        const query = params.toString();
+        navigate({
+            pathname: location.pathname,
+            search: query ? '?' + query : ''
+        }, { replace: true });
+    };
+
+    const updateQueryParam = (key, value) => {
+        const params = new URLSearchParams(location.search);
+        if (value) {
+            params.set(key, String(value));
+        } else {
+            params.delete(key);
+        }
+        const query = params.toString();
+        navigate({
+            pathname: location.pathname,
+            search: query ? '?' + query : ''
+        }, { replace: true });
+    };
+
     const handleClearFilters = () => {
+        removeQueryParams(['category', 'search']);
         setSelectedCategory('');
         setSearchTerm('');
         setAppliedSearchTerm('');
@@ -124,8 +151,34 @@ function ProductListing() {
         setMaxPrice('');
         setMinRating('');
         setInStock(false);
-        setSortBy('CreatedDate');
-        setSortOrder('DESC');
+        // Sorting is a separate preference, so clearing filters keeps it unchanged.
+        setCurrentPage(1);
+    };
+
+    const handleRemoveFilter = (filterKey) => {
+        switch (filterKey) {
+            case 'category':
+                removeQueryParams(['category']);
+                setSelectedCategory('');
+                break;
+            case 'search':
+                removeQueryParams(['search']);
+                setSearchTerm('');
+                setAppliedSearchTerm('');
+                break;
+            case 'price':
+                setMinPrice('');
+                setMaxPrice('');
+                break;
+            case 'rating':
+                setMinRating('');
+                break;
+            case 'stock':
+                setInStock(false);
+                break;
+            default:
+                return;
+        }
         setCurrentPage(1);
     };
 
@@ -150,6 +203,35 @@ function ProductListing() {
         }
     };
 
+    // Build the visible chips from filters that are currently applied.
+    const activeFilters = [];
+    if (selectedCategory) {
+        const selectedCategoryData = categories.find(
+            category => String(category.categoryId) === String(selectedCategory)
+        );
+        activeFilters.push({
+            key: 'category',
+            label: 'Category: ' + (selectedCategoryData?.categoryName || selectedCategory)
+        });
+    }
+    if (appliedSearchTerm.trim()) {
+        activeFilters.push({ key: 'search', label: 'Search: ' + appliedSearchTerm.trim() });
+    }
+    if (minPrice !== '' || maxPrice !== '') {
+        const priceLabel = minPrice !== '' && maxPrice !== ''
+            ? 'Price: ' + minPrice + ' – ' + maxPrice
+            : minPrice !== ''
+                ? 'Price: from ' + minPrice
+                : 'Price: up to ' + maxPrice;
+        activeFilters.push({ key: 'price', label: priceLabel });
+    }
+    if (IS_DEMO_MODE && minRating !== '') {
+        activeFilters.push({ key: 'rating', label: 'Rating: ' + minRating + ' stars & up' });
+    }
+    if (IS_DEMO_MODE && inStock) {
+        activeFilters.push({ key: 'stock', label: 'In stock only' });
+    }
+
     return (
         <div className={styles['product-listing-container']}>
             {/* Header with navigation */}
@@ -164,7 +246,8 @@ function ProductListing() {
                     aria-controls="product-filters"
                     onClick={() => setFiltersOpen(value => !value)}
                 >
-                    {filtersOpen ? 'Hide Filters & Sort' : 'Filters & Sort'}
+                    <span aria-hidden="true">☷</span>
+                    {filtersOpen ? 'Hide Filters' : 'Filters'}
                 </button>
 
                 {/* Sidebar Filters */}
@@ -172,12 +255,17 @@ function ProductListing() {
                     id="product-filters"
                     className={`${styles['filters-sidebar']} ${filtersOpen ? styles['filters-sidebar-open'] : ''}`}
                 >
-                    <h3>Filters</h3>
+                    <div className={styles['filters-heading']}>
+                        <h2>Filters</h2>
+                        <span>Refine your results</span>
+                    </div>
 
                     <div className={styles['filter-section']}>
                         <h4>Categories</h4>
                         <button
+                            type="button"
                             className={styles['category-filter'] + (selectedCategory === '' ? ` ${styles['active']}` : '')}
+                            aria-pressed={selectedCategory === ''}
                             onClick={() => handleCategoryChange('')}
                         >
                             All Products
@@ -185,7 +273,9 @@ function ProductListing() {
                         {categories.map(cat => (
                             <button
                                 key={cat.categoryId}
-                                className={styles['category-filter'] + (selectedCategory === cat.categoryId ? ` ${styles['active']}` : '')}
+                                type="button"
+                                className={styles['category-filter'] + (selectedCategory === String(cat.categoryId) || selectedCategory === cat.categoryId ? ` ${styles['active']}` : '')}
+                                aria-pressed={selectedCategory === String(cat.categoryId) || selectedCategory === cat.categoryId}
                                 onClick={() => handleCategoryChange(cat.categoryId)}
                             >
                                 {cat.categoryName}
@@ -199,6 +289,8 @@ function ProductListing() {
                             <input
                                 type="number"
                                 placeholder="Min"
+                                aria-label="Minimum price"
+                                min="0"
                                 value={minPrice}
                                 onChange={(e) => setMinPrice(e.target.value)}
                             />
@@ -206,6 +298,8 @@ function ProductListing() {
                             <input
                                 type="number"
                                 placeholder="Max"
+                                aria-label="Maximum price"
+                                min="0"
                                 value={maxPrice}
                                 onChange={(e) => setMaxPrice(e.target.value)}
                             />
@@ -232,20 +326,7 @@ function ProductListing() {
                         </>
                     )}
 
-                    <div className={styles['filter-section']}>
-                        <h4>Sort By</h4>
-                        <select value={`${sortBy}-${sortOrder}`} onChange={handleSortChange}>
-                            <option value="CreatedDate-DESC">Newest First</option>
-                            <option value="CreatedDate-ASC">Oldest First</option>
-                            <option value="Price-ASC">Price: Low to High</option>
-                            <option value="Price-DESC">Price: High to Low</option>
-                            <option value="Name-ASC">Name: A to Z</option>
-                            <option value="Name-DESC">Name: Z to A</option>
-                            <option value="Popularity-DESC">Most Popular</option>
-                        </select>
-                    </div>
-
-                    <button onClick={handleClearFilters} className={styles['clear-filters-btn']}>
+                    <button type="button" onClick={handleClearFilters} className={styles['clear-filters-btn']}>
                         Clear All Filters
                     </button>
                     <button
@@ -259,21 +340,74 @@ function ProductListing() {
 
                 {/* Products Grid */}
                 <div className={styles['products-main']}>
+                    <div className={styles['catalogue-heading']}>
+                        <div>
+                            <p className={styles['catalogue-eyebrow']}>THE SELLPOINT MARKETPLACE</p>
+                            <h1>Shop products</h1>
+                            <p>Discover products from our marketplace stores.</p>
+                        </div>
+                    </div>
+
                     {/* Search Bar */}
-                    <form onSubmit={handleSearch} className={styles['search-bar']}>
+                    <form onSubmit={handleSearch} className={styles['search-bar']} role="search">
                         <input
-                            type="text"
-                            placeholder="Search products..."
+                            type="search"
+                            aria-label="Search marketplace products"
+                            placeholder={IS_DEMO_MODE
+                                ? "Search products, stores or categories..."
+                                : "Search products..."}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                         <button type="submit">Search</button>
                     </form>
 
-                    {/* Results count */}
-                    <div className={styles['results-info']}>
-                        <p>Showing {products.length} of {totalProducts} products</p>
+                    {/* Results and sorting controls */}
+                    <div className={styles['catalogue-toolbar']}>
+                        <div className={styles['results-info']} aria-live="polite">
+                            <strong>{totalProducts}</strong> {totalProducts === 1 ? 'product' : 'products'} found
+                        </div>
+                        <label className={styles['sort-control']}>
+                            <span>Sort by</span>
+                            <select value={`${sortBy}-${sortOrder}`} onChange={handleSortChange}>
+                                <option value="CreatedDate-DESC">Newest first</option>
+                                <option value="CreatedDate-ASC">Oldest first</option>
+                                <option value="Price-ASC">Price: low to high</option>
+                                <option value="Price-DESC">Price: high to low</option>
+                                <option value="Name-ASC">Name: A to Z</option>
+                                <option value="Name-DESC">Name: Z to A</option>
+                                <option value="Popularity-DESC">Most popular</option>
+                            </select>
+                        </label>
                     </div>
+
+                    {/* Applied filters: each chip removes only its own filter. */}
+                    {activeFilters.length > 0 && (
+                        <div className={styles['active-filters']} aria-label="Active filters">
+                            <span className={styles['active-filters-label']}>Active filters</span>
+                            <div className={styles['active-filter-chips']}>
+                                {activeFilters.map(filter => (
+                                    <button
+                                        key={filter.key}
+                                        type="button"
+                                        className={styles['active-filter-chip']}
+                                        onClick={() => handleRemoveFilter(filter.key)}
+                                        aria-label={'Remove ' + filter.label + ' filter'}
+                                    >
+                                        <span>{filter.label}</span>
+                                        <span aria-hidden="true">×</span>
+                                    </button>
+                                ))}
+                            </div>
+                            <button
+                                type="button"
+                                className={styles['clear-active-filters']}
+                                onClick={handleClearFilters}
+                            >
+                                Clear all
+                            </button>
+                        </div>
+                    )}
 
                     {/* Loading State */}
                     {loading && (
@@ -296,8 +430,17 @@ function ProductListing() {
                         <>
                             {products.length === 0 ? (
                                 <div className={styles['no-products']}>
-                                    <p>No products found.</p>
-                                    <button onClick={handleClearFilters}>Clear Filters</button>
+                                    <h2>No products found</h2>
+                                    <p>
+                                        {activeFilters.length > 0
+                                            ? 'No products match your current search and filters. Try removing one or more filters.'
+                                            : 'There are no products available to display right now.'}
+                                    </p>
+                                    {activeFilters.length > 0 && (
+                                        <button type="button" onClick={handleClearFilters}>
+                                            Clear all filters
+                                        </button>
+                                    )}
                                 </div>
                             ) : (
                                 <div className={styles['products-grid']}>
@@ -319,6 +462,7 @@ function ProductListing() {
                             <button
                                 onClick={() => goToPage(currentPage - 1)}
                                 disabled={currentPage === 1}
+                                aria-label="Go to previous page"
                             >
                                 Previous
                             </button>
@@ -335,7 +479,8 @@ function ProductListing() {
                                         <button
                                             key={pageNum}
                                             onClick={() => goToPage(pageNum)}
-                                            className={styles[currentPage === pageNum ? 'active-page' : 'page-button']}
+                                            className={currentPage === pageNum ? styles['active'] : styles['page-button']}
+                                            aria-current={currentPage === pageNum ? 'page' : undefined}
                                         >
                                             {pageNum}
                                         </button>
@@ -351,6 +496,7 @@ function ProductListing() {
                             <button
                                 onClick={() => goToPage(currentPage + 1)}
                                 disabled={currentPage === totalPages}
+                                aria-label="Go to next page"
                             >
                                 Next
                             </button>
