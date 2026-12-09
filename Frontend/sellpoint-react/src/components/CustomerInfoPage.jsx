@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import CustomerHeader from './CustomerHeader';
 import DemoCustomerHeader from '../demo/DemoCustomerHeader';
@@ -39,7 +39,8 @@ const pages = {
 };
 
 export default function CustomerInfoPage() {
-  const { page = 'about' } = useParams();
+  const location = useLocation();
+  const page = location.pathname.replace(/^\//, '') || 'about';
   const navigate = useNavigate();
   const content = pages[page] || pages.about;
   return <main className="sp-public-page">
