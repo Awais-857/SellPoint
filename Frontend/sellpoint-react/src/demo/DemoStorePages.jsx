@@ -7,6 +7,7 @@ import { getPublicDemoStores, getPublicDemoStore, getPublicDemoStoreProducts, ge
 import './demoStore.css';
 import { VendorPage } from './DemoVendorPages';
 import DemoCustomerHeader from './DemoCustomerHeader';
+import CustomerFooter from '../components/CustomerFooter';
 
 function StoreHeader() { return <DemoCustomerHeader />; }
 
@@ -29,7 +30,7 @@ export function DemoPublicStoresPage() {
         <button className="demo-store-primary" onClick={() => navigate('/store/' + store.vendorId)}>Visit store</button>
       </div>
     </article>)}</div> : <div className="demo-store-empty">No stores match your search.</div>}
-  </section></main>;
+  </section><CustomerFooter /></main>;
 }
 
 export function DemoPublicStorePage() {
@@ -69,7 +70,7 @@ export function DemoPublicStorePage() {
     {result.totalPages > 1 && <div className="demo-store-pagination"><button disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button><span>Page {page} of {result.totalPages}</span><button disabled={page >= result.totalPages} onClick={() => setPage(value => value + 1)}>Next</button></div>}
     </section>
     <section className="demo-store-reviews"><h2>Customer reviews</h2>{reviews.length ? <div className="demo-store-review-list">{reviews.map(review => <article key={review.reviewId}><div><strong>{review.customerName}</strong><span>{'★'.repeat(Number(review.rating))}{'☆'.repeat(5 - Number(review.rating))}</span></div><small>{review.productName} · {new Date(review.createdAt).toLocaleDateString()}</small><p>{review.comment || 'No written comment.'}</p>{review.vendorResponse && <blockquote><strong>Response from {review.vendorResponse.vendorName || store.businessName}</strong><p>{review.vendorResponse.comment}</p></blockquote>}</article>)}</div> : <p className="demo-store-muted">This store has no approved reviews yet.</p>}</section>
-  </section></main>;
+  </section><CustomerFooter /></main>;
 }
 
 const emptyProfile = { tagline: '', description: '', logoUrl: '', bannerUrl: '', publicEmail: '', publicPhone: '', city: '', country: '' };
