@@ -31,7 +31,7 @@
 .sp-customer-links{flex-wrap:wrap}
 .sp-customer-search{width:100%;max-width:none;box-sizing:border-box}
 .sp-customer-actions{flex-wrap:wrap;align-items:center;gap:6px}
-.sp-customer-account-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:90;width:220px;max-width:calc(100vw - 28px);margin-top:0;box-shadow:0 12px 30px rgba(15,23,42,.14)}
+.sp-customer-account-menu{position:static;width:220px;max-width:calc(100vw - 28px);margin-top:4px;box-shadow:none}
 .sp-customer-account-tools{min-width:0}
 }
 @media(max-width:480px){.sp-customer-header{padding:9px 14px}.sp-customer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sp-customer-links>button{justify-content:flex-start}.sp-customer-actions{justify-content:flex-start;gap:3px}.sp-customer-search button{padding-left:10px;padding-right:10px}}
