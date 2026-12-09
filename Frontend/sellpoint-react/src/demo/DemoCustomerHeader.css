@@ -10,3 +10,34 @@
 .demo-customer-header .demo-notification-panel{top:calc(100% + 10px);right:0;bottom:auto}
 @media(max-width:1050px){.demo-customer-header{flex-wrap:wrap}.demo-customer-header nav{justify-content:flex-start}}
 @media(max-width:760px){.demo-customer-header.demo-shop-header{position:sticky;min-height:62px;padding:10px 16px;flex-direction:row!important;align-items:center!important;flex-wrap:wrap}.demo-customer-menu-toggle{display:grid;place-items:center;width:38px;height:38px;margin-left:0;border:1px solid var(--sp-border);border-radius:8px;background:var(--sp-surface);color:var(--sp-text)}.demo-customer-header nav{display:none;width:100%;padding:10px 0 4px;align-items:stretch;flex-direction:column;gap:4px}.demo-customer-header nav.is-open{display:flex}.demo-customer-header nav>button{justify-content:flex-start;text-align:left}.demo-customer-header .demo-notification-center{align-self:flex-start}.demo-customer-header .demo-notification-panel{left:0;right:auto;width:min(390px,calc(100vw - 32px))}}
+
+
+/* Keep storefront navigation focused on discovery; account destinations live in a menu. */
+.demo-customer-header nav{flex-wrap:nowrap}
+.demo-customer-header .demo-customer-quick-actions{display:flex;align-items:center;gap:4px}
+.demo-customer-header .demo-customer-quick-actions>button,
+.demo-customer-header .demo-customer-account-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--sp-text-muted);font:600 12px var(--sp-font-sans);cursor:pointer;white-space:nowrap}
+.demo-customer-header .demo-customer-quick-actions>button:hover,
+.demo-customer-header .demo-customer-account-trigger:hover{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.demo-customer-account{position:relative}
+.demo-customer-account-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:90;display:flex;flex-direction:column;gap:3px;width:220px;padding:9px;border:1px solid var(--sp-border);border-radius:12px;background:var(--sp-surface);box-shadow:var(--sp-shadow-md)}
+.demo-customer-account-menu>button{width:100%;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--sp-text);font:500 13px var(--sp-font-sans);text-align:left;cursor:pointer}
+.demo-customer-account-menu>button:hover{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.demo-customer-account-tools{display:flex;flex-direction:column;gap:4px;padding-top:8px;margin-top:5px;border-top:1px solid var(--sp-border)}
+.demo-customer-account-tools>.demo-customer-icon-action{justify-content:flex-start;width:100%;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--sp-text);font:500 13px var(--sp-font-sans);cursor:pointer}
+.demo-customer-account-tools>.demo-customer-icon-action:hover{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.demo-customer-account-tools .demo-notification-center{width:100%}
+.demo-customer-account-tools .demo-notification-trigger{width:100%;justify-content:flex-start;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--sp-text);font:500 13px var(--sp-font-sans)}
+.demo-customer-account-tools .demo-notification-trigger:hover{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.demo-customer-account-tools .demo-notification-panel{top:auto;right:calc(100% + 10px);bottom:0}
+.demo-customer-account-tools .demo-controls{width:100%}
+.demo-customer-account-tools .demo-controls-trigger{width:100%;justify-content:flex-start;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--sp-text);font:500 13px var(--sp-font-sans)}
+.demo-customer-account-tools .demo-controls-trigger:hover{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+@media(max-width:1050px){.demo-customer-header nav{flex-wrap:wrap}}
+@media(max-width:760px){
+ .demo-customer-header nav{flex-wrap:nowrap}
+ .demo-customer-header nav.is-open{align-items:stretch}
+ .demo-customer-header .demo-customer-quick-actions{justify-content:flex-start}
+ .demo-customer-account-menu{position:static;width:100%;margin-top:5px;box-shadow:none}
+ .demo-customer-account-tools .demo-notification-panel{top:calc(100% + 8px);right:auto;left:0;bottom:auto}
+}
