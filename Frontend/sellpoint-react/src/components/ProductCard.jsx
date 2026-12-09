@@ -12,27 +12,22 @@ function ProductCard({ product, onAddToCart }) {
 
     return (
         <div className={styles['product-card']}>
-            <div
-                className={styles['product-card-image']}
-                role="link"
-                tabIndex={0}
-                onClick={() => navigate(`/product/${product.productId}`)}
-                onKeyDown={event => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        navigate(`/product/${product.productId}`);
-                    }
-                }}
-                aria-label={`View ${product.productName}`}
-            >
-                {product.imageUrl ? (
-                    <img src={product.imageUrl} alt="" />
-                ) : (
-                    <div className={styles['no-image']}>No Image</div>
-                )}
-                {hasDiscount && (
-                    <span className={styles['discount-badge']}>-{product.discountPercent}%</span>
-                )}
+            <div className={styles['product-card-image']}>
+                <button
+                    type="button"
+                    className={styles['product-image-link']}
+                    onClick={() => navigate(`/product/${product.productId}`)}
+                    aria-label={`View ${product.productName}`}
+                >
+                    {product.imageUrl ? (
+                        <img src={product.imageUrl} alt="" />
+                    ) : (
+                        <div className={styles['no-image']}>No Image</div>
+                    )}
+                    {hasDiscount && (
+                        <span className={styles['discount-badge']}>-{product.discountPercent}%</span>
+                    )}
+                </button>
                 {IS_DEMO_MODE && <DemoWishlistButton product={product} />}
             </div>
 
