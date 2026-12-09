@@ -116,7 +116,18 @@ function ProductListing() {
         setCurrentPage(1);
     };
 
+    const removeQueryParams = (keys) => {
+        const params = new URLSearchParams(location.search);
+        keys.forEach(key => params.delete(key));
+        const query = params.toString();
+        navigate({
+            pathname: location.pathname,
+            search: query ? '?' + query : ''
+        }, { replace: true });
+    };
+
     const handleClearFilters = () => {
+        removeQueryParams(['category', 'search']);
         setSelectedCategory('');
         setSearchTerm('');
         setAppliedSearchTerm('');
@@ -131,9 +142,11 @@ function ProductListing() {
     const handleRemoveFilter = (filterKey) => {
         switch (filterKey) {
             case 'category':
+                removeQueryParams(['category']);
                 setSelectedCategory('');
                 break;
             case 'search':
+                removeQueryParams(['search']);
                 setSearchTerm('');
                 setAppliedSearchTerm('');
                 break;
