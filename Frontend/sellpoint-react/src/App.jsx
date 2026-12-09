@@ -44,6 +44,8 @@ import { DemoCheckout, DemoOrderConfirmation, DemoOrderHistory, DemoOrderDetail,
 import { DemoVendorDashboard, DemoVendorProducts, DemoVendorOrders, DemoVendorRevenue } from './demo/DemoVendorPages';
 import { DemoAdminDashboard, DemoAdminVendors, DemoAdminProducts, DemoAdminCategories, DemoAdminOrders, DemoAdminPayments, DemoAdminCoupons, DemoAdminDisputes, DemoAdminReviews, DemoAdminReports } from './demo/DemoAdminPages';
 import './demo/demoDesignSystem.css';
+import CustomerInfoPage from './components/CustomerInfoPage';
+import { ApiStoresPage, ApiStorePage, ApiWishlistPage } from './components/CustomerMarketplacePages';
 
 // Public Route Component (redirects to dashboard if already logged in)
 function PublicRoute({ children }) {
@@ -113,6 +115,11 @@ function App() {
               <Route path="/product/:id" element={<DemoSessionRoute><ProductDetail /></DemoSessionRoute>} />
               <Route path="/cart" element={<DemoCustomerRoute><Cart /></DemoCustomerRoute>} />
               <Route path="/wishlist" element={<DemoCustomerRoute><DemoWishlistPage /></DemoCustomerRoute>} />
+              <Route path="/about" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
+              <Route path="/support" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
+              <Route path="/contact" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
+              <Route path="/privacy" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
+              <Route path="/terms" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
               <Route path="/customer/profile" element={<DemoCustomerRoute><DemoCustomerProfilePage /></DemoCustomerRoute>} />
               <Route path="/customer/addresses" element={<DemoCustomerRoute><DemoCustomerAddressesPage /></DemoCustomerRoute>} />
               <Route path="/customer/reviews" element={<DemoCustomerRoute><DemoCustomerReviewsPage /></DemoCustomerRoute>} />
@@ -191,6 +198,14 @@ function App() {
 
           {/* Public Product Browsing - No login required */}
           <Route path="/products" element={<ProductListing />} />
+          <Route path="/stores" element={<ApiStoresPage />} />
+          <Route path="/store/:vendorId" element={<ApiStorePage />} />
+          <Route path="/wishlist" element={<ProtectedRoute allowedRoles={['Customer']}><ApiWishlistPage /></ProtectedRoute>} />
+          <Route path="/about" element={<CustomerInfoPage />} />
+          <Route path="/support" element={<CustomerInfoPage />} />
+          <Route path="/contact" element={<CustomerInfoPage />} />
+          <Route path="/privacy" element={<CustomerInfoPage />} />
+          <Route path="/terms" element={<CustomerInfoPage />} />
           <Route path="/product/:id" element={<ProductDetail />} />
 
           {/* Protected Routes - Login required */}

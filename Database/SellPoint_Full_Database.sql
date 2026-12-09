@@ -6,7 +6,7 @@
 --
 -- Contents:
 --  - Schema: Users, Vendors, Customers, Admins, Categories, Products, Orders, Payments
---  - Supporting tables: Addresses, ShoppingCart, Reviews, LoginHistory, PasswordResetHistory
+--  - Supporting tables: Addresses, ShoppingCart, WishlistItems, Reviews, LoginHistory, PasswordResetHistory
 --  - Reporting & admin stored procedures and indexes
 --  - Order flow and dispute management additions
 --
@@ -172,6 +172,18 @@ CREATE TABLE ShoppingCart (
     CONSTRAINT FK_Cart_Customer FOREIGN KEY (CustomerID) REFERENCES Users(UserID) ON DELETE CASCADE,
     CONSTRAINT FK_Cart_Product FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
     CONSTRAINT CHK_CartQuantity CHECK (Quantity > 0)
+);
+GO
+
+-- WishlistItems Table (Customer saved products)
+CREATE TABLE WishlistItems (
+    WishlistItemID INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerID INT NOT NULL,
+    ProductID INT NOT NULL,
+    AddedDate DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_WishlistItems_Customer FOREIGN KEY (CustomerID) REFERENCES Users(UserID) ON DELETE CASCADE,
+    CONSTRAINT FK_WishlistItems_Product FOREIGN KEY (ProductID) REFERENCES Products(ProductID) ON DELETE CASCADE,
+    CONSTRAINT UQ_WishlistItems_Customer_Product UNIQUE (CustomerID, ProductID)
 );
 GO
 
@@ -1841,6 +1853,119 @@ BEGIN
 
     COMMIT TRANSACTION;
     SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO
+
+
+-- =============================================
+-- CUSTOMER WISHLIST STORED PROCEDURES
+-- =============================================
+
+-- SP: Get a customer's wishlist with public product and store details
+CREATE OR ALTER PROCEDURE sp_GetCustomerWishlist
+    @CustomerID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        wi.WishlistItemID,
+        wi.ProductID,
+        wi.AddedDate,
+        p.ProductName,
+        p.Description,
+        p.Price,
+        p.DiscountPercent,
+        p.StockQuantity,
+        p.ImageUrl,
+        p.IsActive,
+        vp.BusinessName AS StoreName,
+        ISNULL(reviewStats.AverageRating, 0) AS AverageRating,
+        ISNULL(reviewStats.ReviewCount, 0) AS ReviewCount
+    FROM WishlistItems wi
+    INNER JOIN Products p ON p.ProductID = wi.ProductID
+    INNER JOIN VendorProfiles vp ON vp.UserID = p.VendorID
+    INNER JOIN Users vendorUser ON vendorUser.UserID = vp.UserID
+    OUTER APPLY (
+        SELECT AVG(CAST(r.Rating AS DECIMAL(5,2))) AS AverageRating,
+               COUNT(*) AS ReviewCount
+        FROM Reviews r
+        WHERE r.ProductID = p.ProductID AND r.IsApproved = 1
+    ) reviewStats
+    WHERE wi.CustomerID = @CustomerID
+      AND p.IsActive = 1
+      AND vendorUser.IsActive = 1
+      AND vp.ApprovalStatus = 'Approved'
+    ORDER BY wi.AddedDate DESC;
+END;
+GO
+
+-- SP: Add a product to a customer's wishlist
+CREATE OR ALTER PROCEDURE sp_AddCustomerWishlistItem
+    @CustomerID INT,
+    @ProductID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Products p
+        INNER JOIN VendorProfiles vp ON vp.UserID = p.VendorID
+        INNER JOIN Users vendorUser ON vendorUser.UserID = vp.UserID
+        WHERE p.ProductID = @ProductID
+          AND p.IsActive = 1
+          AND vendorUser.IsActive = 1
+          AND vp.ApprovalStatus = 'Approved'
+    )
+    BEGIN
+        THROW 50001, 'Product is not available for wishlist.', 1;
+    END;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM WishlistItems
+        WHERE CustomerID = @CustomerID AND ProductID = @ProductID
+    )
+    BEGIN
+        INSERT INTO WishlistItems (CustomerID, ProductID)
+        VALUES (@CustomerID, @ProductID);
+    END;
+
+    SELECT WishlistItemID
+    FROM WishlistItems
+    WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
+END;
+GO
+
+-- SP: Remove a product from a customer's wishlist
+CREATE OR ALTER PROCEDURE sp_RemoveCustomerWishlistItem
+    @CustomerID INT,
+    @ProductID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM WishlistItems
+    WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
+
+    SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO
+
+-- SP: Check whether a product is in a customer's wishlist
+CREATE OR ALTER PROCEDURE sp_IsProductInCustomerWishlist
+    @CustomerID INT,
+    @ProductID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(
+        CASE WHEN EXISTS (
+            SELECT 1 FROM WishlistItems
+            WHERE CustomerID = @CustomerID AND ProductID = @ProductID
+        ) THEN 1 ELSE 0 END
+    AS BIT) AS IsInWishlist;
 END;
 GO
 

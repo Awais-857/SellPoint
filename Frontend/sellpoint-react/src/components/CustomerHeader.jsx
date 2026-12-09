@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Search, ShoppingCart, UserRound, X, Heart } from 'lucide-react';
+import { Menu, Search, ShoppingCart, UserRound, X, Heart, Moon, Sun } from 'lucide-react';
 import { getCart } from '../services/cartHelper';
+import { useTheme } from '../theme/ThemeProvider';
 import './CustomerHeader.css';
 
 const defaultAccountLinks = [
@@ -15,6 +16,7 @@ export default function CustomerHeader({
     accountTools = null
 }) {
     const navigate = useNavigate();
+    const { theme, toggleTheme } = useTheme();
     const location = useLocation();
     const [menuOpen, setMenuOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
@@ -68,7 +70,7 @@ export default function CustomerHeader({
         { label: 'Home', path: '/' },
         { label: 'Shop', path: '/products' },
         { label: 'Categories', path: '/#market-categories' },
-        ...(demo ? [{ label: 'Stores', path: '/stores' }] : [])
+        { label: 'Stores', path: '/stores' }
     ];
 
     const isActive = path => path === '/'
@@ -82,7 +84,7 @@ export default function CustomerHeader({
     return (
         <header className="sp-customer-header">
             <button className="sp-customer-brand" type="button" onClick={() => go('/')} aria-label="SellPoint home">
-                SellPoint {demo && <span>DEMO</span>}
+                SellPoint
             </button>
 
             <button
@@ -122,11 +124,9 @@ export default function CustomerHeader({
                 </form>
 
                 <div className="sp-customer-actions">
-                    {demo && (
-                        <button type="button" onClick={() => go('/wishlist')} aria-label="Wishlist" title="Wishlist">
-                            <Heart size={18} /><span>Wishlist</span>
-                        </button>
-                    )}
+                    <button type="button" onClick={() => go('/wishlist')} aria-label="Wishlist" title="Wishlist">
+                        <Heart size={18} /><span>Wishlist</span>
+                    </button>
                     <button type="button" onClick={() => go('/cart')} aria-label={`Shopping cart, ${cartCount} items`}>
                         <span className="sp-customer-cart-icon"><ShoppingCart size={18} />{cartCount > 0 && <small>{cartCount > 99 ? '99+' : cartCount}</small>}</span>
                         <span>Cart</span>
@@ -149,7 +149,19 @@ export default function CustomerHeader({
                                         <button type="button" onClick={() => go('/login')}>Sign in</button>
                                         <button type="button" onClick={() => go('/register')}>Create account</button>
                                     </>}
-                                {accountTools && <div className="sp-customer-account-tools">{accountTools}</div>}
+                                <div className="sp-customer-account-tools">
+                                    <button
+                                        className="sp-customer-theme-action"
+                                        type="button"
+                                        onClick={toggleTheme}
+                                        aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+                                        title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+                                    >
+                                        {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+                                        <span>Theme</span>
+                                    </button>
+                                    {accountTools}
+                                </div>
                             </div>
                         )}
                     </div>

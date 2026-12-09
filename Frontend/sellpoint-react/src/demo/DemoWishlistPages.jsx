@@ -11,6 +11,7 @@ import {
 } from './demoWishlistService';
 import './demoCustomer.css';
 import DemoCustomerHeader from './DemoCustomerHeader';
+import CustomerFooter from '../components/CustomerFooter';
 
 export function DemoWishlistButton({ product }) {
   const [saved, setSaved] = useState(() => getDemoWishlistIds().includes(Number(product.productId)));
@@ -80,5 +81,6 @@ export function DemoWishlistPage() {
         </article>)}
       </div>}
     </section>
+    <CustomerFooter />
   </main>;
 }

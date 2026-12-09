@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import styles from './ProductListing.module.css';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import { DemoWishlistButton } from '../demo/DemoWishlistPages';
+import ApiWishlistButton from './CustomerWishlistButton';
 
 function ProductCard({ product, onAddToCart }) {
     const navigate = useNavigate();
@@ -28,7 +29,7 @@ function ProductCard({ product, onAddToCart }) {
                         <span className={styles['discount-badge']}>-{product.discountPercent}%</span>
                     )}
                 </button>
-                {IS_DEMO_MODE && <DemoWishlistButton product={product} />}
+                {IS_DEMO_MODE ? <DemoWishlistButton product={product} /> : <ApiWishlistButton product={product} />}
             </div>
 
             <div className={styles['product-card-info']}>
@@ -43,9 +44,7 @@ function ProductCard({ product, onAddToCart }) {
                 </h3>
 
                 <p className={styles['product-vendor']}>
-                    {IS_DEMO_MODE
-                        ? <button type="button" className={styles['product-store-link']} onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button>
-                        : product.businessName}
+                    <button type="button" className={styles['product-store-link']} onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button>
                 </p>
                 <div
                     className={styles['product-rating']}
