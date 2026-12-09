@@ -1380,7 +1380,7 @@
   color: var(--sp-text-muted);
 }
 
-:global([data-theme="dark"]) .product-card-image :global(.demo-wishlist-toggle).saved {
+:global([data-theme="dark"]) .product-card-image :global(.demo-wishlist-toggle.saved) {
   border-color: #8f4057;
   background: #3b202b;
   color: #ff9ab3;
