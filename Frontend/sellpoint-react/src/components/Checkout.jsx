@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import styles from './Checkout.module.css';
+import CustomerHeader from './CustomerHeader';
 
 function Checkout() {
     const navigate = useNavigate();
@@ -250,22 +251,19 @@ function Checkout() {
     if (loading) {
         return (
             <div className={styles['checkout-container']}>
-                <div className={styles['checkout-header']}>
-                    <h1 onClick={() => navigate('/products')}>SellPoint</h1>
-                    <span onClick={() => navigate('/cart')}>Back to Cart</span>
-                </div>
+                <CustomerHeader />
                 <div className={styles['loading-state']}>
                     <div className={styles['spinner']}></div>
                     <p>Loading checkout...</p>
                 </div>
             </div>
         );
-    }
+    }
     return (
         <div className={styles['checkout-container']}>
-            {/* Header */}
+            <CustomerHeader />
+            {/* Checkout progress */}
             <div className={styles['checkout-header']}>
-                <h1 onClick={() => navigate('/products')}>SellPoint</h1>
                 <div className={styles['header-steps']}>
                     <span className={`${styles['step']} ${styles['completed']}`}>Cart</span>
                     <span className={styles['step-separator']}>→</span>
@@ -273,7 +271,6 @@ function Checkout() {
                     <span className={styles['step-separator']}>→</span>
                     <span className={styles['step']}>Confirmation</span>
                 </div>
-                <span onClick={() => navigate('/cart')} className={styles['back-link']}>Back to Cart</span>
             </div>
 
             <div className={styles['checkout-main']}>
