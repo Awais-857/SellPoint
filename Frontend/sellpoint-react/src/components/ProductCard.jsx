@@ -47,12 +47,6 @@ function ProductCard({ product, onAddToCart }) {
                         ? <button type="button" className={styles['product-store-link']} onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button>
                         : product.businessName}
                 </p>
-                {product.stockQuantity !== undefined && product.stockQuantity !== null && (
-                    <p className={styles['product-stock-status']}>
-                        {Number(product.stockQuantity) > 0 ? 'In stock' : 'Out of stock'}
-                    </p>
-                )}
-
                 <div
                     className={styles['product-rating']}
                     role="img"
@@ -68,6 +62,11 @@ function ProductCard({ product, onAddToCart }) {
                         <span className={styles['no-reviews']}>No reviews yet</span>
                     )}
                 </div>
+                {product.stockQuantity !== undefined && product.stockQuantity !== null && (
+                    <p className={`${styles['product-stock-status']} ${Number(product.stockQuantity) > 0 ? '' : styles['out-of-stock']}`}>
+                        {Number(product.stockQuantity) > 0 ? 'In stock' : 'Out of stock'}
+                    </p>
+                )}
 
                 <div className={styles['product-price']}>
                     {hasDiscount ? (
