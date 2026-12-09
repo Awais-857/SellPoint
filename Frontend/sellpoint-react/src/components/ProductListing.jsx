@@ -164,7 +164,8 @@ function ProductListing() {
                     aria-controls="product-filters"
                     onClick={() => setFiltersOpen(value => !value)}
                 >
-                    {filtersOpen ? 'Hide Filters & Sort' : 'Filters & Sort'}
+                    <span aria-hidden="true">☷</span>
+                    {filtersOpen ? 'Hide Filters' : 'Filters'}
                 </button>
 
                 {/* Sidebar Filters */}
@@ -172,12 +173,17 @@ function ProductListing() {
                     id="product-filters"
                     className={`${styles['filters-sidebar']} ${filtersOpen ? styles['filters-sidebar-open'] : ''}`}
                 >
-                    <h3>Filters</h3>
+                    <div className={styles['filters-heading']}>
+                        <h2>Filters</h2>
+                        <span>Refine your results</span>
+                    </div>
 
                     <div className={styles['filter-section']}>
                         <h4>Categories</h4>
                         <button
+                            type="button"
                             className={styles['category-filter'] + (selectedCategory === '' ? ` ${styles['active']}` : '')}
+                            aria-pressed={selectedCategory === ''}
                             onClick={() => handleCategoryChange('')}
                         >
                             All Products
@@ -185,7 +191,9 @@ function ProductListing() {
                         {categories.map(cat => (
                             <button
                                 key={cat.categoryId}
-                                className={styles['category-filter'] + (selectedCategory === cat.categoryId ? ` ${styles['active']}` : '')}
+                                type="button"
+                                className={styles['category-filter'] + (selectedCategory === String(cat.categoryId) || selectedCategory === cat.categoryId ? ` ${styles['active']}` : '')}
+                                aria-pressed={selectedCategory === String(cat.categoryId) || selectedCategory === cat.categoryId}
                                 onClick={() => handleCategoryChange(cat.categoryId)}
                             >
                                 {cat.categoryName}
@@ -199,6 +207,8 @@ function ProductListing() {
                             <input
                                 type="number"
                                 placeholder="Min"
+                                aria-label="Minimum price"
+                                min="0"
                                 value={minPrice}
                                 onChange={(e) => setMinPrice(e.target.value)}
                             />
@@ -206,6 +216,8 @@ function ProductListing() {
                             <input
                                 type="number"
                                 placeholder="Max"
+                                aria-label="Maximum price"
+                                min="0"
                                 value={maxPrice}
                                 onChange={(e) => setMaxPrice(e.target.value)}
                             />
@@ -232,20 +244,7 @@ function ProductListing() {
                         </>
                     )}
 
-                    <div className={styles['filter-section']}>
-                        <h4>Sort By</h4>
-                        <select value={`${sortBy}-${sortOrder}`} onChange={handleSortChange}>
-                            <option value="CreatedDate-DESC">Newest First</option>
-                            <option value="CreatedDate-ASC">Oldest First</option>
-                            <option value="Price-ASC">Price: Low to High</option>
-                            <option value="Price-DESC">Price: High to Low</option>
-                            <option value="Name-ASC">Name: A to Z</option>
-                            <option value="Name-DESC">Name: Z to A</option>
-                            <option value="Popularity-DESC">Most Popular</option>
-                        </select>
-                    </div>
-
-                    <button onClick={handleClearFilters} className={styles['clear-filters-btn']}>
+                    <button type="button" onClick={handleClearFilters} className={styles['clear-filters-btn']}>
                         Clear All Filters
                     </button>
                     <button
@@ -259,20 +258,43 @@ function ProductListing() {
 
                 {/* Products Grid */}
                 <div className={styles['products-main']}>
+                    <div className={styles['catalogue-heading']}>
+                        <div>
+                            <p className={styles['catalogue-eyebrow']}>THE SELLPOINT MARKETPLACE</p>
+                            <h1>Shop products</h1>
+                            <p>Discover products from our marketplace stores.</p>
+                        </div>
+                    </div>
+
                     {/* Search Bar */}
-                    <form onSubmit={handleSearch} className={styles['search-bar']}>
+                    <form onSubmit={handleSearch} className={styles['search-bar']} role="search">
                         <input
-                            type="text"
-                            placeholder="Search products..."
+                            type="search"
+                            aria-label="Search marketplace products"
+                            placeholder="Search products, stores or categories..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                         <button type="submit">Search</button>
                     </form>
 
-                    {/* Results count */}
-                    <div className={styles['results-info']}>
-                        <p>Showing {products.length} of {totalProducts} products</p>
+                    {/* Results and sorting controls */}
+                    <div className={styles['catalogue-toolbar']}>
+                        <div className={styles['results-info']} aria-live="polite">
+                            <strong>{totalProducts}</strong> {totalProducts === 1 ? 'product' : 'products'} found
+                        </div>
+                        <label className={styles['sort-control']}>
+                            <span>Sort by</span>
+                            <select value={`${sortBy}-${sortOrder}`} onChange={handleSortChange}>
+                                <option value="CreatedDate-DESC">Newest first</option>
+                                <option value="CreatedDate-ASC">Oldest first</option>
+                                <option value="Price-ASC">Price: low to high</option>
+                                <option value="Price-DESC">Price: high to low</option>
+                                <option value="Name-ASC">Name: A to Z</option>
+                                <option value="Name-DESC">Name: Z to A</option>
+                                <option value="Popularity-DESC">Most popular</option>
+                            </select>
+                        </label>
                     </div>
 
                     {/* Loading State */}
@@ -319,6 +341,7 @@ function ProductListing() {
                             <button
                                 onClick={() => goToPage(currentPage - 1)}
                                 disabled={currentPage === 1}
+                                aria-label="Go to previous page"
                             >
                                 Previous
                             </button>
@@ -335,7 +358,8 @@ function ProductListing() {
                                         <button
                                             key={pageNum}
                                             onClick={() => goToPage(pageNum)}
-                                            className={styles[currentPage === pageNum ? 'active-page' : 'page-button']}
+                                            className={currentPage === pageNum ? styles['active'] : styles['page-button']}
+                                            aria-current={currentPage === pageNum ? 'page' : undefined}
                                         >
                                             {pageNum}
                                         </button>
@@ -351,6 +375,7 @@ function ProductListing() {
                             <button
                                 onClick={() => goToPage(currentPage + 1)}
                                 disabled={currentPage === totalPages}
+                                aria-label="Go to next page"
                             >
                                 Next
                             </button>
