@@ -40,7 +40,7 @@ function DemoPromotions(){
    && (!coupon.expiresAt||coupon.expiresAt.slice(0,10)>=dateKey)
    && (coupon.usageLimit==null||Number(coupon.usageCount||0)<Number(coupon.usageLimit))).slice(0,2);
  if(!offers.length)return null;
- return <section className="market-section market-promotions"><div className="market-heading"><div><small>DEMO MODE OFFERS</small><h2>Save on your next order</h2><p>Use an available sample coupon at checkout. Demo orders are simulated.</p></div></div><div className="market-promotion-list">{offers.map(coupon=><article key={coupon.couponId}><div><strong>{coupon.discountType==='percentage'?`${coupon.discountValue}% off`:`${Number(coupon.discountValue).toFixed(2)} off`}</strong><p>Use code <b>{coupon.code}</b>{Number(coupon.minimumSubtotal)>0?` on orders over ${Number(coupon.minimumSubtotal).toFixed(2)}`:''}</p></div><span>Demo offer</span></article>)}</div></section>;
+ return <section className="market-section market-promotions"><div className="market-heading"><div><small>SPECIAL OFFERS</small><h2>Save on your next order</h2><p>Use an available coupon at checkout.</p></div></div><div className="market-promotion-list">{offers.map(coupon=><article key={coupon.couponId}><div><strong>{coupon.discountType==='percentage'?`${coupon.discountValue}% off`:`${Number(coupon.discountValue).toFixed(2)} off`}</strong><p>Use code <b>{coupon.code}</b>{Number(coupon.minimumSubtotal)>0?` on orders over ${Number(coupon.minimumSubtotal).toFixed(2)}`:''}</p></div><span>Available offer</span></article>)}</div></section>;
 }
 
 export default function MarketplaceHome(){
