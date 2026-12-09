@@ -240,15 +240,17 @@
 }
 
 .discount-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: var(--sp-color-danger, #b91c1c);
-    color: white;
-    padding: 4px 8px;
-    border-radius: 5px;
-    font-size: 12px;
-    font-weight: bold;
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: auto;
+  left: 10px;
+  background: var(--sp-color-danger, #b91c1c);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: bold;
 }
 
 .product-card-info {
@@ -376,11 +378,6 @@
     background: white;
     color: #4a5568;
     font-size: 14px;
-}
-
-.pagination button:hover:not(:disabled) {
-    background: #667eea;
-    color: white;
 }
 
 .pagination button.active {
@@ -570,6 +567,10 @@
   flex: 0 0 250px;
   width: 250px;
   top: 92px;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   border: 1px solid var(--sp-border, #e2e8f0);
   border-radius: var(--sp-radius-lg, 14px);
   box-shadow: var(--sp-shadow-sm, 0 1px 2px rgb(15 23 42 / 0.06));
@@ -765,8 +766,10 @@
 }
 
 .product-card-image {
+  position: relative;
   height: auto;
   aspect-ratio: 4 / 3;
+  overflow: hidden;
   background: var(--sp-surface-muted, #f8fafc);
 }
 
@@ -1246,13 +1249,6 @@
 
 
 /* Customer catalogue interaction and product-card refinements. */
-.filters-sidebar {
-  max-height: calc(100vh - 112px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-}
-
 .price-inputs input,
 .filter-section select,
 .sort-control select,
@@ -1308,11 +1304,6 @@
   color: var(--sp-color-primary, #2563eb);
 }
 
-.product-card-image {
-  position: relative;
-  overflow: hidden;
-}
-
 .product-image-link {
   position: absolute;
   inset: 0;
@@ -1331,12 +1322,6 @@
   z-index: 1;
   outline: 3px solid var(--sp-color-primary, #2563eb);
   outline-offset: -3px;
-}
-
-.discount-badge {
-  right: auto;
-  left: 10px;
-  z-index: 1;
 }
 
 .product-card-image :global(.demo-wishlist-toggle) {
