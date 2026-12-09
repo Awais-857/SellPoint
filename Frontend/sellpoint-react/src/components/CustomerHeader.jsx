@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Search, ShoppingCart, UserRound, X, Heart, Moon, Sun } from 'lucide-react';
 import { getCart } from '../services/cartHelper';
+import { wishlistService, WISHLIST_UPDATED_EVENT } from '../services/wishlistService';
 import { useTheme } from '../theme/ThemeProvider';
 import './CustomerHeader.css';
 
@@ -13,7 +14,8 @@ const defaultAccountLinks = [
 export default function CustomerHeader({
     demo = false,
     accountLinks = defaultAccountLinks,
-    accountTools = null
+    accountTools = null,
+    headerTools = null
 }) {
     const navigate = useNavigate();
     const { theme, toggleTheme } = useTheme();
@@ -22,6 +24,7 @@ export default function CustomerHeader({
     const [accountOpen, setAccountOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(location.search).get('search') || '');
     const [cartCount, setCartCount] = useState(0);
+    const [wishlistCount, setWishlistCount] = useState(0);
     const signedIn = demo || Boolean(localStorage.getItem('token'));
 
     useEffect(() => {
@@ -46,6 +49,27 @@ export default function CustomerHeader({
             active = false;
             window.removeEventListener('cartUpdated', refreshCartCount);
             window.removeEventListener('storage', refreshCartCount);
+        };
+    }, []);
+
+    useEffect(() => {
+        let active = true;
+        const refreshWishlistCount = async () => {
+            try {
+                const items = await wishlistService.getItems();
+                if (active) setWishlistCount(Array.isArray(items) ? items.length : 0);
+            } catch {
+                if (active) setWishlistCount(0);
+            }
+        };
+
+        refreshWishlistCount();
+        window.addEventListener(WISHLIST_UPDATED_EVENT, refreshWishlistCount);
+        window.addEventListener('storage', refreshWishlistCount);
+        return () => {
+            active = false;
+            window.removeEventListener(WISHLIST_UPDATED_EVENT, refreshWishlistCount);
+            window.removeEventListener('storage', refreshWishlistCount);
         };
     }, []);
 
@@ -124,13 +148,28 @@ export default function CustomerHeader({
                 </form>
 
                 <div className="sp-customer-actions">
-                    <button type="button" onClick={() => go('/wishlist')} aria-label="Wishlist" title="Wishlist">
-                        <Heart size={18} /><span>Wishlist</span>
+                    <button className="sp-customer-icon-action" type="button" onClick={() => go('/wishlist')} aria-label={`Wishlist, ${wishlistCount} saved items`} title="Wishlist">
+                        <span className="sp-customer-action-icon">
+                            <Heart size={18} />
+                            {wishlistCount > 0 && <small>{wishlistCount > 99 ? '99+' : wishlistCount}</small>}
+                        </span>
                     </button>
-                    <button type="button" onClick={() => go('/cart')} aria-label={`Shopping cart, ${cartCount} items`}>
-                        <span className="sp-customer-cart-icon"><ShoppingCart size={18} />{cartCount > 0 && <small>{cartCount > 99 ? '99+' : cartCount}</small>}</span>
-                        <span>Cart</span>
+                    <button className="sp-customer-icon-action" type="button" onClick={() => go('/cart')} aria-label={`Shopping cart, ${cartCount} items`} title="Cart">
+                        <span className="sp-customer-action-icon">
+                            <ShoppingCart size={18} />
+                            {cartCount > 0 && <small>{cartCount > 99 ? '99+' : cartCount}</small>}
+                        </span>
                     </button>
+                    <button
+                        className="sp-customer-icon-action sp-customer-theme-action"
+                        type="button"
+                        onClick={toggleTheme}
+                        aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+                        title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+                    >
+                        {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+                    </button>
+                    {headerTools}
                     <div className="sp-customer-account">
                         <button
                             type="button"
@@ -149,19 +188,7 @@ export default function CustomerHeader({
                                         <button type="button" onClick={() => go('/login')}>Sign in</button>
                                         <button type="button" onClick={() => go('/register')}>Create account</button>
                                     </>}
-                                <div className="sp-customer-account-tools">
-                                    <button
-                                        className="sp-customer-theme-action"
-                                        type="button"
-                                        onClick={toggleTheme}
-                                        aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-                                        title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-                                    >
-                                        {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
-                                        <span>Theme</span>
-                                    </button>
-                                    {accountTools}
-                                </div>
+                                {accountTools && <div className="sp-customer-account-tools">{accountTools}</div>}
                             </div>
                         )}
                     </div>
