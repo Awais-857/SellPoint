@@ -9,6 +9,7 @@ import { getDemoReviewableOrderItem } from './demoReviewService';
 import { simulateDemoCardPayment, getOrderDemoPayment } from './demoPaymentService';
 import { validateDemoCoupon } from './demoCouponService';
 import DemoCustomerHeader from './DemoCustomerHeader';
+import CustomerFooter from '../components/CustomerFooter';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
@@ -104,6 +105,7 @@ export function DemoCheckout() {
           </aside>
         </div>
       </section>
+      <CustomerFooter compact />
     </main>
   );
 }
