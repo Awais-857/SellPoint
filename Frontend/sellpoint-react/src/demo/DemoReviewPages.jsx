@@ -12,7 +12,7 @@ import './demoVendor.css';
 import { VendorPage } from './DemoVendorPages';
 import DemoCustomerHeader from './DemoCustomerHeader';
 
-const dateLabel = value => new Date(value).toLocaleDateString();
+const dateLabel = value => value ? new Date(value).toLocaleDateString() : 'date unavailable';
 
 function ReviewHeader() { return <DemoCustomerHeader />; }
 
