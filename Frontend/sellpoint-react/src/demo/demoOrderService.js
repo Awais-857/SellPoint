@@ -133,7 +133,7 @@ export const cancelDemoOrder = (demoState, orderId, customerId) => {
   if (!order) throw new Error('Order not found.');
   if (!['Pending', 'Confirmed'].includes(order.orderStatus)) throw new Error('Only pending or confirmed orders can be cancelled.');
 
-  const cancelledOrder = { ...order, orderStatus: 'Cancelled', paymentStatus: ['Paid', 'Partially Refunded'].includes(order.paymentStatus) ? 'Refunded' : order.paymentStatus };
+  const cancelledOrder = { ...order, orderStatus: 'Cancelled' };
   const products = demoState.products.map(product => {
     const cancelledItems = (order.items || []).filter(item => item.productId === product.productId);
     if (!cancelledItems.length) return product;
@@ -164,7 +164,16 @@ export const cancelDemoOrder = (demoState, orderId, customerId) => {
     const remainingRefund = Number((Number(linkedPayment.amount) - Number(linkedPayment.refundedAmount || 0)).toFixed(2));
     if (remainingRefund > 0) nextState = recordDemoRefund(nextState, order.orderId, remainingRefund, `cancellation-${order.orderId}`);
   }
-  return nextState;
+
+  const finalPayment = (nextState.payments || []).find(item => Number(item.orderId) === Number(order.orderId));
+  const paymentStatus = !finalPayment ? order.paymentStatus
+    : finalPayment.status === 'Refunded' ? 'Refunded'
+      : finalPayment.status === 'Partially Refunded' ? 'Partially Refunded'
+        : finalPayment.status === 'Cancelled' ? 'Cancelled' : order.paymentStatus;
+  return {
+    ...nextState,
+    orders: nextState.orders.map(item => item.orderId === order.orderId ? { ...item, paymentStatus } : item)
+  };
 };
 
 export const addDemoDispute = (demoState, orderId, customerId, reason) => {

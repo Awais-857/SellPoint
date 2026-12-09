@@ -1,3 +1,6 @@
+import { recordDemoRefund } from './demoPaymentService';
+import { releaseDemoCoupon } from './demoCouponService';
+
 const money = value => Number(Number(value || 0).toFixed(2));
 
 export const getAdminOverview = state => {
@@ -85,16 +88,68 @@ export const toggleCategoryActive = (state, categoryId) => {
   };
 };
 
-export const updateAdminOrderStatus = (state, orderId, status) => {
+export const updateAdminOrderStatus = (state, orderId, status, now = new Date()) => {
   const allowed = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
   if (!allowed.includes(status)) throw new Error('Choose a valid order status.');
   const order = state.orders.find(item => item.orderId === Number(orderId));
   if (!order) throw new Error('Order not found.');
-  return {
+  if (order.orderStatus === 'Cancelled' && status !== 'Cancelled') {
+    throw new Error('A cancelled order cannot be reopened.');
+  }
+  if (order.orderStatus === 'Cancelled' && status === 'Cancelled') return state;
+  if (status === 'Cancelled' && !['Pending', 'Processing'].includes(order.orderStatus)) {
+    throw new Error('Only pending or processing orders can be cancelled.');
+  }
+
+  let nextState = {
     ...state,
     orders: state.orders.map(item => item.orderId === order.orderId
       ? { ...item, orderStatus: status, items: (item.items || []).map(line => ({ ...line, itemStatus: status })) }
       : item)
+  };
+
+  if (status !== 'Cancelled') return nextState;
+
+  const products = state.products.map(product => {
+    const lines = (order.items || []).filter(line => Number(line.productId) === Number(product.productId));
+    if (!lines.length) return product;
+
+    if (Array.isArray(product.variants) && product.variants.length) {
+      const variants = product.variants.map(variant => {
+        const quantity = lines
+          .filter(line => line.variantId != null && Number(line.variantId) === Number(variant.variantId))
+          .reduce((sum, line) => sum + Number(line.quantity || 0), 0);
+        return quantity ? { ...variant, stockQuantity: Number(variant.stockQuantity || 0) + quantity } : variant;
+      });
+      return { ...product, variants, stockQuantity: variants.reduce((sum, variant) => sum + Number(variant.stockQuantity || 0), 0) };
+    }
+
+    const quantity = lines.reduce((sum, line) => sum + Number(line.quantity || 0), 0);
+    return { ...product, stockQuantity: Number(product.stockQuantity || 0) + quantity };
+  });
+
+  const payments = (state.payments || []).map(payment =>
+    Number(payment.orderId) === Number(order.orderId) && payment.status === 'Pending'
+      ? { ...payment, status: 'Cancelled', updatedAt: new Date(now).toISOString() }
+      : payment
+  );
+  nextState = { ...nextState, products, payments };
+  nextState = releaseDemoCoupon(nextState, order);
+
+  const linkedPayment = (state.payments || []).find(payment => Number(payment.orderId) === Number(order.orderId));
+  if (linkedPayment && ['Paid', 'Partially Refunded'].includes(linkedPayment.status)) {
+    const remaining = money(Number(linkedPayment.amount) - Number(linkedPayment.refundedAmount || 0));
+    if (remaining > 0) nextState = recordDemoRefund(nextState, order.orderId, remaining, `cancellation-${order.orderId}`, now);
+  }
+
+  const updatedPayment = (nextState.payments || []).find(payment => Number(payment.orderId) === Number(order.orderId));
+  const paymentStatus = !updatedPayment ? order.paymentStatus
+    : updatedPayment.status === 'Refunded' ? 'Refunded'
+      : updatedPayment.status === 'Partially Refunded' ? 'Partially Refunded'
+        : updatedPayment.status === 'Cancelled' ? 'Cancelled' : order.paymentStatus;
+  return {
+    ...nextState,
+    orders: nextState.orders.map(item => item.orderId === order.orderId ? { ...item, paymentStatus } : item)
   };
 };
 
@@ -160,6 +215,7 @@ export const getAdminReport = (state, fromDate, toDate, grouping = 'monthly') =>
     groups[key].totalRevenue += Number(order.totalAmount || 0);
     groups[key].totalSubTotal += Number(order.subtotal || 0);
     groups[key].totalShipping += Number(order.shipping || 0);
+    groups[key].totalTax += Number(order.tax || 0);
   });
   return Object.values(groups).sort((a, b) => a.period.localeCompare(b.period)).map(item => ({
     ...item,

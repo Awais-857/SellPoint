@@ -9,30 +9,12 @@ import {
 } from './demoReviewService';
 import './demoCustomer.css';
 import './demoVendor.css';
+import { VendorPage } from './DemoVendorPages';
+import DemoCustomerHeader from './DemoCustomerHeader';
 
-const dateLabel = value => new Date(value).toLocaleDateString();
+const dateLabel = value => value ? new Date(value).toLocaleDateString() : 'date unavailable';
 
-function ReviewHeader({ vendor = false }) {
-  const navigate = useNavigate();
-  return <header className={vendor ? 'demo-vendor-header' : 'demo-shop-header'}>
-    <button className={vendor ? 'demo-vendor-brand' : 'demo-shop-brand'} onClick={() => navigate(vendor ? '/vendor-dashboard' : '/products')}>SellPoint <span>{vendor ? 'VENDOR DEMO' : 'DEMO'}</span></button>
-    <nav>
-      {vendor ? <>
-        <button onClick={() => navigate('/vendor-dashboard')}>Overview</button>
-        <button onClick={() => navigate('/vendor/products')}>Products</button>
-        <button onClick={() => navigate('/vendor/orders')}>Orders</button>
-        <button onClick={() => navigate('/vendor/reviews')}>Reviews</button>
-        <button onClick={() => navigate('/vendor/revenue')}>Revenue</button>
-        <button onClick={() => navigate('/demo/workspace')}>Workspace</button>
-      </> : <>
-        <button onClick={() => navigate('/products')}>Shop</button>
-        <button onClick={() => navigate('/order-history')}>My orders</button>
-        <button onClick={() => navigate('/customer/reviews')}>My reviews</button>
-        <button onClick={() => navigate('/customer/profile')}>My account</button>
-      </>}
-    </nav>
-  </header>;
-}
+function ReviewHeader() { return <DemoCustomerHeader />; }
 
 export function DemoCustomerReviewsPage() {
   const navigate = useNavigate();
@@ -45,7 +27,7 @@ export function DemoCustomerReviewsPage() {
     <p className="demo-shop-muted">Reviews can be submitted for delivered purchases. Each purchased item can be reviewed once.</p>
     <section className="demo-review-panel"><h2>Purchases waiting for your review</h2>
       {eligible.length ? <div className="demo-review-purchase-list">{eligible.map(item => <article className="demo-shop-card demo-review-purchase" key={item.orderItemId}>
-        <div><strong>{item.productName}{item.variantName ? ` — ${item.variantName}` : ''}</strong><small>Order #{item.orderId} · Delivered {dateLabel(item.orderDate)}</small></div>
+        <div><strong>{item.productName}{item.variantName ? ` — ${item.variantName}` : ''}</strong><small>Order #{item.orderId} · Delivered {dateLabel(item.deliveredAt)}</small></div>
         <button className="demo-primary-button" onClick={() => navigate(`/product/${item.productId}/review?orderItemId=${item.orderItemId}`, { state: { orderItemId: item.orderItemId } })}>Write a review</button>
       </article>)}</div> : <div className="demo-shop-card demo-empty-state"><h3>No purchases waiting for a review</h3><p>Once an order item is marked delivered, you can share your experience here.</p><button className="demo-outline-button" onClick={() => navigate('/order-history')}>View my orders</button></div>}
     </section>
@@ -77,7 +59,7 @@ export function DemoReviewForm() {
   const submit = event => {
     event.preventDefault();
     try {
-      updateDemoState(submitDemoReview(demoState, session, id, orderItemId, rating, comment));
+      updateDemoState(currentState => submitDemoReview(currentState, session, id, orderItemId, rating, comment));
       setSuccess(true); setError('');
     } catch (err) { setError(err.message); }
   };
@@ -102,13 +84,12 @@ export function DemoVendorReviewsPage() {
   const reviews = getVendorDemoReviews(demoState, session.vendorId);
   const reply = reviewId => {
     try {
-      updateDemoState(respondToDemoReview(demoState, session.vendorId, reviewId, drafts[reviewId] || ''));
+      updateDemoState(currentState => respondToDemoReview(currentState, session.vendorId, reviewId, drafts[reviewId] || ''));
       setDrafts(current => ({ ...current, [reviewId]: '' }));
       setMessage('Your response has been published.');
     } catch (err) { setMessage(err.message); }
   };
-  return <main className="demo-vendor-page"><ReviewHeader vendor /><section className="demo-vendor-content">
-    <p className="demo-vendor-eyebrow">CUSTOMER FEEDBACK</p><h1>Product reviews</h1><p className="demo-shop-muted">Review feedback for products sold by your store. You can respond after an admin approves a review.</p>
+  return <VendorPage active="reviews" eyebrow="CUSTOMER FEEDBACK" title="Product reviews" description="Review feedback for products sold by your store. You can respond after an admin approves a review.">
     {message && <p className="demo-vendor-alert" role="status">{message}</p>}
     {reviews.length ? <div className="demo-vendor-review-list">{reviews.map(review=><article className="demo-vendor-review-card" key={review.reviewId}>
       <div className="demo-vendor-review-heading"><div><strong>{review.productName}</strong><small>{review.customerName} · {dateLabel(review.createdAt)}</small></div><span className={`demo-review-status ${review.status.toLowerCase()}`}>{review.status}</span></div>
@@ -116,5 +97,5 @@ export function DemoVendorReviewsPage() {
       {review.verifiedPurchase && <small>Verified purchase</small>}
       {review.vendorResponse ? <div className="demo-vendor-review-response"><strong>Your response</strong><p>{review.vendorResponse.comment}</p><small>{dateLabel(review.vendorResponse.respondedAt)}</small></div> : review.status === 'Approved' ? <div className="demo-vendor-review-reply"><label htmlFor={`reply-${review.reviewId}`}>Write a public response</label><textarea id={`reply-${review.reviewId}`} rows={3} maxLength={1000} value={drafts[review.reviewId] || ''} onChange={event=>setDrafts(current=>({...current,[review.reviewId]:event.target.value}))} placeholder="Thank the customer or address their feedback..." /><button className="demo-vendor-primary" onClick={()=>reply(review.reviewId)}>Publish response</button></div> : <p className="demo-shop-muted">A response will be available after approval.</p>}
     </article>)}</div> : <div className="demo-vendor-empty">No product reviews have been submitted for your store yet.</div>}
-  </section></main>;
+  </VendorPage>;
 }

@@ -12,9 +12,11 @@ function ProductCard({ product, onAddToCart }) {
 
     return (
         <div className={styles['product-card']}>
-            <div
+            <button
+                type="button"
                 className={styles['product-card-image']}
                 onClick={() => navigate(`/product/${product.productId}`)}
+                aria-label={`View ${product.productName}`}
             >
                 {product.imageUrl ? (
                     <img src={product.imageUrl} alt={product.productName} />
@@ -24,14 +26,17 @@ function ProductCard({ product, onAddToCart }) {
                 {hasDiscount && (
                     <span className={styles['discount-badge']}>-{product.discountPercent}%</span>
                 )}
-            </div>
+            </button>
 
             <div className={styles['product-card-info']}>
-                <h3
-                    onClick={() => navigate(`/product/${product.productId}`)}
-                    className={styles['product-name']}
-                >
-                    {product.productName}
+                <h3 className={styles['product-name-heading']}>
+                    <button
+                        type="button"
+                        onClick={() => navigate(`/product/${product.productId}`)}
+                        className={styles['product-name']}
+                    >
+                        {product.productName}
+                    </button>
                 </h3>
 
                 <p className={styles['product-vendor']}>{IS_DEMO_MODE ? <button type="button" className="demo-product-store-link" onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button> : product.businessName}</p>

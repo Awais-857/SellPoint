@@ -8,29 +8,12 @@ import { getDemoCustomerAddresses } from './demoCustomerAccountService';
 import { getDemoReviewableOrderItem } from './demoReviewService';
 import { simulateDemoCardPayment, getOrderDemoPayment } from './demoPaymentService';
 import { validateDemoCoupon } from './demoCouponService';
+import DemoCustomerHeader from './DemoCustomerHeader';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
 
-function DemoHeader({ backLabel = 'Demo workspace', backTo = '/demo/workspace' }) {
-  const navigate = useNavigate();
-  return (
-    <header className="demo-shop-header">
-      <button className="demo-shop-brand" onClick={() => navigate('/products')}>SellPoint <span>DEMO</span></button>
-      <nav>
-        <button onClick={() => navigate('/products')}>Shop</button>
-        <button onClick={() => navigate('/stores')}>Stores</button>
-        <button onClick={() => navigate('/cart')}>Cart</button>
-        <button onClick={() => navigate('/wishlist')}>Wishlist</button>
-        <button onClick={() => navigate('/order-history')}>My orders</button>
-        <button onClick={() => navigate('/customer/reviews')}>My reviews</button>
-        <button onClick={() => navigate('/customer/returns')}>Returns</button>
-        <button onClick={() => navigate('/customer/profile')}>My account</button>
-        <button onClick={() => navigate(backTo)}>{backLabel}</button>
-      </nav>
-    </header>
-  );
-}
+function DemoHeader() { return <DemoCustomerHeader />; }
 
 export function DemoCheckout() {
   const navigate = useNavigate();
@@ -69,10 +52,14 @@ export function DemoCheckout() {
     setPlacing(true);
     setError('');
     try {
-      const result = buildDemoOrder(demoState, session, items, selectedAddress, paymentMethod, appliedCoupon || '');
-      updateDemoState(result.nextState);
+      let createdOrder;
+      updateDemoState(currentState => {
+        const result = buildDemoOrder(currentState, session, items, selectedAddress, paymentMethod, appliedCoupon || '');
+        createdOrder = result.order;
+        return result.nextState;
+      });
       clearCart();
-      navigate(`/order-confirmation/${result.order.orderId}`);
+      navigate(`/order-confirmation/${createdOrder.orderId}`);
     } catch (err) {
       setError(err.message || 'Unable to place this demo order.');
     } finally {
@@ -130,7 +117,7 @@ export function DemoOrderConfirmation() {
   if (!order) return <main className="demo-shop-page"><DemoHeader /><section className="demo-shop-content"><h1>Order not found</h1><button onClick={() => navigate('/order-history')}>View my orders</button></section></main>;
   const payment = getOrderDemoPayment(demoState, order.orderId, session.userId);
   const completePayment = outcome => {
-    try { updateDemoState(simulateDemoCardPayment(demoState, order.orderId, session.userId, outcome)); setPaymentMessage(outcome === 'Success' ? 'Payment successful. Your order is now processing.' : 'Payment failed. Your order was cancelled and stock was restored.'); }
+    try { updateDemoState(currentState => simulateDemoCardPayment(currentState, order.orderId, session.userId, outcome)); setPaymentMessage(outcome === 'Success' ? 'Payment successful. Your order is now processing.' : 'Payment failed. Your order was cancelled and stock was restored.'); }
     catch (error) { setPaymentMessage(error.message); }
   };
   return (
@@ -190,13 +177,13 @@ export function DemoOrderDetail() {
 
   const handleCancel = () => {
     try {
-      updateDemoState(cancelDemoOrder(demoState, id, session.userId));
+      updateDemoState(currentState => cancelDemoOrder(currentState, id, session.userId));
       setError('');
     } catch (err) { setError(err.message); }
   };
   const handleDispute = () => {
     try {
-      updateDemoState(addDemoDispute(demoState, id, session.userId, reason));
+      updateDemoState(currentState => addDemoDispute(currentState, id, session.userId, reason));
       setReason(''); setError('Your demo dispute has been submitted.');
     } catch (err) { setError(err.message); }
   };

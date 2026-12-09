@@ -94,7 +94,7 @@ export const recordDemoCashCollection = (demoState, orderId, now = new Date()) =
   if (payment.status !== 'Pending') throw new Error('This cash payment is no longer awaiting collection.');
   if (order.orderStatus !== 'Delivered') throw new Error('Cash can be marked as collected only after the order is delivered.');
   const timestamp = new Date(now).toISOString();
-  return {
+  let nextState = {
     ...demoState,
     payments: demoState.payments.map(item => Number(item.paymentId) === Number(payment.paymentId)
       ? { ...item, status: 'Paid', paidAt: timestamp, updatedAt: timestamp,
@@ -102,6 +102,34 @@ export const recordDemoCashCollection = (demoState, orderId, now = new Date()) =
       : item),
     orders: demoState.orders.map(item => Number(item.orderId) === Number(orderId) ? { ...item, paymentStatus: 'Paid' } : item)
   };
+
+  const pendingReturns = (nextState.returnRequests || []).filter(request =>
+    Number(request.orderId) === Number(orderId)
+    && ['Approved', 'Approved by Admin'].includes(request.status)
+    && request.refundStatus === 'Awaiting cash collection'
+    && Number(request.refundAmount) > 0
+  );
+  pendingReturns.forEach(request => {
+    nextState = recordDemoRefund(nextState, orderId, request.refundAmount, `return-${request.returnId}`, now);
+    nextState = {
+      ...nextState,
+      returnRequests: nextState.returnRequests.map(item => item.returnId === request.returnId
+        ? { ...item, refundStatus: 'Simulated refund recorded', refundedAt: timestamp }
+        : item)
+    };
+  });
+
+  const finalPayment = nextState.payments.find(item => Number(item.orderId) === Number(orderId));
+  if (finalPayment && ['Partially Refunded', 'Refunded'].includes(finalPayment.status)) {
+    nextState = {
+      ...nextState,
+      orders: nextState.orders.map(item => Number(item.orderId) === Number(orderId)
+        ? { ...item, paymentStatus: finalPayment.status }
+        : item)
+    };
+  }
+
+  return nextState;
 };
 
 export const getOrderDemoPayment = (demoState, orderId, customerId) =>

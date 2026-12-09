@@ -11,6 +11,7 @@ import AdminDashboard from './components/AdminDashboard';
 import VendorDashboard from './components/VendorDashboard';
 import CustomerDashboard from './components/CustomerDashboard';
 import ProductListing from './components/ProductListing';
+import MarketplaceHome from './components/MarketplaceHome';
 import ProductDetail from './components/ProductDetail';
 import Cart from './components/Cart';
 import Checkout from './components/Checkout';
@@ -29,12 +30,11 @@ import ReviewForm from './components/ReviewForm';
 import AdminReviews from './components/AdminReviews';
 import OrderTracking from './components/OrderTracking';
 import ProtectedRoute from './components/ProtectedRoute';
-import { DemoModeBanner } from './components/DemoModeBanner';
+
 import './App.css';
 import { IS_DEMO_MODE } from './config/appConfig';
 import { DemoProvider, useDemo } from './demo/DemoProvider';
-import { DemoNotificationCenter } from './demo/DemoNotificationCenter';
-import { DemoPortal, DemoWorkspace } from './demo/DemoPortal';
+import { DemoPortal } from './demo/DemoPortal';
 import { DemoWishlistPage } from './demo/DemoWishlistPages';
 import { DemoCustomerProfilePage, DemoCustomerAddressesPage } from './demo/DemoCustomerAccountPages';
 import { DemoCustomerReviewsPage, DemoReviewForm, DemoVendorReviewsPage } from './demo/DemoReviewPages';
@@ -43,6 +43,7 @@ import { DemoPublicStoresPage, DemoPublicStorePage, DemoVendorStoreProfile } fro
 import { DemoCheckout, DemoOrderConfirmation, DemoOrderHistory, DemoOrderDetail, DemoOrderTracking } from './demo/DemoCustomerPages';
 import { DemoVendorDashboard, DemoVendorProducts, DemoVendorOrders, DemoVendorRevenue } from './demo/DemoVendorPages';
 import { DemoAdminDashboard, DemoAdminVendors, DemoAdminProducts, DemoAdminCategories, DemoAdminOrders, DemoAdminPayments, DemoAdminCoupons, DemoAdminDisputes, DemoAdminReviews, DemoAdminReports } from './demo/DemoAdminPages';
+import './demo/demoDesignSystem.css';
 
 // Public Route Component (redirects to dashboard if already logged in)
 function PublicRoute({ children }) {
@@ -68,7 +69,7 @@ function DemoCustomerRoute({ children }) {
   const { session } = useDemo();
 
   if (!session) return <Navigate to="/demo" replace />;
-  if (session.role !== 'Customer') return <Navigate to="/demo/workspace" replace />;
+  if (session.role !== 'Customer') return <Navigate to={session.role === 'Admin' ? '/admin-dashboard' : '/vendor-dashboard'} replace />;
 
   return children;
 }
@@ -83,7 +84,7 @@ function DemoVendorRoute({ children }) {
   const { session } = useDemo();
 
   if (!session) return <Navigate to="/demo" replace />;
-  if (session.role !== 'Vendor') return <Navigate to="/demo/workspace" replace />;
+  if (session.role !== 'Vendor') return <Navigate to={session.role === 'Admin' ? '/admin-dashboard' : '/products'} replace />;
 
   return children;
 }
@@ -92,7 +93,7 @@ function DemoAdminRoute({ children }) {
   const { session } = useDemo();
 
   if (!session) return <Navigate to="/demo" replace />;
-  if (session.role !== 'Admin') return <Navigate to="/demo/workspace" replace />;
+  if (session.role !== 'Admin') return <Navigate to={session.role === 'Vendor' ? '/vendor-dashboard' : '/products'} replace />;
 
   return children;
 }
@@ -105,7 +106,7 @@ function App() {
           <div className="App">
             <Routes>
               <Route path="/demo" element={<DemoPortal />} />
-              <Route path="/demo/workspace" element={<DemoWorkspace />} />
+              <Route path="/" element={<DemoCustomerRoute><MarketplaceHome /></DemoCustomerRoute>} />
               <Route path="/products" element={<DemoCustomerRoute><ProductListing /></DemoCustomerRoute>} />
               <Route path="/stores" element={<DemoSessionRoute><DemoPublicStoresPage /></DemoSessionRoute>} />
               <Route path="/store/:vendorId" element={<DemoSessionRoute><DemoPublicStorePage /></DemoSessionRoute>} />
@@ -140,10 +141,8 @@ function App() {
               <Route path="/admin/reviews" element={<DemoAdminRoute><DemoAdminReviews /></DemoAdminRoute>} />
               <Route path="/admin/returns" element={<DemoAdminRoute><DemoAdminReturns /></DemoAdminRoute>} />
               <Route path="/admin/reports" element={<DemoAdminRoute><DemoAdminReports /></DemoAdminRoute>} />
-              <Route path="/" element={<Navigate to="/products" replace />} />
               <Route path="*" element={<Navigate to="/demo" replace />} />
             </Routes>
-            <DemoNotificationCenter />
           </div>
         </DemoProvider>
       </BrowserRouter>
@@ -186,6 +185,9 @@ function App() {
               <ResetPassword />
             </PublicRoute>
           } />
+
+          {/* Public marketplace homepage */}
+          <Route path="/" element={<MarketplaceHome />} />
 
           {/* Public Product Browsing - No login required */}
           <Route path="/products" element={<ProductListing />} />
@@ -286,7 +288,7 @@ function App() {
           } />
 
           {/* Default redirects */}
-          <Route path="/" element={<Navigate to="/products" replace />} />
+
           <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
       </div>

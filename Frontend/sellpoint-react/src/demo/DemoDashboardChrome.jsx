@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import { useTheme } from '../theme/ThemeProvider';
@@ -8,7 +8,6 @@ import {
   ClipboardList,
   Grid2X2,
   LayoutDashboard,
-  LogOut,
   Menu,
   Moon,
   Package,
@@ -23,6 +22,8 @@ import {
   X
 } from 'lucide-react';
 import './DemoDashboardChrome.css';
+import { DemoNotificationCenter } from './DemoNotificationCenter';
+import DemoControls from './DemoControls';
 
 const navigation = {
   vendor: [
@@ -67,7 +68,6 @@ const iconComponents = {
   sun: Sun,
   moon: Moon,
   chevron: ChevronRight,
-  logout: LogOut
 };
 
 function Icon({ name, size = 19 }) {
@@ -76,16 +76,22 @@ function Icon({ name, size = 19 }) {
 }
 
 export function DemoDashboardChrome({ role, active }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return window.localStorage.getItem('sellpoint-demo-sidebar-collapsed') === 'true'; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem('sellpoint-demo-sidebar-collapsed', String(collapsed)); }
+    catch { /* Storage may be unavailable in restricted browser contexts. */ }
+  }, [collapsed]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { session, endSession } = useDemo();
+  const { session } = useDemo();
   const { theme, toggleTheme } = useTheme();
   const items = navigation[role] || [];
   const roleLabel = role === 'admin' ? 'Admin' : 'Vendor';
   const displayName = session?.displayName || (role === 'admin' ? 'Marketplace admin' : 'Vendor workspace');
-  const leave = () => { endSession(); navigate('/demo', { replace: true }); };
   const go = path => { navigate(path); setMobileOpen(false); };
 
   return (
@@ -101,18 +107,16 @@ export function DemoDashboardChrome({ role, active }) {
         </button>
         <div className="demo-dashboard-topbar-spacer" />
         <span className="demo-dashboard-greeting">Hello, {displayName}</span>
+        <DemoNotificationCenter />
         <button type="button" className="demo-dashboard-icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
           <Icon name={theme === 'light' ? 'moon' : 'sun'} />
         </button>
-        <button type="button" className="demo-dashboard-account" onClick={() => go('/demo/workspace')} title="Open demo workspace">
+        <button type="button" className="demo-dashboard-account" onClick={() => go(role === 'admin' ? '/admin-dashboard' : '/vendor-dashboard')} title="Open dashboard">
           <span className="demo-dashboard-avatar">{role === 'admin' ? 'A' : 'V'}</span>
-          <span>Workspace</span>
+          <span>Dashboard</span>
           <Icon name="chevron" size={15} />
         </button>
-        <button type="button" className="demo-dashboard-logout" onClick={leave} title="Switch demo role">
-          <Icon name="logout" size={17} />
-          <span>Switch role</span>
-        </button>
+        <DemoControls />
       </header>
       <aside className="demo-dashboard-sidebar" aria-label={`${roleLabel} navigation`}>
         <div className="demo-dashboard-sidebar-heading">{roleLabel} workspace</div>
@@ -125,14 +129,7 @@ export function DemoDashboardChrome({ role, active }) {
             </button>;
           })}
         </nav>
-        <div className="demo-dashboard-sidebar-footer">
-          <button type="button" onClick={() => go('/demo/workspace')} title={collapsed ? 'Demo workspace' : undefined}>
-            <Icon name="layout" /><span>Demo workspace</span>
-          </button>
-          <button type="button" onClick={leave} title={collapsed ? 'Switch role' : undefined}>
-            <Icon name="logout" /><span>Switch role</span>
-          </button>
-        </div>
+
       </aside>
       {mobileOpen && <button type="button" className="demo-dashboard-overlay" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <button type="button" className="demo-dashboard-collapse" onClick={() => setCollapsed(value => !value)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>

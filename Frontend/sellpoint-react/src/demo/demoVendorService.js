@@ -2,6 +2,14 @@ const VENDOR_ORDER_STATUSES = ['Pending', 'Processing', 'Shipped', 'Delivered'];
 
 const roundMoney = value => Number(Number(value || 0).toFixed(2));
 
+const assertActiveVendor = (state, vendorId, action) => {
+  const vendor = state.vendors.find(item => Number(item.vendorId) === Number(vendorId));
+  if (!vendor || vendor.status !== 'Approved' || !vendor.isActive) {
+    throw new Error(`This demo vendor account is not approved for ${action}.`);
+  }
+  return vendor;
+};
+
 export const getProductModerationStatus = product => product.moderationStatus || 'Approved';
 
 export const getVendorProducts = (state, vendorId) =>
@@ -108,6 +116,14 @@ export const updateVendorVariantStock = (state, vendorId, productId, stockUpdate
 export const deleteVendorProduct = (state, vendorId, productId) => {
   const product = state.products.find(item => item.productId === Number(productId) && item.vendorId === vendorId);
   if (!product) throw new Error('Product not found in this vendor store.');
+  assertActiveVendor(state, vendorId, 'product management');
+  const hasOrderHistory = state.orders.some(order =>
+    (order.items || []).some(item => Number(item.productId) === Number(product.productId))
+  );
+  const hasReturnHistory = (state.returnRequests || []).some(item => Number(item.productId) === Number(product.productId));
+  if (hasOrderHistory || hasReturnHistory) {
+    throw new Error('This product has order or return history and cannot be deleted. You can pause it instead.');
+  }
   return {
     ...state,
     products: state.products.filter(item => item.productId !== product.productId)
@@ -117,6 +133,7 @@ export const deleteVendorProduct = (state, vendorId, productId) => {
 export const toggleVendorProduct = (state, vendorId, productId) => {
   const product = state.products.find(item => item.productId === Number(productId) && item.vendorId === vendorId);
   if (!product) throw new Error('Product not found in this vendor store.');
+  assertActiveVendor(state, vendorId, 'product management');
   if (getProductModerationStatus(product) !== 'Approved') throw new Error('Only approved products can be activated or paused.');
   return {
     ...state,
@@ -135,6 +152,11 @@ export const getVendorOrders = (state, vendorId) => state.orders
   .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
 
 export const updateVendorOrderItemStatus = (state, vendorId, orderItemId, status) => {
+  const hasOwnedOrderItem = state.orders.some(order =>
+    (order.items || []).some(item => Number(item.orderItemId) === Number(orderItemId) && item.vendorId === vendorId)
+  );
+  if (!hasOwnedOrderItem) throw new Error('Order item not found in this vendor store.');
+  assertActiveVendor(state, vendorId, 'order management');
   if (!VENDOR_ORDER_STATUSES.includes(status)) throw new Error('Choose a valid order status.');
   let found = false;
 
@@ -203,7 +225,7 @@ export const getVendorRevenue = (state, vendorId, period = 'monthly') => {
       monthlySales: chartData.length ? chartData[chartData.length - 1].totalRevenue : 0,
       pendingPayments,
       totalOrders: orders.length,
-      averageOrderValue: orders.length ? roundMoney(totalSales / orders.length) : 0,
+      averageOrderValue: eligibleOrders.length ? roundMoney(totalSales / eligibleOrders.length) : 0,
       pendingOrders: statusCount('Pending') + statusCount('Processing'),
       shippedOrders: statusCount('Shipped'),
       deliveredOrders: statusCount('Delivered')

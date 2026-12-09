@@ -29,7 +29,11 @@
 }
 
 .star {
+    padding: 0;
+    border: 0;
+    background: transparent;
     font-size: 32px;
+    line-height: 1;
     cursor: pointer;
     color: #ddd;
     transition: color 0.2s;

@@ -2,10 +2,11 @@ import {
   createDemoReturnRequest, decideDemoReturnAsVendor, decideDemoReturnAsAdmin,
   escalateDemoReturn, getReturnEligibility
 } from './demoReturnService';
+import { recordDemoCashCollection } from './demoPaymentService';
 
 const fixture = () => ({
   customers: [{ userId: 301, name: 'Mariam Shah' }],
-  vendors: [{ vendorId: 101, businessName: 'Nova Tech Store' }],
+  vendors: [{ vendorId: 101, businessName: 'Nova Tech Store', status: 'Approved', isActive: true }],
   products: [{ productId: 1001, stockQuantity: 12, variants: [{ variantId: 10011, stockQuantity: 7 }, { variantId: 10012, stockQuantity: 5 }] }],
   orders: [{
     orderId: 5017, customerId: 301, customerName: 'Mariam Shah', orderStatus: 'Delivered',
@@ -107,5 +108,39 @@ describe('demoReturnService', () => {
   test('admin cannot decide a request that was not escalated', () => {
     const state = create();
     expect(() => decideDemoReturnAsAdmin(state, state.returnRequests[0].returnId, 'Approved')).toThrow(/Only escalated/);
+  });
+
+  test('defers an approved COD return refund until cash collection', () => {
+    const cashOnDelivery = fixture();
+    cashOnDelivery.payments[0] = {
+      ...cashOnDelivery.payments[0],
+      method: 'CashOnDelivery',
+      status: 'Pending',
+      refundedAmount: 0
+    };
+    const requested = create(cashOnDelivery, 1);
+    const id = requested.returnRequests[0].returnId;
+    const approved = decideDemoReturnAsVendor(requested, id, 101, 'Approved', {}, now);
+
+    expect(approved.returnRequests[0].refundStatus).toBe('Awaiting cash collection');
+    expect(approved.payments[0].status).toBe('Pending');
+
+    const collected = recordDemoCashCollection(approved, 5017, new Date('2026-11-28T10:00:00.000Z'));
+    expect(collected.payments[0]).toMatchObject({ status: 'Partially Refunded', refundedAmount: 80.99 });
+    expect(collected.orders[0].paymentStatus).toBe('Partially Refunded');
+    expect(collected.returnRequests[0]).toMatchObject({
+      refundStatus: 'Simulated refund recorded',
+      refundedAt: '2026-11-28T10:00:00.000Z'
+    });
+  });
+
+  test('prevents suspended vendors from deciding return requests', () => {
+    const state = create();
+    const suspended = {
+      ...state,
+      vendors: [{ ...state.vendors[0], isActive: false }]
+    };
+    expect(() => decideDemoReturnAsVendor(suspended, suspended.returnRequests[0].returnId, 101, 'Approved'))
+      .toThrow(/approved and active vendors/);
   });
 });

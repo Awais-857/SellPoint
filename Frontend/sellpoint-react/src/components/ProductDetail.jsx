@@ -6,6 +6,7 @@ import styles from './ProductDetail.module.css';
 import { addToCart } from '../services/cartHelper';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import { DemoWishlistButton } from '../demo/DemoWishlistPages';
+import DemoCustomerHeader from '../demo/DemoCustomerHeader';
 
 function ProductDetail() {
     const { id } = useParams();
@@ -153,28 +154,14 @@ function ProductDetail() {
     return (
         <div className={styles['product-detail-container']}>
             {/* Header */}
-            <div className={styles['detail-header']}>
+            {IS_DEMO_MODE ? <DemoCustomerHeader /> : <div className={styles['detail-header']}>
                 <h1 onClick={() => navigate('/products')}>SellPoint</h1>
                 <div className={styles['header-links']}>
                     <span onClick={() => navigate('/products')}>Continue Shopping</span>
                     <span onClick={() => navigate('/cart')}>Cart 🛒</span>
-                    {IS_DEMO_MODE && <span onClick={() => navigate('/wishlist')}>Wishlist ♥</span>}
-                    {IS_DEMO_MODE && (
-                      <span className="sp-demo-pill">
-                        DEMO
-                        <button
-                          type="button"
-                          className="sp-demo-pill-button"
-                          onClick={() => navigate('/demo')}
-                          aria-label="Switch role"
-                        >
-                          Switch role
-                        </button>
-                      </span>
-                    )}
-                    <span onClick={() => navigate(IS_DEMO_MODE ? '/demo/workspace' : '/dashboard')}>My Account</span>
+                    <span onClick={() => navigate('/dashboard')}>My Account</span>
                 </div>
-            </div>
+            </div>}
 
             {/* Breadcrumb */}
             <div className={styles['breadcrumb']}>
