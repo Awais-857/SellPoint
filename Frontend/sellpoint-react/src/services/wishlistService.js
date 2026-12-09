@@ -1,9 +1,10 @@
 import api from './api';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import { getDemoState } from '../demo/demoStorage';
-import { getDemoWishlist, getDemoWishlistIds, toggleDemoWishlistItem, removeDemoWishlistItem } from '../demo/demoWishlistService';
+import { getDemoWishlist, getDemoWishlistIds, toggleDemoWishlistItem, removeDemoWishlistItem, DEMO_WISHLIST_UPDATED_EVENT } from '../demo/demoWishlistService';
 
 export const WISHLIST_UPDATED_EVENT = 'sellpointWishlistUpdated';
+export { DEMO_WISHLIST_UPDATED_EVENT };
 const notify = () => window.dispatchEvent(new Event(WISHLIST_UPDATED_EVENT));
 
 const demo = {
