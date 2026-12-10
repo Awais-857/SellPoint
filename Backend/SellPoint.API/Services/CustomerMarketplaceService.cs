@@ -82,19 +82,23 @@ namespace SellPoint.API.Services
             using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
             {
+                var isVisible = reader.GetBoolean(reader.GetOrdinal("IsVisible"));
+                var stockQuantity = reader.IsDBNull(reader.GetOrdinal("StockQuantity")) ? 0 : reader.GetInt32(reader.GetOrdinal("StockQuantity"));
                 items.Add(new
                 {
                     wishlistItemId = reader.GetInt32(reader.GetOrdinal("WishlistItemID")),
                     productId = reader.GetInt32(reader.GetOrdinal("ProductID")),
                     productName = reader.GetString(reader.GetOrdinal("ProductName")),
                     description = reader.IsDBNull(reader.GetOrdinal("Description")) ? null : reader.GetString(reader.GetOrdinal("Description")),
-                    price = reader.GetDecimal(reader.GetOrdinal("Price")),
-                    discountPercent = reader.GetDecimal(reader.GetOrdinal("DiscountPercent")),
-                    stockQuantity = reader.GetInt32(reader.GetOrdinal("StockQuantity")),
+                    price = reader.IsDBNull(reader.GetOrdinal("Price")) ? (decimal?)null : reader.GetDecimal(reader.GetOrdinal("Price")),
+                    discountPercent = reader.IsDBNull(reader.GetOrdinal("DiscountPercent")) ? 0 : reader.GetDecimal(reader.GetOrdinal("DiscountPercent")),
+                    stockQuantity,
                     imageUrl = reader.IsDBNull(reader.GetOrdinal("ImageUrl")) ? null : reader.GetString(reader.GetOrdinal("ImageUrl")),
-                    businessName = reader.GetString(reader.GetOrdinal("StoreName")),
-                    averageRating = reader.GetDecimal(reader.GetOrdinal("AverageRating")),
-                    reviewCount = reader.GetInt32(reader.GetOrdinal("ReviewCount"))
+                    businessName = reader.IsDBNull(reader.GetOrdinal("StoreName")) ? null : reader.GetString(reader.GetOrdinal("StoreName")),
+                    averageRating = reader.IsDBNull(reader.GetOrdinal("AverageRating")) ? 0 : reader.GetDecimal(reader.GetOrdinal("AverageRating")),
+                    reviewCount = reader.IsDBNull(reader.GetOrdinal("ReviewCount")) ? 0 : reader.GetInt32(reader.GetOrdinal("ReviewCount")),
+                    isVisible,
+                    isAvailable = isVisible && stockQuantity > 0
                 });
             }
             return items;
