@@ -19,3 +19,9 @@
 :root[data-theme="dark"] .demo-customer-header .demo-shop-brand {
   color: var(--sp-text) !important;
 }
+
+
+/* Short Customer pages keep the footer at the viewport bottom without fixing it over content. */
+.demo-shop-page{display:flex;flex-direction:column;min-height:100vh}
+.demo-shop-content{flex:1}
+.demo-shop-page>.sp-site-footer{margin-top:auto}
