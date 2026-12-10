@@ -25,6 +25,16 @@ namespace SellPoint.API.Controllers
             _environment = environment;
         }
 
+        [HttpGet("registration-options")]
+        public IActionResult GetRegistrationOptions()
+        {
+            // The UI may offer Admin registration only when the API explicitly enables it.
+            bool adminRegistrationEnabled = _environment.IsDevelopment()
+                && _configuration.GetValue<bool>("Features:EnableAdminRegistrationInDevelopment");
+
+            return Ok(new { adminRegistrationEnabled });
+        }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterModel model)
         {
