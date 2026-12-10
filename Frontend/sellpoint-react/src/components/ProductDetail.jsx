@@ -6,6 +6,7 @@ import styles from './ProductDetail.module.css';
 import { addToCart } from '../services/cartHelper';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import { DemoWishlistButton } from '../demo/DemoWishlistPages';
+import ApiWishlistButton from './CustomerWishlistButton';
 import DemoCustomerHeader from '../demo/DemoCustomerHeader';
 import CustomerHeader from './CustomerHeader';
 
@@ -17,6 +18,7 @@ function ProductDetail() {
     const [error, setError] = useState('');
     const [quantity, setQuantity] = useState(1);
     const [addingToCart, setAddingToCart] = useState(false);
+    const [purchaseFeedback, setPurchaseFeedback] = useState({ type: '', message: '' });
     const [reviews, setReviews] = useState([]);
     const [relatedProducts, setRelatedProducts] = useState([]);
     const [selectedVariantId, setSelectedVariantId] = useState('');
@@ -102,28 +104,28 @@ function ProductDetail() {
         setAddingToCart(true);
         try {
             await addToCart(product, quantity, selectedVariant);
-            alert(`${quantity} × ${product.productName} added to cart!`);
+            setPurchaseFeedback({ type: 'success', message: `${quantity} × ${product.productName} added to your cart.` });
             return true;
         } catch (err) {
             console.error('Failed to add to cart', err);
-            alert(err.message || 'Failed to add to cart. Please try again.');
+            setPurchaseFeedback({ type: 'error', message: err.message || 'Failed to add to cart. Please try again.' });
             return false;
         } finally {
             setAddingToCart(false);
         }
     };
 
-    const handleBuyNow = async () => {
-        const added = await handleAddToCart();
-        if (!added) return;
-        if (IS_DEMO_MODE) {
-            navigate('/cart');
-        } else if (!localStorage.getItem('token')) {
-            // Guest → send them to login, then they can go to cart
-            navigate('/login', { state: { from: 'checkout' } });
-        } else {
-            navigate('/cart');
+    const handleBuyNow = () => {
+        if (availableStock < quantity || quantity < 1) {
+            setPurchaseFeedback({ type: 'error', message: 'Please choose an available quantity.' });
+            return;
         }
+        const checkoutPath = `/checkout?buyNow=${product.productId}&quantity=${quantity}${IS_DEMO_MODE && selectedVariant ? `&variantId=${selectedVariant.variantId}` : ''}`;
+        if (!IS_DEMO_MODE && !localStorage.getItem('token')) {
+            navigate('/login', { state: { from: checkoutPath } });
+            return;
+        }
+        navigate(checkoutPath);
     };
 
     const discountedPrice = displayedPrice * (1 - (product?.discountPercent || 0) / 100);
@@ -188,11 +190,11 @@ function ProductDetail() {
 
                 {/* Product Details */}
                 <div className={styles['product-info']}>
-                    <div className="demo-product-title-row"><h1 className={styles['product-title']}>{product.productName}</h1>{IS_DEMO_MODE && <DemoWishlistButton product={product} />}</div>
+                    <div className="demo-product-title-row"><h1 className={styles['product-title']}>{product.productName}</h1>{IS_DEMO_MODE ? <DemoWishlistButton product={product} /> : <ApiWishlistButton product={product} />}</div>
 
                     <div className={styles['product-meta']}>
                         <span className={styles['vendor-name']}>
-                            Sold by: <strong>{IS_DEMO_MODE ? <button type="button" className="demo-product-store-link" onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button> : product.businessName}</strong>
+                            Sold by: <strong><button type="button" className="demo-product-store-link" onClick={() => navigate('/store/' + product.vendorId)}>{product.businessName}</button></strong>
                         </span>
                         <div className={styles['product-rating-large']}>
                             {'★'.repeat(Math.floor(product.averageRating || 0))}
@@ -238,6 +240,8 @@ function ProductDetail() {
                         <p>{product.description || 'No description available.'}</p>
                     </div>
 
+                    {purchaseFeedback.message && <p className={styles['purchase-feedback']} role={purchaseFeedback.type === 'error' ? 'alert' : 'status'}>{purchaseFeedback.message}</p>}
+
                     {availableStock > 0 && (
                         <div className={styles['purchase-section']}>
                             <div className={styles['quantity-selector']}>
@@ -259,13 +263,14 @@ function ProductDetail() {
                                 <button
                                     className={styles['add-to-cart-btn-large']}
                                     onClick={handleAddToCart}
-                                    disabled={addingToCart}
+                                    disabled={addingToCart || availableStock <= 0}
                                 >
                                     {addingToCart ? 'Adding...' : 'Add to Cart'}
                                 </button>
                                 <button
                                     className={styles['buy-now-btn']}
                                     onClick={handleBuyNow}
+                                    disabled={addingToCart || availableStock < quantity}
                                 >
                                     Buy Now
                                 </button>
