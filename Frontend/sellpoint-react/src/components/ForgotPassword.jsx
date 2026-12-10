@@ -58,6 +58,7 @@ function ForgotPassword() {
                             <div className={styles['form-group']}>
                                 <label htmlFor="forgotEmail">Email Address</label>
                                 <input
+                                    id="forgotEmail"
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
