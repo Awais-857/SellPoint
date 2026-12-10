@@ -139,7 +139,7 @@ if (formData.userType === 'Vendor') {
                             <label htmlFor="firstName">First Name *</label>
                             <input
                                 type="text"
-                                name="firstName"name="firstName"
+                                name="firstName"
                                 id="firstName"
                                 value={formData.firstName}
                                 onChange={handleChange}
@@ -152,7 +152,7 @@ if (formData.userType === 'Vendor') {
                             <label htmlFor="lastName">Last Name *</label>
                             <input
                                 type="text"
-                                name="lastName"name="lastName"
+                                name="lastName"
                                 id="lastName"
                                 value={formData.lastName}
                                 onChange={handleChange}
@@ -166,7 +166,7 @@ if (formData.userType === 'Vendor') {
                         <label htmlFor="email">Email *</label>
                         <input
                             type="email"
-                            name="email"name="email"
+                            name="email"
                                 id="email"
                             value={formData.email}
                             onChange={handleChange}
@@ -179,7 +179,7 @@ if (formData.userType === 'Vendor') {
                         <label htmlFor="username">Username *</label>
                         <input
                             type="text"
-                            name="username"name="username"
+                            name="username"
                                 id="username"
                             value={formData.username}
                             onChange={handleChange}
@@ -192,7 +192,7 @@ if (formData.userType === 'Vendor') {
                     <div className={styles['form-group']}>
                         <label htmlFor="userType">Register as *</label>
                         <select
-                            name="userType"name="userType"
+                            name="userType"
                                 id="userType"
                             value={formData.userType}
                             onChange={handleUserTypeChange}
@@ -210,7 +210,7 @@ if (formData.userType === 'Vendor') {
                             <label htmlFor="phoneNumber">Phone Number (Optional)</label>
                             <input
                                 type="tel"
-                                name="phoneNumber"name="phoneNumber"
+                                name="phoneNumber"
                                 id="phoneNumber"
                                 value={formData.phoneNumber}
                                 onChange={handleChange}
@@ -222,7 +222,7 @@ if (formData.userType === 'Vendor') {
                             <label htmlFor="dateOfBirth">Date of Birth (Optional)</label>
                             <input
                                 type="date"
-                                name="dateOfBirth"name="dateOfBirth"
+                                name="dateOfBirth"
                                 id="dateOfBirth"
                                 value={formData.dateOfBirth}
                                 onChange={handleChange}
@@ -239,7 +239,7 @@ if (formData.userType === 'Vendor') {
                                 <label htmlFor="businessName">Business Name *</label>
                                 <input
                                     type="text"
-                                    name="businessName"name="businessName"
+                                    name="businessName"
                                 id="businessName"
                                     value={formData.businessName}
                                     onChange={handleChange}
@@ -252,7 +252,7 @@ if (formData.userType === 'Vendor') {
                                 <label htmlFor="taxID">Tax ID / VAT Number *</label>
                                 <input
                                     type="text"
-                                    name="taxID"name="taxID"
+                                    name="taxID"
                                 id="taxID"
                                     value={formData.taxID}
                                     onChange={handleChange}
@@ -267,7 +267,7 @@ if (formData.userType === 'Vendor') {
                                     <label htmlFor="businessPhone">Business Phone</label>
                                     <input
                                         type="tel"
-                                        name="businessPhone"name="businessPhone"
+                                        name="businessPhone"
                                 id="businessPhone"
                                         value={formData.businessPhone}
                                         onChange={handleChange}
@@ -279,7 +279,7 @@ if (formData.userType === 'Vendor') {
                                     <label htmlFor="businessEmail">Business Email</label>
                                     <input
                                         type="email"
-                                        name="businessEmail"name="businessEmail"
+                                        name="businessEmail"
                                 id="businessEmail"
                                         value={formData.businessEmail}
                                         onChange={handleChange}
@@ -292,7 +292,7 @@ if (formData.userType === 'Vendor') {
                                 <label htmlFor="website">Website (Optional)</label>
                                 <input
                                     type="url"
-                                    name="website"name="website"
+                                    name="website"
                                 id="website"
                                     value={formData.website}
                                     onChange={handleChange}
@@ -303,7 +303,7 @@ if (formData.userType === 'Vendor') {
                             <div className={styles['form-group']}>
                                 <label htmlFor="businessDescription">Business Description</label>
                                 <textarea
-                                    name="businessDescription"name="businessDescription"
+                                    name="businessDescription"
                                 id="businessDescription"
                                     value={formData.businessDescription}
                                     onChange={handleChange}
@@ -324,7 +324,7 @@ if (formData.userType === 'Vendor') {
                                     <label htmlFor="department">Department</label>
                                     <input
                                         type="text"
-                                        name="department"name="department"
+                                        name="department"
                                 id="department"
                                         value={formData.department}
                                         onChange={handleChange}
@@ -336,7 +336,7 @@ if (formData.userType === 'Vendor') {
                                     <label htmlFor="jobTitle">Job Title</label>
                                     <input
                                         type="text"
-                                        name="jobTitle"name="jobTitle"
+                                        name="jobTitle"
                                 id="jobTitle"
                                         value={formData.jobTitle}
                                         onChange={handleChange}
@@ -359,7 +359,7 @@ if (formData.userType === 'Vendor') {
                             <label htmlFor="password">Password *</label>
                             <input
                                 type="password"
-                                name="password"name="password"
+                                name="password"
                                 id="password"
                                 value={formData.password}
                                 onChange={handleChange}
@@ -373,7 +373,7 @@ if (formData.userType === 'Vendor') {
                             <label htmlFor="confirmPassword">Confirm Password *</label>
                             <input
                                 type="password"
-                                name="confirmPassword"name="confirmPassword"
+                                name="confirmPassword"
                                 id="confirmPassword"
                                 value={formData.confirmPassword}
                                 onChange={handleChange}
