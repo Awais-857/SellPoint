@@ -18,6 +18,7 @@ function Checkout() {
     const [showAddressForm, setShowAddressForm] = useState(false);
     const [loading, setLoading] = useState(true);
     const [placingOrder, setPlacingOrder] = useState(false);
+    const [savingAddress, setSavingAddress] = useState(false);
     const [error, setError] = useState('');
     const [cartSummary, setCartSummary] = useState({
         subtotal: 0,
@@ -39,16 +40,7 @@ function Checkout() {
         isDefault: false
     });
 
-    // Payment Method
-    const [paymentMethod, setPaymentMethod] = useState('cashondelivery'); // cashondelivery, creditcard
-    const [cardDetails, setCardDetails] = useState({
-        cardNumber: '',
-        cardName: '',
-        expiryMonth: '',
-        expiryYear: '',
-        cvv: ''
-    });
-
+    // API Mode currently supports Cash on Delivery until a payment gateway is integrated.
 
 
     const fetchCheckoutData = useCallback(async () => {
@@ -114,18 +106,16 @@ function Checkout() {
 
     const handleAddAddress = async (e) => {
         e.preventDefault();
+        setSavingAddress(true);
+        setError('');
 
         try {
             const response = await api.post('/addresses', newAddress);
             const newAddressId = response.data.addressId;
-
-            // Refresh addresses list
             const addressResponse = await api.get('/addresses');
-            setAddresses(addressResponse.data);
+            setAddresses(addressResponse.data || []);
             setSelectedAddressId(newAddressId);
             setShowAddressForm(false);
-
-            // Reset form
             setNewAddress({
                 addressLine1: '',
                 addressLine2: '',
@@ -137,7 +127,9 @@ function Checkout() {
             });
         } catch (err) {
             console.error('Failed to add address', err);
-            alert('Failed to add address. Please try again.');
+            setError(err.response?.data?.message || 'Failed to save the address. Please try again.');
+        } finally {
+            setSavingAddress(false);
         }
     };
 
@@ -145,67 +137,9 @@ function Checkout() {
         setSelectedAddressId(addressId);
     };
 
-    const handleCardInputChange = (e) => {
-        const { name, value } = e.target;
-
-        // Format card number with spaces
-        if (name === 'cardNumber') {
-            let cleaned = value.replace(/\s/g, '');
-            if (cleaned.length > 16) cleaned = cleaned.slice(0, 16);
-            let formatted = cleaned.replace(/(\d{4})/g, '$1 ').trim();
-            setCardDetails(prev => ({ ...prev, [name]: formatted }));
-            return;
-        }
-
-        // Limit CVV to 3-4 digits
-        if (name === 'cvv') {
-            if (value.length > 4) return;
-            setCardDetails(prev => ({ ...prev, [name]: value }));
-            return;
-        }
-
-        setCardDetails(prev => ({ ...prev, [name]: value }));
-    };
-
-    const validateCardDetails = () => {
-        if (paymentMethod !== 'creditcard') return true;
-
-        const cardNumberClean = cardDetails.cardNumber.replace(/\s/g, '');
-        if (cardNumberClean.length < 16) {
-            alert('Please enter a valid 16-digit card number');
-            return false;
-        }
-
-        if (!cardDetails.cardName.trim()) {
-            alert('Please enter the name on card');
-            return false;
-        }
-
-        const expiryMonth = parseInt(cardDetails.expiryMonth);
-        const expiryYear = parseInt(cardDetails.expiryYear);
-        const currentYear = new Date().getFullYear() % 100;
-        const currentMonth = new Date().getMonth() + 1;
-
-        if (expiryYear < currentYear || (expiryYear === currentYear && expiryMonth < currentMonth)) {
-            alert('Card has expired');
-            return false;
-        }
-
-        if (cardDetails.cvv.length < 3) {
-            alert('Please enter a valid CVV');
-            return false;
-        }
-
-        return true;
-    };
-
     const handlePlaceOrder = async () => {
         if (!selectedAddressId) {
-            alert('Please select a shipping address');
-            return;
-        }
-
-        if (!validateCardDetails()) {
+            setError('Please select a shipping address before placing your order.');
             return;
         }
 
@@ -217,31 +151,31 @@ function Checkout() {
         setError('');
 
         try {
+            // The API calculates all prices, discounts, shipping and tax from database values.
             const orderData = {
-                addressId: selectedAddressId,
-                paymentMethod: paymentMethod === 'creditcard' ? 'CreditCard' : 'CashOnDelivery',
-                cardDetails: paymentMethod === 'creditcard' ? cardDetails : null,
-                subtotal: cartSummary.subtotal,
-                shippingCost: cartSummary.shipping,
-                taxAmount: cartSummary.tax,
-                discountAmount: 0,
-                totalAmount: cartSummary.total,
+                addressId: Number(selectedAddressId),
+                paymentMethod: 'CashOnDelivery',
                 notes: ''
             };
 
             const response = buyNowProductId
-                ? await api.post('/orders/buy-now', { addressId: selectedAddressId, productId: buyNowProductId, quantity: buyNowQuantity, paymentMethod: orderData.paymentMethod, notes: orderData.notes })
+                ? await api.post('/orders/buy-now', {
+                    addressId: Number(selectedAddressId),
+                    productId: buyNowProductId,
+                    quantity: buyNowQuantity,
+                    paymentMethod: orderData.paymentMethod,
+                    notes: orderData.notes
+                })
                 : await api.post('/orders', orderData);
             const orderId = response.data.orderId;
 
-            // Clear cart after successful order
             if (!buyNowProductId) await api.delete('/cart/clear');
 
             alert('Order placed successfully!');
             navigate(`/order-confirmation/${orderId}`);
         } catch (err) {
             console.error('Failed to place order', err);
-            setError(err.response?.data?.message || 'Failed to place order. Please try again.');
+            setError(err.response?.data?.message || 'Failed to place order. Please review your details and try again.');
         } finally {
             setPlacingOrder(false);
         }
@@ -287,7 +221,7 @@ function Checkout() {
 
             <div className={styles['checkout-main']}>
                 {error && (
-                    <div className={styles['checkout-error']}>
+                    <div className={styles['checkout-error']} role="alert" aria-live="assertive">
                         <p>{error}</p>
                     </div>
                 )}
@@ -424,8 +358,8 @@ function Checkout() {
                 <button type="button" onClick={() => setShowAddressForm(false)} className={styles['cancel-btn']}>
                     Cancel
                 </button>
-                <button type="submit" className={styles['save-btn']}>
-                    Save Address
+                <button type="submit" className={styles['save-btn']} disabled={savingAddress}>
+                    {savingAddress ? 'Saving...' : 'Save Address'}
                 </button>
             </div>
         </form>
@@ -435,117 +369,16 @@ function Checkout() {
                         {/* Payment Method Section */}
                         <div className={styles['section']}>
                             <h2>2. Payment Method</h2>
-
-                            <div className={styles['payment-methods']}>
-                                <div
-                                    className={styles['payment-option'] + ' ' + (paymentMethod === 'cashondelivery' ? styles['selected'] : '')}
-                                    onClick={() => setPaymentMethod('cashondelivery')}
-                                >
-                                    <input
-                                        type="radio"
-                                        checked={paymentMethod === 'cashondelivery'}
-                                        onChange={() => setPaymentMethod('cashondelivery')}
-                                    />
-                                    <div className={styles['payment-info']}>
-                                        <span className={styles['payment-icon']}>💵</span>
-                                        <div>
-                                            <strong>Cash on Delivery</strong>
-                                            <p>Pay when you receive your order</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div
-                                    className={styles['payment-option'] + ' ' + (paymentMethod === 'creditcard' ? styles['selected'] : '')}
-                                    onClick={() => setPaymentMethod('creditcard')}
-                                >
-                                    <input
-                                        type="radio"
-                                        checked={paymentMethod === 'creditcard'}
-                                        onChange={() => setPaymentMethod('creditcard')}
-                                    />
-                                    <div className={styles['payment-info']}>
-                                        <span className={styles['payment-icon']}>💳</span>
-                                        <div>
-                                            <strong>Credit / Debit Card</strong>
-                                            <p>Pay securely with your card</p>
-                                        </div>
-                                    </div>
+                            <div className={styles['payment-option'] + ' ' + styles['selected']}>
+                                <span className={styles['payment-icon']}>💵</span>
+                                <div className={styles['payment-info']}>
+                                    <strong>Cash on Delivery</strong>
+                                    <p>Pay when you receive your order</p>
                                 </div>
                             </div>
-
-                            {paymentMethod === 'creditcard' && (
-                                <div className={styles['card-details-form']}>
-                                    <h3>Card Details</h3>
-                                    <div className={styles['form-group']}>
-                                        <label>Card Number</label>
-                                        <input
-                                            type="text"
-                                            name="cardNumber"
-                                            value={cardDetails.cardNumber}
-                                            onChange={handleCardInputChange}
-                                            placeholder="1234 5678 9012 3456"
-                                            maxLength="19"
-                                            required
-                                        />
-                                    </div>
-                                    <div className={styles['form-group']}>
-                                        <label>Name on Card</label>
-                                        <input
-                                            type="text"
-                                            name="cardName"
-                                            value={cardDetails.cardName}
-                                            onChange={handleCardInputChange}
-                                            placeholder="John Doe"
-                                            required
-                                        />
-                                    </div>
-                                    <div className={styles['form-row']}>
-                                        <div className={styles['form-group']}>
-                                            <label>Expiry Month</label>
-                                            <select
-                                                name="expiryMonth"
-                                                value={cardDetails.expiryMonth}
-                                                onChange={handleCardInputChange}
-                                                required
-                                            >
-                                                <option value="">Month</option>
-                                                {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
-                                                    <option key={m} value={m}>{m.toString().padStart(2, '0')}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div className={styles['form-group']}>
-                                            <label>Expiry Year</label>
-                                            <select
-                                                name="expiryYear"
-                                                value={cardDetails.expiryYear}
-                                                onChange={handleCardInputChange}
-                                                required
-                                            >
-                                                <option value="">Year</option>
-                                                {Array.from({ length: 10 }, (_, i) => {
-                                                    const year = new Date().getFullYear() + i;
-                                                    return <option key={year} value={year % 100}>{year}</option>;
-                                                })}
-                                            </select>
-                                        </div>
-                                        <div className={styles['form-group']}>
-                                            <label>CVV</label>
-                                            <input
-                                                type="password"
-                                                name="cvv"
-                                                value={cardDetails.cvv}
-                                                onChange={handleCardInputChange}
-                                                placeholder="123"
-                                                maxLength="4"
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                    <p className={styles['secure-note']}>🔒 Your payment information is secure and encrypted</p>
-                                </div>
-                            )}
+                            <p className={styles['payment-note']}>
+                                Online card payments are not available yet. No card details are collected during API checkout.
+                            </p>
                         </div>
                     </div>
 

@@ -483,105 +483,166 @@ namespace SellPoint.API.Services
         // ========== ORDERS ==========
 
         public async Task<int> CreateOrder(int customerId, CreateOrderModel model)
-{
-    using (SqlConnection conn = new SqlConnection(_connectionString))
-    {
-        await conn.OpenAsync();
-        using (SqlTransaction transaction = conn.BeginTransaction())
         {
-            try
+            if (customerId <= 0) throw new InvalidOperationException("A valid customer account is required.");
+            if (model.AddressId <= 0) throw new InvalidOperationException("Choose a delivery address.");
+            if (!string.Equals(model.PaymentMethod, "CashOnDelivery", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("API checkout currently supports Cash on Delivery only.");
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                // Read the cart using the same connection and transaction as order creation.
-                var cartItems = new List<CartItem>();
-                using (SqlCommand cartCommand = new SqlCommand("sp_GetCartItems", conn, transaction))
+                await conn.OpenAsync();
+                using (SqlTransaction transaction = conn.BeginTransaction())
                 {
-                    cartCommand.CommandType = CommandType.StoredProcedure;
-                    cartCommand.Parameters.AddWithValue("@CustomerID", customerId);
-                    using (SqlDataReader reader = await cartCommand.ExecuteReaderAsync())
+                    try
                     {
-                        while (await reader.ReadAsync())
+                        // Confirm that the authenticated account is an active Customer.
+                        using (SqlCommand customerCommand = new SqlCommand(
+                            @"SELECT COUNT(1) FROM Users WITH (UPDLOCK, HOLDLOCK)
+                              WHERE UserID = @CustomerID AND UserType = 'Customer' AND IsActive = 1",
+                            conn, transaction))
                         {
-                            cartItems.Add(new CartItem
-                            {
-                                CartId = reader.GetInt32(reader.GetOrdinal("CartID")),
-                                ProductId = reader.GetInt32(reader.GetOrdinal("ProductID")),
-                                ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
-                                Price = reader.GetDecimal(reader.GetOrdinal("Price")),
-                                DiscountPercent = reader.IsDBNull(reader.GetOrdinal("DiscountPercent")) ? 0 : reader.GetDecimal(reader.GetOrdinal("DiscountPercent")),
-                                ImageUrl = reader.IsDBNull(reader.GetOrdinal("ImageUrl")) ? null : reader.GetString(reader.GetOrdinal("ImageUrl")),
-                                Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
-                                VendorName = reader.GetString(reader.GetOrdinal("VendorName")),
-                                VendorId = reader.GetInt32(reader.GetOrdinal("VendorID")),
-                                CategoryName = reader.IsDBNull(reader.GetOrdinal("CategoryName")) ? null : reader.GetString(reader.GetOrdinal("CategoryName")),
-                                ItemTotal = reader.GetDecimal(reader.GetOrdinal("ItemTotal")),
-                                StockQuantity = reader.GetInt32(reader.GetOrdinal("StockQuantity"))
-                            });
+                            customerCommand.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            if (Convert.ToInt32(await customerCommand.ExecuteScalarAsync()) != 1)
+                                throw new InvalidOperationException("An active Customer account is required to place an order.");
                         }
+
+                        // Never allow a customer to place an order using another account's address.
+                        using (SqlCommand addressCommand = new SqlCommand(
+                            @"SELECT COUNT(1) FROM Addresses WITH (UPDLOCK, HOLDLOCK)
+                              WHERE AddressID = @AddressID AND UserID = @CustomerID",
+                            conn, transaction))
+                        {
+                            addressCommand.Parameters.Add("@AddressID", SqlDbType.Int).Value = model.AddressId;
+                            addressCommand.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            if (Convert.ToInt32(await addressCommand.ExecuteScalarAsync()) != 1)
+                                throw new InvalidOperationException("The selected delivery address is not available in your account.");
+                        }
+
+                        // Read current product prices, discounts, vendors and stock under locks.
+                        // Browser-provided totals and stale cart price snapshots are not trusted.
+                        var cartItems = new List<(int ProductId, int Quantity, int VendorId, decimal UnitPrice, decimal DiscountAmount)>();
+                        using (SqlCommand cartCommand = new SqlCommand(@"
+                            SELECT sc.ProductID, sc.Quantity, p.VendorID, p.Price,
+                                   ISNULL(p.DiscountPercent, 0) AS DiscountPercent,
+                                   p.StockQuantity,
+                                   CAST(CASE WHEN p.IsActive = 1
+                                                  AND vendorUser.IsActive = 1
+                                                  AND vendorUser.UserType = 'Vendor'
+                                                  AND vp.ApprovalStatus = 'Approved'
+                                             THEN 1 ELSE 0 END AS BIT) AS IsPublic
+                            FROM ShoppingCart sc WITH (UPDLOCK, HOLDLOCK)
+                            INNER JOIN Products p WITH (UPDLOCK, HOLDLOCK) ON p.ProductID = sc.ProductID
+                            LEFT JOIN Users vendorUser ON vendorUser.UserID = p.VendorID
+                            LEFT JOIN VendorProfiles vp ON vp.UserID = p.VendorID
+                            WHERE sc.CustomerID = @CustomerID
+                            ORDER BY sc.CartID",
+                            conn, transaction))
+                        {
+                            cartCommand.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            using (SqlDataReader reader = await cartCommand.ExecuteReaderAsync())
+                            {
+                                while (await reader.ReadAsync())
+                                {
+                                    int productId = reader.GetInt32(reader.GetOrdinal("ProductID"));
+                                    int quantity = reader.GetInt32(reader.GetOrdinal("Quantity"));
+                                    int vendorId = reader.GetInt32(reader.GetOrdinal("VendorID"));
+                                    decimal unitPrice = reader.GetDecimal(reader.GetOrdinal("Price"));
+                                    decimal discountPercent = reader.GetDecimal(reader.GetOrdinal("DiscountPercent"));
+                                    int stockQuantity = reader.GetInt32(reader.GetOrdinal("StockQuantity"));
+                                    bool isPublic = reader.GetBoolean(reader.GetOrdinal("IsPublic"));
+
+                                    if (!isPublic)
+                                        throw new InvalidOperationException("One or more products in your cart are no longer available.");
+                                    if (quantity < 1 || quantity > 99)
+                                        throw new InvalidOperationException("Cart quantities must be between 1 and 99.");
+                                    if (stockQuantity < quantity)
+                                        throw new InvalidOperationException("One or more products no longer have enough stock. Review your cart and try again.");
+
+                                    decimal discountAmount = Math.Round(
+                                        unitPrice * quantity * discountPercent / 100m, 2, MidpointRounding.AwayFromZero);
+                                    cartItems.Add((productId, quantity, vendorId, unitPrice, discountAmount));
+                                }
+                            }
+                        }
+
+                        if (cartItems.Count == 0)
+                            throw new InvalidOperationException("Your cart is empty.");
+
+                        // Match the approved cart pricing rules: discounted item subtotal,
+                        // $5 shipping per vendor and 10% tax on the discounted subtotal.
+                        decimal subTotal = cartItems.Sum(item =>
+                            (item.UnitPrice * item.Quantity) - item.DiscountAmount);
+                        subTotal = Math.Round(subTotal, 2, MidpointRounding.AwayFromZero);
+                        decimal shippingCost = cartItems.Select(item => item.VendorId).Distinct().Count() * 5m;
+                        decimal taxAmount = Math.Round(subTotal * 0.10m, 2, MidpointRounding.AwayFromZero);
+                        decimal totalAmount = subTotal + shippingCost + taxAmount;
+
+                        int orderId;
+                        using (SqlCommand cmd = new SqlCommand("sp_CreateOrder", conn, transaction))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            cmd.Parameters.Add("@AddressID", SqlDbType.Int).Value = model.AddressId;
+                            cmd.Parameters.Add("@PaymentMethod", SqlDbType.NVarChar, 50).Value = "CashOnDelivery";
+                            cmd.Parameters.Add("@SubTotal", SqlDbType.Decimal).Value = subTotal;
+                            cmd.Parameters["@SubTotal"].Precision = 18;
+                            cmd.Parameters["@SubTotal"].Scale = 2;
+                            cmd.Parameters.Add("@ShippingCost", SqlDbType.Decimal).Value = shippingCost;
+                            cmd.Parameters["@ShippingCost"].Precision = 18;
+                            cmd.Parameters["@ShippingCost"].Scale = 2;
+                            cmd.Parameters.Add("@TaxAmount", SqlDbType.Decimal).Value = taxAmount;
+                            cmd.Parameters["@TaxAmount"].Precision = 18;
+                            cmd.Parameters["@TaxAmount"].Scale = 2;
+                            cmd.Parameters.Add("@DiscountAmount", SqlDbType.Decimal).Value = 0m;
+                            cmd.Parameters["@DiscountAmount"].Precision = 18;
+                            cmd.Parameters["@DiscountAmount"].Scale = 2;
+                            cmd.Parameters.Add("@TotalAmount", SqlDbType.Decimal).Value = totalAmount;
+                            cmd.Parameters["@TotalAmount"].Precision = 18;
+                            cmd.Parameters["@TotalAmount"].Scale = 2;
+                            cmd.Parameters.Add("@Notes", SqlDbType.NVarChar, 500).Value = (object?)model.Notes ?? DBNull.Value;
+                            orderId = Convert.ToInt32(await cmd.ExecuteScalarAsync());
+                        }
+
+                        // Create order lines from the locked, current database values.
+                        foreach (var item in cartItems)
+                        {
+                            using (SqlCommand cmd = new SqlCommand("sp_AddOrderItem", conn, transaction))
+                            {
+                                cmd.CommandType = CommandType.StoredProcedure;
+                                cmd.Parameters.Add("@OrderID", SqlDbType.Int).Value = orderId;
+                                cmd.Parameters.Add("@ProductID", SqlDbType.Int).Value = item.ProductId;
+                                cmd.Parameters.Add("@VendorID", SqlDbType.Int).Value = item.VendorId;
+                                cmd.Parameters.Add("@Quantity", SqlDbType.Int).Value = item.Quantity;
+                                cmd.Parameters.Add("@UnitPrice", SqlDbType.Decimal).Value = item.UnitPrice;
+                                cmd.Parameters["@UnitPrice"].Precision = 18;
+                                cmd.Parameters["@UnitPrice"].Scale = 2;
+                                cmd.Parameters.Add("@DiscountAmount", SqlDbType.Decimal).Value = item.DiscountAmount;
+                                cmd.Parameters["@DiscountAmount"].Precision = 18;
+                                cmd.Parameters["@DiscountAmount"].Scale = 2;
+                                await cmd.ExecuteNonQueryAsync();
+                            }
+                        }
+
+                        // Keep order creation, stock updates and cart clearing atomic.
+                        using (SqlCommand clearCartCommand = new SqlCommand(
+                            "DELETE FROM ShoppingCart WHERE CustomerID = @CustomerID", conn, transaction))
+                        {
+                            clearCartCommand.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            await clearCartCommand.ExecuteNonQueryAsync();
+                        }
+
+                        transaction.Commit();
+                        return orderId;
                     }
-                }
-
-                if (cartItems.Count == 0)
-                    throw new InvalidOperationException("Your cart is empty.");
-
-                // 1. Create the order after confirming the cart contains items.
-                int orderId;
-                using (SqlCommand cmd = new SqlCommand("sp_CreateOrder", conn, transaction))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@CustomerID", customerId);
-                    cmd.Parameters.AddWithValue("@AddressID", model.AddressId);
-                    cmd.Parameters.AddWithValue("@PaymentMethod", model.PaymentMethod);
-                    cmd.Parameters.AddWithValue("@SubTotal", model.SubTotal);
-                    cmd.Parameters.AddWithValue("@ShippingCost", model.ShippingCost);
-                    cmd.Parameters.AddWithValue("@TaxAmount", model.TaxAmount);
-                    cmd.Parameters.AddWithValue("@DiscountAmount", model.DiscountAmount);
-                    cmd.Parameters.AddWithValue("@TotalAmount", model.TotalAmount);
-                    cmd.Parameters.AddWithValue("@Notes", (object)model.Notes ?? DBNull.Value);
-                    orderId = Convert.ToInt32(await cmd.ExecuteScalarAsync());
-                }
-
-                // 2. Add order lines and decrement stock atomically.
-                foreach (var item in cartItems)
-                {
-                    // Use the vendor from the cart snapshot. The stored procedure
-                    // rechecks product availability and vendor ownership before decrementing stock.
-                    int vendorId = item.VendorId;
-
-                    decimal discountAmount = (item.Price * item.DiscountPercent / 100) * item.Quantity;
-                    decimal totalPrice = (item.Price * item.Quantity) - discountAmount;
-
-                    using (SqlCommand cmd = new SqlCommand("sp_AddOrderItem", conn, transaction))
+                    catch
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@OrderID", orderId);
-                        cmd.Parameters.AddWithValue("@ProductID", item.ProductId);
-                        cmd.Parameters.AddWithValue("@VendorID", vendorId);
-                        cmd.Parameters.AddWithValue("@Quantity", item.Quantity);
-                        cmd.Parameters.AddWithValue("@UnitPrice", item.Price);
-                        cmd.Parameters.AddWithValue("@DiscountAmount", discountAmount);
-                        await cmd.ExecuteNonQueryAsync();
+                        transaction.Rollback();
+                        throw;
                     }
                 }
-
-                // 3. Clear the cart in the same transaction as the order.
-                using (SqlCommand clearCartCommand = new SqlCommand(
-                    "DELETE FROM ShoppingCart WHERE CustomerID = @CustomerID", conn, transaction))
-                {
-                    clearCartCommand.Parameters.AddWithValue("@CustomerID", customerId);
-                    await clearCartCommand.ExecuteNonQueryAsync();
-                }
-
-                transaction.Commit();
-                return orderId;
-            }
-            catch
-            {
-                transaction.Rollback();
-                throw;
             }
         }
-    }
-}
 
         public async Task<int> CreateBuyNowOrder(int customerId, BuyNowOrderModel model)
         {
