@@ -160,7 +160,8 @@ namespace SellPoint.API.Controllers
         {
             try
             {
-                if (!_configuration.GetValue<bool>("Features:EnablePasswordReset"))
+                if (!_environment.IsDevelopment()
+                    || !_configuration.GetValue<bool>("Features:EnablePasswordReset"))
                 {
                     return BadRequest(new { message = "Password reset is temporarily disabled." });
                 }
