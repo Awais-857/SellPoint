@@ -133,7 +133,7 @@ function ResetPassword() {
                 <h2>Reset Your Password</h2>
                 <p>Enter your new password below.</p>
 
-                {error && <div className={styles['error-message']}>{error}</div>}
+                {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
                 <form onSubmit={handleSubmit}>
                     <div className={styles['form-group']}>
@@ -141,6 +141,8 @@ function ResetPassword() {
                         <input
                             type="password"
                             name="newPassword"
+                                id="newPassword"
+                                autoComplete="new-password"
                             value={formData.newPassword}
                             onChange={handleChange}
                             required
@@ -154,6 +156,8 @@ function ResetPassword() {
                         <input
                             type="password"
                             name="confirmPassword"
+                                id="confirmNewPassword"
+                                autoComplete="new-password"
                             value={formData.confirmPassword}
                             onChange={handleChange}
                             required

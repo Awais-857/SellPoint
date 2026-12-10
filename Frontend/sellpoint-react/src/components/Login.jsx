@@ -83,6 +83,8 @@ function Login() {
                         <input
                             type="text"
                             name="usernameOrEmail"
+                                id="usernameOrEmail"
+                                autoComplete="username"
                             value={formData.usernameOrEmail}
                             onChange={handleChange}
                             required
@@ -95,6 +97,8 @@ function Login() {
                         <input
                             type="password"
                             name="password"
+                                id="loginPassword"
+                                autoComplete="current-password"
                             value={formData.password}
                             onChange={handleChange}
                             required
