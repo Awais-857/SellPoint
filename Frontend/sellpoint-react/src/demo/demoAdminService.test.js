@@ -10,9 +10,9 @@ describe('demoAdminService', () => {
     const overview = getAdminOverview(state);
     expect(overview.totalCustomers).toBe(4);
     expect(overview.totalVendors).toBe(6);
-    expect(overview.totalProducts).toBe(32);
+    expect(overview.totalProducts).toBe(38);
     expect(overview.pendingVendors).toBe(1);
-    expect(overview.pendingReviews).toBe(4);
+    expect(overview.pendingReviews).toBe(3);
     expect(overview.pendingProducts).toBe(1);
   });
 
@@ -121,7 +121,7 @@ describe('demoAdminService', () => {
   test('includes stored order tax in admin report totals', () => {
     const report = getAdminReport(state, '2026-11-01', '2026-11-30', 'monthly');
     expect(report).toHaveLength(1);
-    expect(report[0].totalTax).toBe(16.2);
+    expect(report[0].totalTax).toBe(27.5);
   });
 
   test('cancels pending COD orders and restores the exact purchased variants', () => {

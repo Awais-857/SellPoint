@@ -1,6 +1,6 @@
 // src/components/ProductDetail.jsx
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { catalogService } from '../services/catalogService';
 import styles from './ProductDetail.module.css';
 import { addToCart } from '../services/cartHelper';
@@ -9,6 +9,7 @@ import { DemoWishlistButton } from '../demo/DemoWishlistPages';
 import ApiWishlistButton from './CustomerWishlistButton';
 import DemoCustomerHeader from '../demo/DemoCustomerHeader';
 import CustomerHeader from './CustomerHeader';
+import CustomerFooter from './CustomerFooter';
 
 function ProductDetail() {
     const { id } = useParams();
@@ -140,6 +141,7 @@ function ProductDetail() {
                     <div className={styles['spinner']}></div>
                     <p>Loading product details...</p>
                 </div>
+                <CustomerFooter />
             </div>
         );
     }
@@ -152,6 +154,7 @@ function ProductDetail() {
                     <p>{error || 'Product not found'}</p>
                     <button onClick={() => navigate('/products')}>Back to Shop</button>
                 </div>
+                <CustomerFooter />
             </div>
         );
     }
@@ -162,15 +165,13 @@ function ProductDetail() {
             {IS_DEMO_MODE ? <DemoCustomerHeader /> : <CustomerHeader />}
 
             {/* Breadcrumb */}
-            <div className={styles['breadcrumb']}>
-                <span onClick={() => navigate('/products')}>Home</span>
-                <span>&gt;</span>
-                <span onClick={() => navigate(`/products?category=${product.categoryId}`)}>
-                    {product.categoryName}
-                </span>
-                <span>&gt;</span>
-                <span className={styles['current']}>{product.productName}</span>
-            </div>
+            <nav className={styles['breadcrumb']} aria-label="Breadcrumb">
+                <ol>
+                    <li><Link to="/">Home</Link></li>
+                    <li><Link to={`/products?category=${product.categoryId}`}>{product.categoryName}</Link></li>
+                    <li aria-current="page"><span className={styles['current']}>{product.productName}</span></li>
+                </ol>
+            </nav>
 
             {/* Product Main Info */}
             <div className={styles['product-main']}>
@@ -333,6 +334,7 @@ function ProductDetail() {
                     </div>
                 </div>
             )}
+            <CustomerFooter />
         </div>
     );
 }

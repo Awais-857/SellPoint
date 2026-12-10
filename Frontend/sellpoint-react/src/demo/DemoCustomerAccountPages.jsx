@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import {
   deleteDemoCustomerAddress,
@@ -11,13 +10,14 @@ import {
 } from './demoCustomerAccountService';
 import './demoCustomer.css';
 import DemoCustomerHeader from './DemoCustomerHeader';
+import CustomerFooter from '../components/CustomerFooter';
+import DemoCustomerAccountNav from './DemoCustomerAccountNav';
 
 const emptyAddress = { label: 'Home', recipientName: '', phone: '', addressLine1: '', addressLine2: '', city: '', state: '', zipCode: '', country: 'Pakistan', isDefault: false };
 
 function AccountHeader() { return <DemoCustomerHeader />; }
 
 export function DemoCustomerProfilePage() {
-  const navigate = useNavigate();
   const { session, demoState, updateDemoState, updateSessionProfile } = useDemo();
   const profile = getDemoCustomerProfile(demoState, session.userId);
   const [form, setForm] = useState({ name: profile.name || '', email: profile.email || '', phone: profile.phone || '' });
@@ -36,7 +36,7 @@ export function DemoCustomerProfilePage() {
     <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>My profile</h1>
     <p className="demo-shop-muted">Manage the contact details used in your SellPoint demo account.</p>
     <div className="demo-account-layout">
-      <aside className="demo-shop-card demo-account-nav" aria-label="Customer account navigation"><button className="active" aria-current="page" onClick={() => navigate('/customer/profile')}>Profile</button><button onClick={() => navigate('/customer/addresses')}>Addresses</button><button onClick={() => navigate('/order-history')}>Orders</button><button onClick={() => navigate('/customer/reviews')}>Reviews</button><button onClick={() => navigate('/customer/returns')}>Returns</button></aside>
+      <DemoCustomerAccountNav active="profile" />
       <form className="demo-shop-card demo-account-form" onSubmit={save}>
         <h2>Personal information</h2>
         <label>Full name<input value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))} required maxLength="100" /></label>
@@ -47,11 +47,10 @@ export function DemoCustomerProfilePage() {
         <button className="demo-primary-button" type="submit">Save profile</button>
       </form>
     </div>
-  </section></main>;
+  </section><CustomerFooter /></main>;
 }
 
 export function DemoCustomerAddressesPage() {
-  const navigate = useNavigate();
   const { session, demoState, updateDemoState } = useDemo();
   const addresses = getDemoCustomerAddresses(demoState, session.userId);
   const [editingId, setEditingId] = useState(null);
@@ -79,7 +78,7 @@ export function DemoCustomerAddressesPage() {
     <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>Saved addresses</h1>
     <p className="demo-shop-muted">Keep delivery addresses ready for your next order.</p>
     <div className="demo-account-layout">
-      <aside className="demo-shop-card demo-account-nav" aria-label="Customer account navigation"><button onClick={() => navigate('/customer/profile')}>Profile</button><button className="active" aria-current="page" onClick={() => navigate('/customer/addresses')}>Addresses</button><button onClick={() => navigate('/order-history')}>Orders</button><button onClick={() => navigate('/customer/reviews')}>Reviews</button><button onClick={() => navigate('/customer/returns')}>Returns</button></aside>
+      <DemoCustomerAccountNav active="addresses" />
       <section className="demo-account-main">
         {error && <p className="demo-shop-error" role="alert">{error}</p>}
         {feedback && <p className="demo-shop-feedback" role="status">{feedback}</p>}
@@ -110,5 +109,5 @@ export function DemoCustomerAddressesPage() {
         </form>}
       </section>
     </div>
-  </section></main>;
+  </section><CustomerFooter /></main>;
 }

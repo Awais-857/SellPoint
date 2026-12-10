@@ -2,7 +2,7 @@
 
 **Document type:** Design System and User Experience Specification  
 **Project:** SellPoint — Multi-Vendor Marketplace  
-**Version:** 1.3 (Customer header and Demo controls decisions approved)  
+**Version:** 1.4 (Customer page layout and notification dropdown decisions approved)  
 **Status:** Approved
 
 ---
@@ -441,6 +441,46 @@ Notification controls should use a consistent visual style across Customer, Vend
 The Customer storefront remains a shopping-oriented layout. Vendor and Admin remain management dashboards. Shared branding does not mean forcing all roles into the same layout.
 
 ---
+
+### 7.12 Customer Page Layout and Footer Behavior
+
+Customer storefront pages should use a consistent page-height layout:
+- The page wrapper should fill at least the viewport height and use a vertical flex layout.
+- The main content area should grow to fill available space on short pages.
+- The footer should remain in normal document flow and follow the content on long pages.
+- Do not use a fixed footer that overlays page content.
+- Include the shared Customer footer on supported storefront pages, including loading and unavailable states where the page shell is rendered.
+
+Use this pattern for short pages such as an empty wishlist, store listings and unavailable store states so the footer does not appear halfway down the viewport.
+
+### 7.13 Customer Breadcrumbs
+
+Product Details breadcrumbs should:
+- Use a semantic navigation landmark with the accessible label "Breadcrumb".
+- Represent the hierarchy as an ordered list.
+- Link Home to the actual marketplace homepage.
+- Link the category to the corresponding filtered catalogue.
+- Keep the current product as non-interactive text with `aria-current="page"`.
+- Use subtle separators, wrap safely on narrow screens and retain visible keyboard focus.
+
+### 7.14 Customer Notifications Dropdown
+
+The Customer notification trigger should open an anchored dropdown aligned with the trigger:
+- Do not dim or block the entire page with a backdrop.
+- Keep the panel within the viewport and allow its notification list to scroll internally.
+- Close on outside click and Escape.
+- Keep keyboard focus usable and return focus to the trigger when closed.
+- Preserve notification reading, unread count and mark-all-read behavior.
+- Use the shared surface, border, radius, shadow, theme and focus tokens.
+
+### 7.15 Customer Account Navigation
+
+The Demo Customer Profile, Addresses, Orders, Reviews and Returns pages should share one account navigation pattern:
+- Use the same navigation items and active-page indication.
+- Keep page-specific content and workflows unchanged.
+- On desktop, place navigation beside the page content.
+- On smaller screens, allow navigation to wrap into a compact horizontal layout.
+- Use consistent page width, spacing, footer behavior and light/dark theme treatment.
 
 ## 8. Icons
 

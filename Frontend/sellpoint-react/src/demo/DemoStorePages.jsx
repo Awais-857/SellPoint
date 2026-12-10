@@ -49,7 +49,7 @@ export function DemoPublicStorePage() {
     try { await addToCart(product, 1); window.alert(product.productName + ' added to cart.'); }
     catch (error) { window.alert(error.message || 'Unable to add this product.'); }
   };
-  if (!store) return <main className="demo-store-page"><StoreHeader /><section className="demo-store-content"><h1>Store unavailable</h1><p className="demo-store-muted">This store is not public. Only approved and active vendors can have a public store.</p><button className="demo-store-primary" onClick={() => navigate('/stores')}>Browse stores</button></section></main>;
+  if (!store) return <main className="demo-store-page"><StoreHeader /><section className="demo-store-content"><h1>Store unavailable</h1><p className="demo-store-muted">This store is not public. Only approved and active vendors can have a public store.</p><button className="demo-store-primary" onClick={() => navigate('/stores')}>Browse stores</button></section><CustomerFooter /></main>;
   return <main className="demo-store-page"><StoreHeader /><section className="demo-store-content">
     <div className="demo-store-hero">{store.bannerUrl && <img className="demo-store-banner" src={store.bannerUrl} alt="" />}
       <div className="demo-store-identity"><div className="demo-store-logo large">{store.logoUrl ? <img src={store.logoUrl} alt={store.businessName + ' logo'} /> : '🏬'}</div>

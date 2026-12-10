@@ -38,3 +38,10 @@
   .demo-notification-panel>header button{font-size:11px}
   .demo-notification-item{padding:12px 13px}
 }
+
+/* Anchored notification dropdown: no page-wide backdrop or delayed positioning. */
+.demo-notification-center{position:relative;z-index:70}
+.demo-notification-panel{position:absolute;top:calc(100% + 9px);right:0;width:min(420px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 110px));z-index:151;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--sp-border);border-radius:13px;background:var(--sp-surface);box-shadow:0 16px 42px rgba(15,23,42,.18);color:var(--sp-text)}
+.demo-notification-list{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.demo-notification-panel button:focus-visible,.demo-notification-item:focus-visible{outline:2px solid var(--sp-color-primary);outline-offset:-2px}
+@media(max-width:520px){.demo-notification-panel{position:fixed;top:76px;right:12px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 90px)}}
