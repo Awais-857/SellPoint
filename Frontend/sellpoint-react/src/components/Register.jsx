@@ -1,6 +1,6 @@
 // src/components/Register.jsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import styles from './Auth.module.css';
@@ -196,7 +196,7 @@ if (formData.userType === 'Vendor') {
                         >
                             <option value="Customer">Customer</option>
                             <option value="Vendor">Vendor</option>
-                            <option value="Admin">Admin</option>
+                            {adminRegistrationEnabled && <option value="Admin">Admin</option>}
                         </select>
                     </div>
 
@@ -326,11 +326,6 @@ if (formData.userType === 'Vendor') {
                                 </div>
                             </div>
 
-                            <div className={styles['info-box']} style={{ background: '#fff3cd', borderColor: '#ffc107' }}>
-                                <p style={{ color: '#856404' }}>
-                                    <strong>Note:</strong> Admin registration is available only when the API runs locally in the Development environment.
-                                </p>
-                            </div>
                         </div>
                     )}
 
