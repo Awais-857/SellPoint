@@ -86,7 +86,7 @@
     border-radius: 10px;
     padding: 25px;
     margin-bottom: 25px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: var(--sp-shadow-sm);
 }
 
 .section h2 {
@@ -325,7 +325,7 @@
     background: var(--sp-surface);
     border-radius: 10px;
     padding: 25px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: var(--sp-shadow-sm);
 }
 
 .order-summary-card h3 {
