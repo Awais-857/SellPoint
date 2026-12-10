@@ -566,3 +566,17 @@
     padding: 14px;
   }
 }
+
+
+/* Shared product-detail surfaces and feedback. */
+.product-main, .reviews-section, .related-products { background: var(--sp-surface, #fff); color: var(--sp-text, #1f2937); border: 1px solid var(--sp-border, #e5e7eb); }
+.main-image, .product-price-section, .related-image { background: var(--sp-surface-muted, #f7fafc); }
+.product-title, .product-description h3, .reviews-section h2, .related-products h2, .reviewer-name, .related-card h4, .quantity-selector label { color: var(--sp-text, #1f2937); }
+.product-description p, .review-comment, .vendor-name, .breadcrumb { color: var(--sp-text-muted, #64748b); }
+.purchase-feedback { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.purchase-feedback[role="status"] { color: var(--sp-success, #166534); background: var(--sp-success-soft, #dcfce7); }
+.purchase-feedback[role="alert"] { color: var(--sp-danger, #b91c1c); background: var(--sp-danger-soft, #fee2e2); }
+.demo-product-store-link { padding: 0; border: 0; background: transparent; color: var(--sp-color-primary, #2563eb); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+:global([data-theme="dark"]) .product-main, :global([data-theme="dark"]) .reviews-section, :global([data-theme="dark"]) .related-products { background: var(--sp-surface, #1f2937); border-color: var(--sp-border, #374151); color: var(--sp-text, #f9fafb); }
+:global([data-theme="dark"]) .main-image, :global([data-theme="dark"]) .product-price-section, :global([data-theme="dark"]) .related-image { background: var(--sp-surface-muted, #111827); }
+@media (max-width: 768px) { .product-main, .reviews-section, .related-products { margin-left: 12px; margin-right: 12px; } .breadcrumb { padding: 0 14px; overflow-wrap: anywhere; } .action-buttons button { min-height: 46px; } }
