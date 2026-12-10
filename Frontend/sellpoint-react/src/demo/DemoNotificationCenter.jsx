@@ -10,6 +10,8 @@ export function DemoNotificationCenter() {
   const { session, demoState, updateDemoState } = useDemo();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef(null);
+  const panelRef = useRef(null);
+  const closeButtonRef = useRef(null);
   const [panelPosition, setPanelPosition] = useState(null);
   const navigate = useNavigate();
   const notifications = useMemo(() => getDemoNotifications(demoState, session), [demoState, session]);
@@ -44,13 +46,42 @@ export function DemoNotificationCenter() {
     };
 
     updatePanelPosition();
+    const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
+
+    const handleDialogKeys = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = Array.from(panelRef.current?.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])') || []);
+      if (!focusable.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !panelRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !panelRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
     window.addEventListener('resize', updatePanelPosition);
     window.addEventListener('scroll', updatePanelPosition, true);
-    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('keydown', handleDialogKeys);
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       window.removeEventListener('resize', updatePanelPosition);
       window.removeEventListener('scroll', updatePanelPosition, true);
-      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('keydown', handleDialogKeys);
+      if (triggerRef.current?.isConnected) triggerRef.current.focus();
     };
   }, [open]);
 
@@ -83,12 +114,12 @@ export function DemoNotificationCenter() {
       </button>
       {open && createPortal(
         <div className="demo-notification-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
-          <section className="demo-notification-panel" style={panelPosition || undefined} role="dialog" aria-modal="true" aria-label="Notifications">
+          <section ref={panelRef} className="demo-notification-panel" style={panelPosition || undefined} role="dialog" aria-modal="true" aria-label="Notifications">
             <header>
               <div><h2>Notifications</h2><p>{unreadCount ? `${unreadCount} unread` : 'You are all caught up'}</p></div>
               <div className="demo-notification-header-actions">
                 <button type="button" onClick={markAllRead} disabled={!unreadCount}>Mark all read</button>
-                <button className="demo-notification-close" type="button" aria-label="Close notifications" onClick={() => setOpen(false)}><X size={17} /></button>
+                <button ref={closeButtonRef} className="demo-notification-close" type="button" aria-label="Close notifications" onClick={() => setOpen(false)}><X size={17} /></button>
               </div>
             </header>
             <div className="demo-notification-list">
