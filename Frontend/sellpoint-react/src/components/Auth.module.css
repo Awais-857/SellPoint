@@ -134,6 +134,7 @@
     width: 100%;
     min-height: 48px;
     margin-top: 4px;
+    margin-bottom: 12px;
     padding: 12px 18px;
     border: 1px solid transparent;
     border-radius: var(--sp-radius-md, 0.625rem);
