@@ -425,6 +425,23 @@ The confirmed sidebar behavior is:
 - Provide an obvious expand/collapse control.
 - Remember the user's sidebar preference where practical.
 
+### 7.11 Topbar, Branding and Notifications
+
+The topbar should provide page context, notifications where supported, account menu, theme switcher and relevant navigation controls.
+
+Use a consistent shared logo treatment across Customer, Vendor and Admin:
+- Use the same logo asset and proportions.
+- Maintain consistent alignment and spacing.
+- Ensure readability in both themes.
+- Use an appropriate theme-aware treatment without changing the logo's identity.
+- Prevent unwanted position shifts or misalignment with nearby navigation and breadcrumb elements at different viewport sizes.
+
+Notification controls should use a consistent visual style across Customer, Vendor and Admin headers. Keep notification content and behavior role-specific where necessary, but standardize trigger dimensions, icon size, padding, border, background, hover and focus states, and unread indicators.
+
+The Customer storefront remains a shopping-oriented layout. Vendor and Admin remain management dashboards. Shared branding does not mean forcing all roles into the same layout.
+
+---
+
 ### 7.12 Customer Page Layout and Footer Behavior
 
 Customer storefront pages should use a consistent page-height layout:
@@ -464,23 +481,6 @@ The Demo Customer Profile, Addresses, Orders, Reviews and Returns pages should s
 - On desktop, place navigation beside the page content.
 - On smaller screens, allow navigation to wrap into a compact horizontal layout.
 - Use consistent page width, spacing, footer behavior and light/dark theme treatment.
-
-### 7.11 Topbar, Branding and Notifications
-
-The topbar should provide page context, notifications where supported, account menu, theme switcher and relevant navigation controls.
-
-Use a consistent shared logo treatment across Customer, Vendor and Admin:
-- Use the same logo asset and proportions.
-- Maintain consistent alignment and spacing.
-- Ensure readability in both themes.
-- Use an appropriate theme-aware treatment without changing the logo's identity.
-- Prevent unwanted position shifts or misalignment with nearby navigation and breadcrumb elements at different viewport sizes.
-
-Notification controls should use a consistent visual style across Customer, Vendor and Admin headers. Keep notification content and behavior role-specific where necessary, but standardize trigger dimensions, icon size, padding, border, background, hover and focus states, and unread indicators.
-
-The Customer storefront remains a shopping-oriented layout. Vendor and Admin remain management dashboards. Shared branding does not mean forcing all roles into the same layout.
-
----
 
 ## 8. Icons
 
