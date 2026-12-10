@@ -50,13 +50,13 @@ function Login() {
             // Redirect based on user type
             switch (response.data.userType) {
                 case 'Admin':
-                    navigate(returnTo.startsWith('/') ? returnTo : '/admin-dashboard', { replace: true });
+                    navigate('/admin-dashboard', { replace: true });
                     break;
                 case 'Vendor':
-                    navigate(returnTo.startsWith('/') ? returnTo : '/vendor-dashboard', { replace: true });
+                    navigate('/vendor-dashboard', { replace: true });
                     break;
                 default:
-                    navigate(returnTo.startsWith('/') ? returnTo : '/customer-dashboard', { replace: true });
+                    navigate(returnTo.startsWith('/') && returnTo.startsWith('/checkout') ? returnTo : '/customer-dashboard', { replace: true });
             }
         } catch (err) {
             if (err.response) {
