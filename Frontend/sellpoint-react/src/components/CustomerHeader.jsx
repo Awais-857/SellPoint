@@ -34,6 +34,20 @@ export default function CustomerHeader({
     }, [location.search]);
 
     useEffect(() => {
+        if (location.pathname !== '/' || location.hash !== '#market-categories') return undefined;
+
+        const frame = window.requestAnimationFrame(() => {
+            const target = document.getElementById('market-categories');
+            if (!target) return;
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        });
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [location.pathname, location.hash]);
+
+    useEffect(() => {
         let active = true;
         const refreshCartCount = async () => {
             try {
@@ -132,6 +146,11 @@ export default function CustomerHeader({
         closeMenus();
     };
 
+    const goToCategories = () => {
+        navigate('/#market-categories');
+        closeMenus();
+    };
+
     const submitSearch = event => {
         event.preventDefault();
         const term = searchTerm.trim();
@@ -178,7 +197,7 @@ export default function CustomerHeader({
                             key={link.path}
                             className={isActive(link.path) ? 'active' : ''}
                             aria-current={isActive(link.path) ? 'page' : undefined}
-                            onClick={() => go(link.path)}
+                            onClick={() => link.path === '/#market-categories' ? goToCategories() : go(link.path)}
                         >
                             {link.label}
                         </button>
