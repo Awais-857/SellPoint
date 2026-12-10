@@ -1,52 +1,94 @@
-import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { LogOut, RotateCcw, Settings, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { LogOut, RotateCcw, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import './DemoControls.css';
 
 export default function DemoControls() {
   const [open, setOpen] = useState(false);
-  const { session, endSession, resetWorkspace } = useDemo();
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const { endSession, resetWorkspace } = useDemo();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!open) return undefined;
-    const closeOnEscape = event => {
-      if (event.key === 'Escape') setOpen(false);
+
+    menuRef.current?.querySelector('button')?.focus();
+
+    const closeOnOutsideClick = event => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
     };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
+    const handleMenuKeys = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      const items = Array.from(menuRef.current?.querySelectorAll('[role="menuitem"]') || []);
+      if (!items.length) return;
+      event.preventDefault();
+      const current = items.indexOf(document.activeElement);
+      const next = event.key === 'Home' ? 0
+        : event.key === 'End' ? items.length - 1
+          : event.key === 'ArrowDown' ? (current + 1) % items.length
+            : (current <= 0 ? items.length - 1 : current - 1);
+      items[next].focus();
+    };
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', handleMenuKeys);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', handleMenuKeys);
+    };
   }, [open]);
+
+  const closeMenu = () => setOpen(false);
 
   const reset = () => {
     const confirmed = window.confirm('Reset all temporary Demo Mode changes and restore the original sample data? This cannot be undone.');
-    if (confirmed) {
-      resetWorkspace();
-      setOpen(false);
-    }
+    if (!confirmed) return;
+    resetWorkspace();
+    closeMenu();
+    triggerRef.current?.focus();
   };
+
   const switchRole = () => {
-    setOpen(false);
+    closeMenu();
     endSession();
     navigate('/demo', { replace: true });
   };
 
   return (
-    <div className="demo-controls">
-      <button type="button" className="demo-controls-trigger" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(value => !value)}>
-        <Settings size={17} aria-hidden="true" /><span>Demo controls</span>
+    <div className="demo-controls" ref={rootRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="demo-controls-trigger"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-controls="demo-controls-menu"
+        onClick={() => setOpen(value => !value)}
+      >
+        <Settings size={17} aria-hidden="true" />
+        <span>Demo</span>
       </button>
-      {open && createPortal(
-        <div className="demo-controls-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
-          <section className="demo-controls-panel" role="dialog" aria-modal="true" aria-labelledby="demo-controls-title">
-            <header><strong id="demo-controls-title">Demo controls</strong><button type="button" aria-label="Close demo controls" onClick={() => setOpen(false)}><X size={17}/></button></header>
-            <p><strong>SellPoint Demo is active.</strong> Your changes use fictional browser data and are isolated from the live API, database, and real accounts.</p>
-            <button type="button" onClick={reset}><RotateCcw size={16}/> Reset sample data</button>
-            <button type="button" onClick={switchRole}><LogOut size={16}/> Switch demo role</button>
-          </section>
-        </div>,
-        document.body
+      {open && (
+        <div className="demo-controls-menu" id="demo-controls-menu" role="menu" aria-label="Demo controls" ref={menuRef}>
+          <button type="button" role="menuitem" onClick={reset}>
+            <RotateCcw size={16} aria-hidden="true" />
+            <span>Reset sample data</span>
+          </button>
+          <button type="button" role="menuitem" onClick={switchRole}>
+            <LogOut size={16} aria-hidden="true" />
+            <span>Switch demo role</span>
+          </button>
+        </div>
       )}
     </div>
   );

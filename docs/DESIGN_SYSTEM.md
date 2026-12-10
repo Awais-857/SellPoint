@@ -2,7 +2,7 @@
 
 **Document type:** Design System and User Experience Specification  
 **Project:** SellPoint — Multi-Vendor Marketplace  
-**Version:** 1.2 (Customer storefront decisions approved)  
+**Version:** 1.3 (Customer header and Demo controls decisions approved)  
 **Status:** Approved
 
 ---
@@ -266,7 +266,8 @@ The account menu should provide access to supported customer areas:
 - Returns.
 - Notifications.
 - Theme preference.
-- Demo Controls.
+
+Keep Demo Controls out of the Customer Account menu. In Demo Mode, provide a separate Demo dropdown in the shared Customer header; do not display it in API Mode.
 
 Avoid placing every account destination as a separate link in the main header. Keep the main navigation focused on product discovery.
 
@@ -518,15 +519,19 @@ Do not add a site-wide Demo Mode badge, fictional-data banner or general Demo di
 
 Simulation information should remain contextual to the action it describes. In particular, preserve the existing checkout and order-flow notices that explain when a checkout or transaction is simulated. Do not remove or weaken those notices.
 
-### 10.3 Reset Demo
+### 10.3 Demo Controls
 
-Provide an accessible Reset Demo action. It should be easy to find, clearly communicate its purpose, ask for confirmation, restore original sample data and clear temporary demo changes.
+In Demo Mode, provide a separate, accessible Demo dropdown in the shared Customer header. It must remain available independently of the Account menu and must not appear in API Mode.
+
+The dropdown should provide:
+- **Reset sample data:** Clearly communicate its purpose, ask for confirmation, restore the original sample data and clear temporary demo changes.
+- **Switch demo role:** End the current simulated session and return to the demo role-selection screen.
+
+Keep the dropdown compact and usable on desktop, tablet and mobile. Support keyboard navigation, visible focus states and clear action labels.
 
 ### 10.4 Demo Navigation
 
-Where appropriate, provide a convenient way to return to the demo role-selection screen, switch between demo roles and exit the current demo session.
-
-Role switching should not bypass intended demo session restrictions.
+Role switching should return visitors to the demo role-selection screen and allow them to choose another supported role. It must end the current simulated session and must not bypass intended demo session restrictions.
 
 ---
 

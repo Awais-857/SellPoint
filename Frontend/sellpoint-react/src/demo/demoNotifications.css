@@ -24,3 +24,17 @@
 .demo-notification-copy small{font-size:10px;color:var(--sp-text-muted)}
 .demo-notification-empty{padding:26px 18px;text-align:center;color:var(--sp-text-muted);font-size:13px}
 
+
+
+/* Keep the notification panel usable on short screens and keyboard navigation. */
+.demo-notification-panel{min-width:0;max-height:calc(100dvh - 24px)}
+.demo-notification-list{min-height:0;overscroll-behavior:contain}
+.demo-notification-panel button:focus-visible,.demo-notification-item:focus-visible{outline:2px solid var(--sp-color-primary);outline-offset:-2px}
+.demo-notification-panel>header{flex-shrink:0}
+@media(max-width:480px){
+  .demo-notification-panel{border-radius:13px}
+  .demo-notification-panel>header{align-items:flex-start;padding:14px}
+  .demo-notification-header-actions{gap:5px}
+  .demo-notification-panel>header button{font-size:11px}
+  .demo-notification-item{padding:12px 13px}
+}
