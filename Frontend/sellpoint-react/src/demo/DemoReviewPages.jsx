@@ -11,6 +11,8 @@ import './demoCustomer.css';
 import './demoVendor.css';
 import { VendorPage } from './DemoVendorPages';
 import DemoCustomerHeader from './DemoCustomerHeader';
+import CustomerFooter from '../components/CustomerFooter';
+import DemoCustomerAccountNav from './DemoCustomerAccountNav';
 
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : 'date unavailable';
 
@@ -24,6 +26,7 @@ export function DemoCustomerReviewsPage() {
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   return <main className="demo-shop-page"><ReviewHeader /><section className="demo-shop-content">
     <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>My product reviews</h1>
+    <div className="demo-account-layout"><DemoCustomerAccountNav active="reviews" /><div className="demo-account-main">
     <p className="demo-shop-muted">Reviews can be submitted for delivered purchases. Each purchased item can be reviewed once.</p>
     <section className="demo-review-panel"><h2>Purchases waiting for your review</h2>
       {eligible.length ? <div className="demo-review-purchase-list">{eligible.map(item => <article className="demo-shop-card demo-review-purchase" key={item.orderItemId}>
@@ -40,7 +43,8 @@ export function DemoCustomerReviewsPage() {
         {review.vendorResponse && <div className="demo-vendor-review-response"><strong>Response from {review.vendorResponse.vendorName}</strong><p>{review.vendorResponse.comment}</p><small>{dateLabel(review.vendorResponse.respondedAt)}</small></div>}
       </article>)}</div> : <p className="demo-shop-muted">You haven't submitted any reviews yet.</p>}
     </section>
-  </section></main>;
+    </div></div>
+  </section><CustomerFooter /></main>;
 }
 
 export function DemoReviewForm() {
