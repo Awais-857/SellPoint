@@ -188,8 +188,8 @@ orders.push({
 
 // Two additional recent delivered purchases give review and return workflows more than one example.
 const additionalDeliveredPurchases = [
-  { orderId: 5018, orderItemId: 8202, productId: 1006, deliveredDaysAgo: 12, unitPrice: 32, quantity: 1 },
-  { orderId: 5019, orderItemId: 8203, productId: 1002, deliveredDaysAgo: 7, unitPrice: 129, quantity: 1 }
+  { orderId: 5018, orderItemId: 8202, productId: 1007, deliveredDaysAgo: 12, unitPrice: 65, quantity: 1 },
+  { orderId: 5019, orderItemId: 8203, productId: 1008, deliveredDaysAgo: 7, unitPrice: 48, quantity: 1 }
 ];
 additionalDeliveredPurchases.forEach(sample => {
   const product = products.find(item => item.productId === sample.productId);
@@ -240,8 +240,8 @@ if (verifiedSeedReview) {
   });
 }
 reviews.push({
-  reviewId: 7025, orderItemId: 8202, productId: 1006,
-  productName: products.find(product => product.productId === 1006).productName,
+  reviewId: 7025, orderItemId: 8202, productId: 1007,
+  productName: products.find(product => product.productId === 1007).productName,
   customerId: 301, customerName: 'Mariam Shah', rating: 5,
   comment: 'Good quality and arrived in great condition.',
   status: 'Approved', vendorId: 102, vendorName: vendors.find(vendor => vendor.vendorId === 102).businessName,
