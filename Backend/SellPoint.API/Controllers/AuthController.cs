@@ -30,7 +30,8 @@ namespace SellPoint.API.Controllers
             try
             {
                 // Admin registration is a local development demonstration only.
-                if (model.UserType == "Admin" && !_environment.IsDevelopment())
+                if (model.UserType == "Admin" && (!_environment.IsDevelopment()
+                    || !_configuration.GetValue<bool>("Features:EnableAdminRegistrationInDevelopment")))
                     return BadRequest(new { message = "Admin registration is available only in the Development environment." });
 
                 // Validate role-specific fields before creating the user record.
@@ -123,7 +124,8 @@ namespace SellPoint.API.Controllers
             try
             {
                 // 1. Feature flag check
-                if (!_configuration.GetValue<bool>("Features:EnablePasswordReset"))
+                if (!_environment.IsDevelopment()
+                    || !_configuration.GetValue<bool>("Features:EnablePasswordReset"))
                 {
                     return BadRequest(new { message = "Password reset is temporarily disabled." });
                 }
