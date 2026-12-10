@@ -68,7 +68,7 @@ CREATE TABLE VendorProfiles (
     VendorProfileID INT IDENTITY(1,1) PRIMARY KEY,
     UserID INT NOT NULL,
     BusinessName NVARCHAR(100) NOT NULL,
-    TaxID NVARCHAR(50) NOT NULL,
+    TaxID NVARCHAR(50) NULL,
     BusinessPhone NVARCHAR(20),
     BusinessEmail NVARCHAR(100),
     Website NVARCHAR(100),
