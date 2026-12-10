@@ -16,8 +16,7 @@ export default function DemoCustomerHeader() {
         <CustomerHeader
             demo
             accountLinks={accountLinks}
-            headerTools={<DemoNotificationCenter />}
-            accountTools={<DemoControls />}
+            headerTools={<><DemoNotificationCenter /><DemoControls /></>}
         />
     );
 }
