@@ -25,3 +25,15 @@
 .demo-shop-page{display:flex;flex-direction:column;min-height:100vh}
 .demo-shop-content{flex:1}
 .demo-shop-page>.sp-site-footer{margin-top:auto}
+
+/* Shared account navigation across Profile, Addresses, Orders, Reviews and Returns. */
+.demo-account-nav button{width:100%;text-align:left;transition:background-color .15s ease,color .15s ease}
+.demo-account-nav button:hover{background:var(--sp-surface-muted,#f1f5f9);color:var(--sp-text,#17243a)}
+.demo-account-nav button.active{background:var(--sp-color-primary-soft,#edf5fd);color:var(--sp-color-primary,#1c5d98)}
+.demo-account-nav button:focus-visible{outline:2px solid var(--sp-color-primary,#2563eb);outline-offset:2px}
+.demo-account-main{min-width:0}
+:root[data-theme="dark"] .demo-account-nav{background:var(--sp-surface);border-color:var(--sp-border)}
+:root[data-theme="dark"] .demo-account-nav button{color:var(--sp-text-muted)}
+:root[data-theme="dark"] .demo-account-nav button:hover{background:var(--sp-surface-muted);color:var(--sp-text)}
+:root[data-theme="dark"] .demo-account-nav button.active{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+@media(max-width:760px){.demo-account-nav{display:flex;flex-direction:row;flex-wrap:wrap}.demo-account-nav button{width:auto;flex:1 1 auto;text-align:center}}
