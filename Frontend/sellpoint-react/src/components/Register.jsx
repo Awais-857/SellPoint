@@ -18,7 +18,6 @@ function Register() {
 
         // Optional for all
         phoneNumber: '',
-        dateOfBirth: '',
 
         // Vendor fields
         businessName: '',
@@ -56,7 +55,7 @@ function Register() {
                 department: '', jobTitle: ''
             } : newType === 'Vendor' ? {
                 department: '', jobTitle: ''
-            } : { // Admin
+            } : {
                 businessName: '', taxID: '', businessPhone: '', businessEmail: '', website: '', businessDescription: ''
             })
         });
@@ -78,10 +77,6 @@ function Register() {
 if (formData.userType === 'Vendor') {
     if (!formData.businessName?.trim()) {
         setError("Business Name is required for vendors");
-        return false;
-    }
-    if (!formData.taxID?.trim()) {
-        setError("Tax ID / VAT Number is required for vendors");
         return false;
     }
     // Documents are optional – skip validation
@@ -201,33 +196,21 @@ if (formData.userType === 'Vendor') {
                         >
                             <option value="Customer">Customer</option>
                             <option value="Vendor">Vendor</option>
+                            <option value="Admin">Admin</option>
                         </select>
                     </div>
 
-                    {/* Optional fields for all */}
-                    <div className={styles['form-row']}>
-                        <div className={styles['form-group']}>
-                            <label htmlFor="phoneNumber">Phone Number (Optional)</label>
-                            <input
-                                type="tel"
-                                name="phoneNumber"
-                                id="phoneNumber"
-                                value={formData.phoneNumber}
-                                onChange={handleChange}
-                                placeholder="123-456-7890"
-                            />
-                        </div>
-
-                        <div className={styles['form-group']}>
-                            <label htmlFor="dateOfBirth">Date of Birth (Optional)</label>
-                            <input
-                                type="date"
-                                name="dateOfBirth"
-                                id="dateOfBirth"
-                                value={formData.dateOfBirth}
-                                onChange={handleChange}
-                            />
-                        </div>
+                    {/* Optional contact field */}
+                    <div className={styles['form-group']}>
+                        <label htmlFor="phoneNumber">Phone Number (Optional)</label>
+                        <input
+                            type="tel"
+                            name="phoneNumber"
+                            id="phoneNumber"
+                            value={formData.phoneNumber}
+                            onChange={handleChange}
+                            placeholder="Phone number"
+                        />
                     </div>
 
                     {/* Vendor Specific Fields */}
@@ -249,17 +232,15 @@ if (formData.userType === 'Vendor') {
                             </div>
 
                             <div className={styles['form-group']}>
-                                <label htmlFor="taxID">Tax ID / VAT Number *</label>
+                                <label htmlFor="taxID">Tax ID / VAT Number (Optional)</label>
                                 <input
                                     type="text"
                                     name="taxID"
                                 id="taxID"
                                     value={formData.taxID}
                                     onChange={handleChange}
-                                    required
-                                    placeholder="XX-XXXXXXX"
+                                    placeholder="Tax or VAT number (if available)"
                                 />
-                                <small>Format: XX-XXXXXXX</small>
                             </div>
 
                             <div className={styles['form-row']}>
@@ -347,7 +328,7 @@ if (formData.userType === 'Vendor') {
 
                             <div className={styles['info-box']} style={{ background: '#fff3cd', borderColor: '#ffc107' }}>
                                 <p style={{ color: '#856404' }}>
-                                    <strong>Note:</strong> Admin accounts have full system access. Use responsibly.
+                                    <strong>Note:</strong> Admin registration is available only when the API runs locally in the Development environment.
                                 </p>
                             </div>
                         </div>
