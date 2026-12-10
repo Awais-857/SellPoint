@@ -103,10 +103,10 @@ export function ApiWishlistPage() {
     {loading ? <p>Loading wishlist...</p> : !items.length ?
       <div className="sp-public-empty"><h2>Your wishlist is empty</h2><p>Save products using the heart button while browsing.</p><button onClick={() => navigate('/products')}>Explore products</button></div> :
       <div className="sp-wishlist-grid">{items.map(item => <article className="sp-public-card sp-wishlist-card" key={item.productId}>
-        {item.imageUrl ? <img src={item.imageUrl} alt={item.productName} /> : <span className="sp-public-icon"><Heart /></span>}
-        <h2>{item.productName}</h2><p>{item.businessName}</p>
-        <strong>${(Number(item.price) * (1 - Number(item.discountPercent || 0) / 100)).toFixed(2)}</strong>
-        <div className="sp-public-card-actions">{Number(item.stockQuantity) > 0 && <button onClick={() => move(item)}>Move to cart</button>}<button className="secondary" onClick={() => remove(item.productId)}>Remove</button></div>
+        {item.isVisible && item.imageUrl ? <img src={item.imageUrl} alt={item.productName} /> : <span className="sp-public-icon"><Heart /></span>}
+        <h2>{item.productName}</h2>
+        {item.isVisible ? <><p>{item.businessName}</p>{item.isAvailable ? <strong>${(Number(item.price) * (1 - Number(item.discountPercent || 0) / 100)).toFixed(2)}</strong> : <span className="sp-wishlist-unavailable-label">Out of stock</span>}</> : <p className="sp-wishlist-unavailable-label">This product is no longer publicly available.</p>}
+        <div className="sp-public-card-actions">{item.isAvailable && <button onClick={() => move(item)}>Move to cart</button>}<button className="secondary" onClick={() => remove(item.productId)}>Remove</button></div>
       </article>)}</div>}
   </section></PageLayout>;
 }
