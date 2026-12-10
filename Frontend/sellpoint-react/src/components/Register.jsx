@@ -35,7 +35,27 @@ function Register() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
+    const [adminRegistrationEnabled, setAdminRegistrationEnabled] = useState(false);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        let isMounted = true;
+
+        api.get('/auth/registration-options')
+            .then(response => {
+                if (isMounted) {
+                    setAdminRegistrationEnabled(response.data?.adminRegistrationEnabled === true);
+                }
+            })
+            .catch(() => {
+                // Keep Admin registration hidden if the API capability cannot be confirmed.
+                if (isMounted) setAdminRegistrationEnabled(false);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     const handleChange = (e) => {
         setFormData({
