@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import {
   createDemoReturnRequest, decideDemoReturnAsVendor, decideDemoReturnAsAdmin,
