@@ -147,7 +147,15 @@ export default function CustomerHeader({
     };
 
     const goToCategories = () => {
-        navigate('/#market-categories');
+        if (location.pathname === '/') {
+            const target = document.getElementById('market-categories');
+            if (target) {
+                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            }
+        } else {
+            navigate('/#market-categories');
+        }
         closeMenus();
     };
 
