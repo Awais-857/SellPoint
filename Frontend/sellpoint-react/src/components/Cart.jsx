@@ -3,6 +3,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+    AlertCircle,
+    Minus,
+    Plus,
+    RefreshCw,
+    ShoppingCart,
+    X
+} from 'lucide-react';
+import {
     isLoggedIn,
     getCart,
     updateQuantity,
@@ -31,8 +39,6 @@ function Cart() {
 
     const loggedIn = isLoggedIn();
     const demoMode = IS_DEMO_MODE;
-
-
 
     const fetchCart = useCallback(async (showLoading = true) => {
         if (showLoading) setLoading(true);
@@ -138,8 +144,8 @@ function Cart() {
         return (
             <div className={styles['cart-container']}>
                 {demoMode ? <DemoCustomerHeader /> : <CustomerHeader />}
-                <div className={styles['loading-state']}>
-                    <div className={styles['spinner']}></div>
+                <div className={styles['loading-state']} role="status" aria-live="polite">
+                    <div className={styles['spinner']} aria-hidden="true"></div>
                     <p>Loading your cart...</p>
                 </div>
             </div>
@@ -150,43 +156,53 @@ function Cart() {
         <div className={styles['cart-container']}>
             {demoMode ? <DemoCustomerHeader /> : <CustomerHeader />}
 
-            <div className={styles['cart-main']}>
+            <main className={styles['cart-main']}>
                 <h2>Shopping Cart</h2>
 
                 {!loggedIn && !demoMode && cartItems.length > 0 && (
-                    <div className={styles['guest-banner']} style={{
-                        background: '#fff3cd',
-                        border: '1px solid #ffc107',
-                        borderRadius: '6px',
-                        padding: '12px 16px',
-                        marginBottom: '16px'
-                    }}>
+                    <div className={styles['guest-banner']} role="status">
                         You're browsing as a guest. Your cart will be saved, but you'll need to
-                        <a href="/login" style={{ marginLeft: 4, color: '#856404', fontWeight: 600 }}>
-                            log in to check out
-                        </a>.
+                        <Link to="/login">log in to check out</Link>.
                     </div>
                 )}
 
-                {error && (
+                {error && cartItems.length > 0 && (
                     <div className={styles['cart-error']} role="alert">
+                        <AlertCircle size={18} aria-hidden="true" />
                         <p>{error}</p>
-                        <button type="button" onClick={() => fetchCart()}>Retry</button>
+                        <button type="button" onClick={() => fetchCart()} aria-label="Retry loading cart" title="Retry">
+                            <RefreshCw size={16} aria-hidden="true" />
+                        </button>
                     </div>
                 )}
                 {actionError && (
                     <div className={styles['cart-error']} role="alert">
+                        <AlertCircle size={18} aria-hidden="true" />
                         <p>{actionError}</p>
-                        <button type="button" onClick={() => setActionError('')} aria-label="Dismiss message">×</button>
+                        <button type="button" onClick={() => setActionError('')} aria-label="Dismiss message" title="Dismiss">
+                            <X size={16} aria-hidden="true" />
+                        </button>
                     </div>
                 )}
 
-                {cartItems.length === 0 && !error ? (
+                {error && cartItems.length === 0 ? (
+                    <div className={styles['cart-load-error']} role="alert">
+                        <AlertCircle size={36} aria-hidden="true" />
+                        <h3>We couldn't load your cart</h3>
+                        <p>{error}</p>
+                        <button type="button" className={styles['primary-action']} onClick={() => fetchCart()}>
+                            <RefreshCw size={16} aria-hidden="true" />
+                            Try Again
+                        </button>
+                    </div>
+                ) : cartItems.length === 0 ? (
                     <div className={styles['empty-cart']}>
-                        <div className={styles['empty-cart-icon']}>🛒</div>
+                        <div className={styles['empty-cart-icon']} aria-hidden="true">
+                            <ShoppingCart size={44} strokeWidth={1.5} />
+                        </div>
                         <h3>Your cart is empty</h3>
                         <p>Looks like you haven't added any items to your cart yet.</p>
-                        <button onClick={handleContinueShopping} className={styles['shop-now-btn']}>
+                        <button type="button" onClick={handleContinueShopping} className={styles['shop-now-btn']}>
                             Start Shopping
                         </button>
                     </div>
@@ -194,7 +210,7 @@ function Cart() {
                     <div className={styles['cart-content']}>
                         <div className={styles['cart-items-section']}>
                             {Object.values(groupedItems).map((group, idx) => (
-                                <div key={idx} className={styles['vendor-group']}>
+                                <div key={group.vendorId || group.vendorName || idx} className={styles['vendor-group']}>
                                     <div className={styles['vendor-header']}>
                                         <h3>{group.vendorName || 'Marketplace seller'}</h3>
                                     </div>
@@ -206,93 +222,103 @@ function Cart() {
                                             <span className={styles['col-total']}>Total</span>
                                             <span className={styles['col-action']}></span>
                                         </div>
-                                        {group.items.map(item => (
-                                            <div key={item.cartId} className={styles['cart-item']}>
-                                                <div className={styles['item-product']}>
-                                                    <Link
-                                                        to={`/product/${item.productId}`}
-                                                        className={styles['item-image']}
-                                                        aria-label={`View ${item.productName}`}
-                                                    >
-                                                        {item.imageUrl ? (
-                                                            <img src={item.imageUrl} alt="" />
-                                                        ) : (
-                                                            <div className={styles['no-image']}>No Image</div>
-                                                        )}
-                                                    </Link>
-                                                    <div className={styles['item-details']}>
-                                                        <h4 className={styles['item-name']}>
-                                                            <Link to={`/product/${item.productId}`}>{item.productName}</Link>
-                                                        </h4>
-                                                        {item.categoryName && (
-                                                            <p className={styles['item-category']}>{item.categoryName}</p>
-                                                        )}
-                                                        {item.variantName && <p className={styles['item-category']}>Option: {item.variantName}</p>}
+                                        {group.items.map(item => {
+                                            const stockQuantity = Number(item.stockQuantity);
+                                            const hasStockValue = Number.isFinite(stockQuantity);
+                                            const isOutOfStock = hasStockValue && stockQuantity <= 0;
+                                            const maximumReached = hasStockValue && stockQuantity > 0 && Number(item.quantity) >= stockQuantity;
+
+                                            return (
+                                                <div key={item.cartId} className={styles['cart-item']}>
+                                                    <div className={styles['item-product']}>
+                                                        <Link
+                                                            to={`/product/${item.productId}`}
+                                                            className={styles['item-image']}
+                                                            aria-label={`View ${item.productName}`}
+                                                        >
+                                                            {item.imageUrl ? (
+                                                                <img src={item.imageUrl} alt="" />
+                                                            ) : (
+                                                                <div className={styles['no-image']}>No Image</div>
+                                                            )}
+                                                        </Link>
+                                                        <div className={styles['item-details']}>
+                                                            <h4 className={styles['item-name']}>
+                                                                <Link to={`/product/${item.productId}`}>{item.productName}</Link>
+                                                            </h4>
+                                                            {item.categoryName && (
+                                                                <p className={styles['item-category']}>{item.categoryName}</p>
+                                                            )}
+                                                            {item.variantName && <p className={styles['item-category']}>Option: {item.variantName}</p>}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div className={styles['item-price']}>
-                                                    <span className={Number(item.discountPercent || 0) > 0 ? styles['discounted-price'] : ''}>
-                                                        ${(Number(item.price || 0) * (1 - Number(item.discountPercent || 0) / 100)).toFixed(2)}
-                                                    </span>
-                                                    {Number(item.discountPercent || 0) > 0 && (
-                                                        <span className={styles['original-price']}>${Number(item.price || 0).toFixed(2)}</span>
-                                                    )}
-                                                </div>
-                                                <div className={styles['item-quantity']}>
-                                                    <div className={styles['quantity-controls']}>
+                                                    <div className={styles['item-price']}>
+                                                        <span className={Number(item.discountPercent || 0) > 0 ? styles['discounted-price'] : ''}>
+                                                            ${(Number(item.price || 0) * (1 - Number(item.discountPercent || 0) / 100)).toFixed(2)}
+                                                        </span>
+                                                        {Number(item.discountPercent || 0) > 0 && (
+                                                            <span className={styles['original-price']}>${Number(item.price || 0).toFixed(2)}</span>
+                                                        )}
+                                                    </div>
+                                                    <div className={styles['item-quantity']}>
+                                                        <div className={styles['quantity-controls']}>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleUpdateQuantity(item.cartId, item.quantity - 1)}
+                                                                disabled={updating}
+                                                                aria-label={`Decrease quantity of ${item.productName}`}
+                                                            >
+                                                                <Minus size={14} aria-hidden="true" />
+                                                            </button>
+                                                            <span aria-live="polite">{item.quantity}</span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleUpdateQuantity(item.cartId, item.quantity + 1)}
+                                                                disabled={updating || isOutOfStock || maximumReached}
+                                                                aria-label={`Increase quantity of ${item.productName}`}
+                                                            >
+                                                                <Plus size={14} aria-hidden="true" />
+                                                            </button>
+                                                        </div>
+                                                        {isOutOfStock && (
+                                                            <span className={`${styles['stock-warning']} ${styles['stock-warning-danger']}`}>Currently out of stock</span>
+                                                        )}
+                                                        {!isOutOfStock && maximumReached && (
+                                                            <span className={styles['stock-warning']}>Maximum available quantity reached</span>
+                                                        )}
+                                                    </div>
+                                                    <div className={styles['item-total']}>
+                                                        ${Number(item.itemTotal || 0).toFixed(2)}
+                                                    </div>
+                                                    <div className={styles['item-action']}>
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleUpdateQuantity(item.cartId, item.quantity - 1)}
+                                                            className={styles['remove-btn']}
+                                                            onClick={() => handleRemoveItem(item.cartId)}
                                                             disabled={updating}
-                                                            aria-label={`Decrease quantity of ${item.productName}`}
+                                                            aria-label={`Remove ${item.productName} from cart`}
+                                                            title="Remove item"
                                                         >
-                                                            -
-                                                        </button>
-                                                        <span>{item.quantity}</span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleUpdateQuantity(item.cartId, item.quantity + 1)}
-                                                            disabled={updating || Number(item.stockQuantity || 0) <= 0 || item.quantity >= item.stockQuantity}
-                                                            aria-label={`Increase quantity of ${item.productName}`}
-                                                        >
-                                                            +
+                                                            <X size={17} aria-hidden="true" />
                                                         </button>
                                                     </div>
-                                                    {item.stockQuantity && item.quantity >= item.stockQuantity && (
-                                                        <span className={styles['stock-warning']}>Max stock reached</span>
-                                                    )}
                                                 </div>
-                                                <div className={styles['item-total']}>
-                                                    ${item.itemTotal.toFixed(2)}
-                                                </div>
-                                                <div className={styles['item-action']}>
-                                                    <button
-                                                        type="button"
-                                                        className={styles['remove-btn']}
-                                                        onClick={() => handleRemoveItem(item.cartId)}
-                                                        disabled={updating}
-                                                        aria-label={`Remove ${item.productName} from cart`}
-                                                        title="Remove item"
-                                                    >
-                                                        ✕
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             ))}
 
                             {cartItems.length > 0 && (
                                 <div className={styles['clear-cart-section']}>
-                                    <button onClick={handleClearCart} className={styles['clear-cart-btn']} disabled={updating}>
+                                    <button type="button" onClick={handleClearCart} className={styles['clear-cart-btn']} disabled={updating}>
                                         Clear Cart
                                     </button>
                                 </div>
                             )}
                         </div>
 
-                        <div className={styles['order-summary']}>
+                        <aside className={styles['order-summary']} aria-label="Order summary">
                             <h3>Order Summary</h3>
                             <div className={styles['summary-row']}>
                                 <span>Subtotal ({cartSummary.itemCount} items)</span>
@@ -311,6 +337,7 @@ function Cart() {
                                 <span>${cartSummary.total.toFixed(2)}</span>
                             </div>
                             <button
+                                type="button"
                                 className={styles['checkout-btn']}
                                 onClick={handleProceedToCheckout}
                                 disabled={updating || cartItems.length === 0}
@@ -318,15 +345,16 @@ function Cart() {
                                 {loggedIn || demoMode ? 'Proceed to Checkout' : 'Log in to Checkout'}
                             </button>
                             <button
+                                type="button"
                                 className={styles['continue-shopping-btn']}
                                 onClick={handleContinueShopping}
                             >
                                 Continue Shopping
                             </button>
-                        </div>
+                        </aside>
                     </div>
                 )}
-            </div>
+            </main>
         </div>
     );
 }
