@@ -51,7 +51,6 @@ export function DemoCustomerProfilePage() {
 }
 
 export function DemoCustomerAddressesPage() {
-  const navigate = useNavigate();
   const { session, demoState, updateDemoState } = useDemo();
   const addresses = getDemoCustomerAddresses(demoState, session.userId);
   const [editingId, setEditingId] = useState(null);
