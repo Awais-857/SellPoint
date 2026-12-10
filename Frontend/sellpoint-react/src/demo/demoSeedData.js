@@ -188,13 +188,13 @@ orders.push({
 
 // Two additional recent delivered purchases give review and return workflows more than one example.
 const additionalDeliveredPurchases = [
-  { orderId: 5018, orderItemId: 8202, productId: 1007, deliveredDaysAgo: 12, unitPrice: 65, quantity: 1 },
-  { orderId: 5019, orderItemId: 8203, productId: 1008, deliveredDaysAgo: 7, unitPrice: 48, quantity: 1 }
+  { orderId: 5018, orderItemId: 8202, productId: 1007, orderDate: '2026-11-23T10:00:00.000Z', deliveredAt: '2026-11-25T10:00:00.000Z', unitPrice: 65, quantity: 1 },
+  { orderId: 5019, orderItemId: 8203, productId: 1008, orderDate: '2026-11-28T10:00:00.000Z', deliveredAt: '2026-12-01T10:00:00.000Z', unitPrice: 48, quantity: 1 }
 ];
 additionalDeliveredPurchases.forEach(sample => {
   const product = products.find(item => item.productId === sample.productId);
-  const deliveredAt = new Date(Date.now() - sample.deliveredDaysAgo * 86400000).toISOString();
-  const orderDate = new Date(Date.now() - (sample.deliveredDaysAgo + 2) * 86400000).toISOString();
+  const deliveredAt = sample.deliveredAt;
+  const orderDate = sample.orderDate;
   const subtotal = Number((sample.unitPrice * sample.quantity).toFixed(2));
   orders.push({
     orderId: sample.orderId, customerId: 301, customerName: 'Mariam Shah',
@@ -245,7 +245,7 @@ reviews.push({
   customerId: 301, customerName: 'Mariam Shah', rating: 5,
   comment: 'Good quality and arrived in great condition.',
   status: 'Approved', vendorId: 102, vendorName: vendors.find(vendor => vendor.vendorId === 102).businessName,
-  verifiedPurchase: true, vendorResponse: null, createdAt: new Date(Date.now() - 10 * 86400000).toISOString()
+  verifiedPurchase: true, vendorResponse: null, createdAt: '2026-11-26T10:00:00.000Z'
 });
 
 const disputes = [
