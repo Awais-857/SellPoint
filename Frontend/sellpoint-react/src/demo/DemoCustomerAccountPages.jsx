@@ -110,5 +110,5 @@ export function DemoCustomerAddressesPage() {
         </form>}
       </section>
     </div>
-  </section></main>;
+  </section><CustomerFooter /></main>;
 }
