@@ -67,7 +67,13 @@ const productTemplates = [
   ['Ergonomic Office Chair', 8, 102, 189.00, 5, 'Office'],
   ['Monitor Stand', 8, 101, 38.00, 18, 'Office'],
   ['Wireless Presenter', 8, 101, 27.00, 14, 'Office'],
-  ['Laptop Sleeve', 8, 104, 23.00, 26, 'Office']
+  ['Laptop Sleeve', 8, 104, 23.00, 26, 'Office'],
+  ['Everyday Cotton T-Shirt', 3, 102, 24.00, 18, 'Fashion'],
+  ['Classic Denim Jacket', 3, 102, 68.00, 9, 'Fashion'],
+  ['Creative Writing Journal', 6, 101, 16.00, 24, 'Books & Stationery'],
+  ['Study Notes Bundle', 6, 101, 19.50, 30, 'Books & Stationery'],
+  ['Gaming Controller', 7, 101, 59.00, 12, 'Gaming'],
+  ['Extended Gaming Mouse Pad', 7, 101, 29.00, 20, 'Gaming']
 ];
 
 const products = productTemplates.map((item, index) => ({
@@ -180,6 +186,31 @@ orders.push({
   }]
 });
 
+// Two additional recent delivered purchases give review and return workflows more than one example.
+const additionalDeliveredPurchases = [
+  { orderId: 5018, orderItemId: 8202, productId: 1006, deliveredDaysAgo: 12, unitPrice: 32, quantity: 1 },
+  { orderId: 5019, orderItemId: 8203, productId: 1002, deliveredDaysAgo: 7, unitPrice: 129, quantity: 1 }
+];
+additionalDeliveredPurchases.forEach(sample => {
+  const product = products.find(item => item.productId === sample.productId);
+  const deliveredAt = new Date(Date.now() - sample.deliveredDaysAgo * 86400000).toISOString();
+  const orderDate = new Date(Date.now() - (sample.deliveredDaysAgo + 2) * 86400000).toISOString();
+  const subtotal = Number((sample.unitPrice * sample.quantity).toFixed(2));
+  orders.push({
+    orderId: sample.orderId, customerId: 301, customerName: 'Mariam Shah',
+    orderDate, deliveredAt, orderStatus: 'Delivered', paymentStatus: 'Paid',
+    subtotal, shipping: 5, tax: Number((subtotal * 0.1).toFixed(2)),
+    totalAmount: Number((subtotal * 1.1 + 5).toFixed(2)),
+    items: [{
+      orderItemId: sample.orderItemId, productId: product.productId,
+      productName: product.productName, vendorId: product.vendorId,
+      vendorName: product.businessName, quantity: sample.quantity,
+      unitPrice: sample.unitPrice, itemTotal: subtotal,
+      itemStatus: 'Delivered', deliveredAt
+    }]
+  });
+});
+
 const reviews = Array.from({ length: 24 }, (_, index) => {
   const product = products[index % products.length];
   const customer = customers[index % customers.length];
@@ -198,6 +229,23 @@ const reviews = Array.from({ length: 24 }, (_, index) => {
     vendorResponse: null,
     createdAt: '2026-03-20'
   };
+});
+const verifiedSeedReview = reviews.find(review => review.productId === 1001 && review.customerId === 301);
+if (verifiedSeedReview) {
+  Object.assign(verifiedSeedReview, {
+    orderItemId: 8201,
+    verifiedPurchase: true,
+    status: 'Approved',
+    createdAt: '2026-11-25'
+  });
+}
+reviews.push({
+  reviewId: 7025, orderItemId: 8202, productId: 1006,
+  productName: products.find(product => product.productId === 1006).productName,
+  customerId: 301, customerName: 'Mariam Shah', rating: 5,
+  comment: 'Good quality and arrived in great condition.',
+  status: 'Approved', vendorId: 102, vendorName: vendors.find(vendor => vendor.vendorId === 102).businessName,
+  verifiedPurchase: true, vendorResponse: null, createdAt: new Date(Date.now() - 10 * 86400000).toISOString()
 });
 
 const disputes = [
