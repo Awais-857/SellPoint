@@ -12,6 +12,7 @@ function ForgotPassword() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [resetToken, setResetToken] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -23,14 +24,8 @@ function ForgotPassword() {
         try {
             const response = await api.post('/auth/forgot-password', { email });
 
-            // Store the message
-            setMessage(response.data.message || 'Password reset link sent!');
-
-            // FIXED: Store the reset token if it's returned
-            if (response.data.resetToken) {
-                localStorage.setItem('lastResetToken', response.data.resetToken);
-            }
-
+            setMessage(response.data.message || 'Password reset request processed.');
+            setResetToken(response.data.resetToken || '');
             setSubmitted(true);
         } catch (err) {
             if (err.response) {
@@ -50,7 +45,7 @@ function ForgotPassword() {
 
                 {!submitted ? (
                     <>
-                        <p>Enter your email address and we'll send you a link to reset your password.</p>
+                        <p>Enter the email address associated with your account. In local Development, the reset link will be shown here because email delivery is not configured.</p>
 
                         {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
@@ -75,38 +70,20 @@ function ForgotPassword() {
                 ) : (
                     <div className={styles['success-message']}>
                         <p>{message}</p>
-                        <p>Check your email and click the link to reset your password.</p>
-
-                        {/* FIXED: Properly capture and store the reset token */}
-                        {(() => {
-                            // Get the resetToken from localStorage (set in handleSubmit)
-                            const resetToken = localStorage.getItem('lastResetToken');
-                            if (resetToken) {
-                                return (
-                                    <div style={{
-                                        marginTop: '15px',
-                                        padding: '10px',
-                                        background: '#e2e8f0',
-                                        borderRadius: '5px',
-                                        fontSize: '12px',
-                                        wordBreak: 'break-all'
-                                    }}>
-                                        <strong>Reset Link:</strong><br />
-                                        <a
-                                            href={`${window.location.origin}/reset-password?token=${resetToken}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            Click here to reset your password
-                                        </a>
-                                        <p style={{ marginTop: '5px', color: '#666', fontSize: '11px' }}>
-                                            Token: {resetToken.substring(0, 20)}... (valid for 24 hours)
-                                        </p>
-                                    </div>
-                                );
-                            }
-                            return null;
-                        })()}
+                        {resetToken ? (
+                            <div className={styles['info-box']}>
+                                <strong>Development reset link</strong>
+                                <p>Email delivery is not configured. Use this local demonstration link to complete the password reset.</p>
+                                <p>
+                                    <Link to={`/reset-password?token=${encodeURIComponent(resetToken)}`}>
+                                        Open password reset page
+                                    </Link>
+                                </p>
+                                <small>Development-only reset token (valid for 24 hours): {resetToken}</small>
+                            </div>
+                        ) : (
+                            <p>No reset link was generated. In the local demo, make sure the email belongs to an existing account.</p>
+                        )}
                     </div>
                 )}
 
