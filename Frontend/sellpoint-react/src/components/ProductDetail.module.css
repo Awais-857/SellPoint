@@ -585,7 +585,7 @@
 /* Product Details uses the shared storefront tokens in both themes. */
 .product-detail-container{display:flex;flex-direction:column;min-height:100vh;background:var(--sp-bg,#f8fafc);color:var(--sp-text,#0f172a)}
 .product-detail-container>.sp-site-footer{margin-top:auto}
-.breadcrumb{width:min(1200px,100% - 40px);box-sizing:border-box}
+.breadcrumb{width:min(1200px,calc(100% - 40px));box-sizing:border-box}
 .breadcrumb ol{display:flex;align-items:center;flex-wrap:wrap;gap:9px;list-style:none;margin:0;padding:0}
 .breadcrumb li{display:flex;align-items:center;gap:9px;min-width:0}
 .breadcrumb li+li::before{content:"›";color:var(--sp-text-muted,#64748b);font-size:18px}
