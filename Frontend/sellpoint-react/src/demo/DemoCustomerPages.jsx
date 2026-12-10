@@ -11,6 +11,7 @@ import { simulateDemoCardPayment, getOrderDemoPayment } from './demoPaymentServi
 import { validateDemoCoupon } from './demoCouponService';
 import DemoCustomerHeader from './DemoCustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
+import DemoCustomerAccountNav from './DemoCustomerAccountNav';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
@@ -191,6 +192,7 @@ export function DemoOrderHistory() {
     <main className="demo-shop-page"><DemoHeader />
       <section className="demo-shop-content">
         <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>My orders</h1>
+        <div className="demo-account-layout"><DemoCustomerAccountNav active="orders" /><div className="demo-account-main">
         <div className="demo-filter-row">{['All','Pending','Shipped','Delivered','Cancelled'].map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
         {filtered.length === 0 ? <div className="demo-shop-card demo-empty-state"><h2>No orders found</h2><p>Try another status filter or browse the sample products.</p><button className="demo-primary-button" onClick={() => navigate('/products')}>Browse products</button></div> :
           <div className="demo-order-list">{filtered.map(order => <article className="demo-shop-card demo-order-card" key={order.orderId}>
@@ -198,7 +200,9 @@ export function DemoOrderHistory() {
             <p>{formatDate(order.orderDate)} · {order.items.length} item(s)</p>
             <div className="demo-order-card-bottom"><strong>{money(order.totalAmount)}</strong><button className="demo-outline-button" onClick={() => navigate(`/order-detail/${order.orderId}`)}>View details</button></div>
           </article>)}</div>}
+        </div></div>
       </section>
+      <CustomerFooter />
     </main>
   );
 }
