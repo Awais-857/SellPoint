@@ -39,3 +39,11 @@
 .sp-customer-account-tools .demo-controls{width:100%;min-width:0}
 .sp-customer-account-tools .demo-controls-trigger{width:100%;justify-content:flex-start;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--sp-text);font:500 13px var(--sp-font-sans)}
 .sp-customer-account-tools .demo-controls-trigger:hover{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+
+
+/* Keep small-screen dropdowns floating over the navigation instead of expanding it. */
+@media(max-width:980px){
+  .sp-customer-nav{max-height:none;overflow:visible}
+  .sp-customer-account-menu{position:absolute;top:calc(100% + 6px);right:0;width:220px;max-width:calc(100vw - 28px);max-height:min(60dvh,420px);margin-top:0;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 12px 30px rgba(15,23,42,.14)}
+}
+.sp-customer-account-menu>button:focus-visible{outline:2px solid var(--sp-color-primary,#2563eb);outline-offset:1px}
