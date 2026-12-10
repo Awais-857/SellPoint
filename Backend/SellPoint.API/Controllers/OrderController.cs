@@ -120,6 +120,7 @@ public async Task<IActionResult> GetOrderTracking(int id)
             {
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
+                if (User.FindFirst("userType")?.Value != "Customer") return Forbid();
 
                 var orderId = await _databaseService.CreateOrder(userId, model);
                 return Ok(new { orderId, message = "Order placed successfully" });
