@@ -12,6 +12,7 @@ export function DemoNotificationCenter() {
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
   const closeButtonRef = useRef(null);
+  const returnFocusRef = useRef(false);
   const navigate = useNavigate();
   const notifications = useMemo(() => getDemoNotifications(demoState, session), [demoState, session]);
   const unreadCount = notifications.filter(item => !item.isRead).length;
@@ -19,11 +20,15 @@ export function DemoNotificationCenter() {
   useEffect(() => {
     if (!open) return undefined;
     const closeOnOutsideClick = event => {
-      if (!rootRef.current?.contains(event.target)) setOpen(false);
+      if (!rootRef.current?.contains(event.target)) {
+        returnFocusRef.current = false;
+        setOpen(false);
+      }
     };
     const handleKeys = event => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        returnFocusRef.current = true;
         setOpen(false);
         return;
       }
@@ -34,7 +39,7 @@ export function DemoNotificationCenter() {
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && (document.activeElement === first || !panelRef.current?.contains(document.activeElement))) {
         event.preventDefault();
-        first.focus();
+        last.focus();
       } else if (!event.shiftKey && (document.activeElement === last || !panelRef.current?.contains(document.activeElement))) {
         event.preventDefault();
         first.focus();
@@ -46,7 +51,8 @@ export function DemoNotificationCenter() {
     return () => {
       document.removeEventListener('pointerdown', closeOnOutsideClick);
       document.removeEventListener('keydown', handleKeys);
-      if (triggerRef.current?.isConnected) triggerRef.current.focus();
+      if (returnFocusRef.current && triggerRef.current?.isConnected) triggerRef.current.focus();
+      returnFocusRef.current = false;
     };
   }, [open]);
 
@@ -84,7 +90,7 @@ export function DemoNotificationCenter() {
             <div><h2>Notifications</h2><p>{unreadCount ? `${unreadCount} unread` : 'You are all caught up'}</p></div>
             <div className="demo-notification-header-actions">
               <button type="button" onClick={markAllRead} disabled={!unreadCount}>Mark all read</button>
-              <button ref={closeButtonRef} className="demo-notification-close" type="button" aria-label="Close notifications" onClick={() => setOpen(false)}><X size={17} /></button>
+              <button ref={closeButtonRef} className="demo-notification-close" type="button" aria-label="Close notifications" onClick={() => { returnFocusRef.current = true; setOpen(false); }}><X size={17} /></button>
             </div>
           </header>
           <div className="demo-notification-list">
