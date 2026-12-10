@@ -303,6 +303,8 @@ namespace SellPoint.API.Services
                             ImageUrl = reader.IsDBNull(reader.GetOrdinal("ImageUrl")) ? null : reader.GetString(reader.GetOrdinal("ImageUrl")),
                             Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
                             VendorName = reader.GetString(reader.GetOrdinal("VendorName")),
+                            VendorId = reader.GetInt32(reader.GetOrdinal("VendorID")),
+                            CategoryName = reader.IsDBNull(reader.GetOrdinal("CategoryName")) ? null : reader.GetString(reader.GetOrdinal("CategoryName")),
                             ItemTotal = reader.GetDecimal(reader.GetOrdinal("ItemTotal")),
                             StockQuantity = reader.GetInt32(reader.GetOrdinal("StockQuantity"))
                         });
@@ -349,7 +351,8 @@ namespace SellPoint.API.Services
                 cmd.Parameters.AddWithValue("@ProductID", productId);
                 cmd.Parameters.AddWithValue("@Quantity", quantity);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
             }
         }
 
@@ -488,7 +491,39 @@ namespace SellPoint.API.Services
         {
             try
             {
-                // 1. Create the order
+                // Read the cart using the same connection and transaction as order creation.
+                var cartItems = new List<CartItem>();
+                using (SqlCommand cartCommand = new SqlCommand("sp_GetCartItems", conn, transaction))
+                {
+                    cartCommand.CommandType = CommandType.StoredProcedure;
+                    cartCommand.Parameters.AddWithValue("@CustomerID", customerId);
+                    using (SqlDataReader reader = await cartCommand.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            cartItems.Add(new CartItem
+                            {
+                                CartId = reader.GetInt32(reader.GetOrdinal("CartID")),
+                                ProductId = reader.GetInt32(reader.GetOrdinal("ProductID")),
+                                ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                                Price = reader.GetDecimal(reader.GetOrdinal("Price")),
+                                DiscountPercent = reader.IsDBNull(reader.GetOrdinal("DiscountPercent")) ? 0 : reader.GetDecimal(reader.GetOrdinal("DiscountPercent")),
+                                ImageUrl = reader.IsDBNull(reader.GetOrdinal("ImageUrl")) ? null : reader.GetString(reader.GetOrdinal("ImageUrl")),
+                                Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
+                                VendorName = reader.GetString(reader.GetOrdinal("VendorName")),
+                                VendorId = reader.GetInt32(reader.GetOrdinal("VendorID")),
+                                CategoryName = reader.IsDBNull(reader.GetOrdinal("CategoryName")) ? null : reader.GetString(reader.GetOrdinal("CategoryName")),
+                                ItemTotal = reader.GetDecimal(reader.GetOrdinal("ItemTotal")),
+                                StockQuantity = reader.GetInt32(reader.GetOrdinal("StockQuantity"))
+                            });
+                        }
+                    }
+                }
+
+                if (cartItems.Count == 0)
+                    throw new InvalidOperationException("Your cart is empty.");
+
+                // 1. Create the order after confirming the cart contains items.
                 int orderId;
                 using (SqlCommand cmd = new SqlCommand("sp_CreateOrder", conn, transaction))
                 {
@@ -505,13 +540,12 @@ namespace SellPoint.API.Services
                     orderId = Convert.ToInt32(await cmd.ExecuteScalarAsync());
                 }
 
-                // 2. Get cart items
-                var cartItems = await GetCartItems(customerId);
+                // 2. Add order lines and decrement stock atomically.
                 foreach (var item in cartItems)
                 {
-                    // Get vendor ID for this product
-                    int vendorId = await GetProductVendorId(item.ProductId, conn, transaction);
-                    if (vendorId == 0) continue;
+                    // Use the vendor from the cart snapshot. The stored procedure
+                    // rechecks product availability and vendor ownership before decrementing stock.
+                    int vendorId = item.VendorId;
 
                     decimal discountAmount = (item.Price * item.DiscountPercent / 100) * item.Quantity;
                     decimal totalPrice = (item.Price * item.Quantity) - discountAmount;
@@ -529,8 +563,13 @@ namespace SellPoint.API.Services
                     }
                 }
 
-                // 3. Clear cart
-                await ClearCart(customerId);
+                // 3. Clear the cart in the same transaction as the order.
+                using (SqlCommand clearCartCommand = new SqlCommand(
+                    "DELETE FROM ShoppingCart WHERE CustomerID = @CustomerID", conn, transaction))
+                {
+                    clearCartCommand.Parameters.AddWithValue("@CustomerID", customerId);
+                    await clearCartCommand.ExecuteNonQueryAsync();
+                }
 
                 transaction.Commit();
                 return orderId;
@@ -1827,6 +1866,8 @@ public async Task<bool> ResolveDispute(int disputeId, ResolveDisputeModel model)
             public string? ImageUrl { get; set; }
             public int Quantity { get; set; }
             public string VendorName { get; set; }
+            public int VendorId { get; set; }
+            public string? CategoryName { get; set; }
             public decimal ItemTotal { get; set; }
             public int StockQuantity { get; set; }
         }

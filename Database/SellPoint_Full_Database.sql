@@ -1033,15 +1033,50 @@ CREATE PROCEDURE sp_AddToCart
 AS
 BEGIN
     SET NOCOUNT ON;
-    IF EXISTS (SELECT 1 FROM ShoppingCart WHERE CustomerID = @CustomerID AND ProductID = @ProductID)
-    BEGIN
-        UPDATE ShoppingCart SET Quantity = Quantity + @Quantity WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
-    END
-    ELSE
-    BEGIN
-        INSERT INTO ShoppingCart (CustomerID, ProductID, Quantity) VALUES (@CustomerID, @ProductID, @Quantity);
-    END
-    SELECT @@ROWCOUNT AS RowsAffected;
+    SET XACT_ABORT ON;
+
+    IF @Quantity < 1
+        THROW 50001, 'Choose a valid quantity.', 1;
+
+    DECLARE @StockQuantity INT;
+    DECLARE @ExistingQuantity INT = 0;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @StockQuantity = StockQuantity
+        FROM Products WITH (UPDLOCK, HOLDLOCK)
+        WHERE ProductID = @ProductID AND IsActive = 1;
+
+        IF @StockQuantity IS NULL
+            THROW 50002, 'This product is no longer available.', 1;
+
+        SELECT @ExistingQuantity = Quantity
+        FROM ShoppingCart WITH (UPDLOCK, HOLDLOCK)
+        WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
+
+        IF ISNULL(@ExistingQuantity, 0) + @Quantity > @StockQuantity
+            THROW 50003, 'The requested quantity is greater than the available stock.', 1;
+
+        IF EXISTS (SELECT 1 FROM ShoppingCart WHERE CustomerID = @CustomerID AND ProductID = @ProductID)
+        BEGIN
+            UPDATE ShoppingCart
+            SET Quantity = Quantity + @Quantity
+            WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO ShoppingCart (CustomerID, ProductID, Quantity)
+            VALUES (@CustomerID, @ProductID, @Quantity);
+        END
+
+        COMMIT TRANSACTION;
+        SELECT 1 AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
@@ -1053,17 +1088,51 @@ CREATE PROCEDURE sp_UpdateCartQuantity
 AS
 BEGIN
     SET NOCOUNT ON;
-    IF @Quantity <= 0
+
+    IF @Quantity < 1
+        THROW 50001, 'Choose a valid quantity.', 1;
+
+    DECLARE @StockQuantity INT;
+    DECLARE @ProductID INT;
+
+    -- Read the product ID first without taking a write lock. The transaction
+    -- then locks the product before updating the cart, matching AddToCart's
+    -- product-then-cart lock order.
+    SELECT @ProductID = ProductID
+    FROM ShoppingCart
+    WHERE CartID = @CartID AND CustomerID = @CustomerID;
+
+    IF @ProductID IS NULL
     BEGIN
-        DELETE FROM ShoppingCart WHERE CartID = @CartID AND CustomerID = @CustomerID;
-        SELECT @@ROWCOUNT AS RowsAffected;
+        SELECT 0 AS RowsAffected;
+        RETURN;
     END
-    ELSE
-    BEGIN
-        UPDATE ShoppingCart SET Quantity = @Quantity
-        WHERE CartID = @CartID AND CustomerID = @CustomerID;
-        SELECT @@ROWCOUNT AS RowsAffected;
-    END
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @StockQuantity = StockQuantity
+        FROM Products WITH (UPDLOCK, HOLDLOCK)
+        WHERE ProductID = @ProductID AND IsActive = 1;
+
+        IF @StockQuantity IS NULL
+            THROW 50002, 'This product is no longer available.', 1;
+
+        IF @Quantity > @StockQuantity
+            THROW 50003, 'The requested quantity is greater than the available stock.', 1;
+
+        UPDATE ShoppingCart
+        SET Quantity = @Quantity
+        WHERE CartID = @CartID AND CustomerID = @CustomerID AND ProductID = @ProductID;
+
+        DECLARE @RowsAffected INT = @@ROWCOUNT;
+        COMMIT TRANSACTION;
+        SELECT @RowsAffected AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
@@ -1098,7 +1167,7 @@ BEGIN
     SET NOCOUNT ON;
     SELECT 
         sc.CartID, sc.ProductID, sc.Quantity, sc.AddedDate,
-        p.ProductName, p.Description, p.Price, p.DiscountPercent, p.ImageUrl, p.StockQuantity,
+        p.ProductName, p.Description, p.Price, p.DiscountPercent, p.ImageUrl, p.StockQuantity, p.VendorID,
         c.CategoryName,
         vp.BusinessName AS VendorName,
         (p.Price * (1 - p.DiscountPercent/100) * sc.Quantity) AS ItemTotal
@@ -1118,10 +1187,10 @@ BEGIN
     SET NOCOUNT ON;
     SELECT 
         COUNT(DISTINCT p.VendorID) AS VendorCount,
-        COUNT(sc.CartID) AS ItemCount,
-        SUM(sc.Quantity) AS TotalQuantity,
-        SUM(p.Price * (1 - p.DiscountPercent/100) * sc.Quantity) AS SubTotal,
-        SUM(p.Price * (1 - p.DiscountPercent/100) * sc.Quantity * 0.10) AS EstimatedTax,
+        ISNULL(SUM(sc.Quantity), 0) AS ItemCount,
+        ISNULL(SUM(sc.Quantity), 0) AS TotalQuantity,
+        ISNULL(SUM(p.Price * (1 - p.DiscountPercent/100) * sc.Quantity), 0) AS SubTotal,
+        ISNULL(SUM(p.Price * (1 - p.DiscountPercent/100) * sc.Quantity * 0.10), 0) AS EstimatedTax,
         COUNT(DISTINCT p.VendorID) * 5.00 AS EstimatedShipping
     FROM ShoppingCart sc
     INNER JOIN Products p ON sc.ProductID = p.ProductID
@@ -1239,14 +1308,27 @@ CREATE PROCEDURE sp_AddOrderItem
     @DiscountAmount DECIMAL(18,2) = 0
 AS
 BEGIN
+    SET NOCOUNT ON;
+
+    IF @Quantity < 1
+        THROW 50001, 'Order quantity must be at least one.', 1;
+
+    -- Atomic stock update prevents concurrent orders from overselling a product.
+    UPDATE Products WITH (UPDLOCK, ROWLOCK)
+    SET StockQuantity = StockQuantity - @Quantity
+    WHERE ProductID = @ProductID
+      AND VendorID = @VendorID
+      AND IsActive = 1
+      AND StockQuantity >= @Quantity;
+
+    IF @@ROWCOUNT = 0
+        THROW 50004, 'One or more products no longer have enough stock. Review your cart and try again.', 1;
+
     DECLARE @TotalPrice DECIMAL(18,2) = (@UnitPrice * @Quantity) - @DiscountAmount;
-    
+
     INSERT INTO OrderItems (OrderID, ProductID, VendorID, Quantity, UnitPrice, DiscountAmount, TotalPrice)
     VALUES (@OrderID, @ProductID, @VendorID, @Quantity, @UnitPrice, @DiscountAmount, @TotalPrice);
-    
-    -- Update product stock
-    UPDATE Products SET StockQuantity = StockQuantity - @Quantity WHERE ProductID = @ProductID;
-    
+
     SELECT SCOPE_IDENTITY() AS OrderItemID;
 END;
 GO

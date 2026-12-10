@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
 using SellPoint.API.Models;
 using SellPoint.API.Services;
@@ -122,6 +123,14 @@ public async Task<IActionResult> GetOrderTracking(int id)
 
                 var orderId = await _databaseService.CreateOrder(userId, model);
                 return Ok(new { orderId, message = "Order placed successfully" });
+            }
+            catch (SqlException ex) when (ex.Number >= 50000)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
             }
             catch (Exception ex)
             {

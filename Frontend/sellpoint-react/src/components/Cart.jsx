@@ -1,7 +1,7 @@
 // src/components/Cart.jsx
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
     isLoggedIn,
     getCart,
@@ -19,6 +19,7 @@ function Cart() {
     const [cartItems, setCartItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [actionError, setActionError] = useState('');
     const [updating, setUpdating] = useState(false);
     const [cartSummary, setCartSummary] = useState({
         subtotal: 0,
@@ -33,24 +34,24 @@ function Cart() {
 
 
 
-    const fetchCart = useCallback(async () => {
-        setLoading(true);
+    const fetchCart = useCallback(async (showLoading = true) => {
+        if (showLoading) setLoading(true);
         setError('');
         try {
             const items = await getCart();
             setCartItems(items);
-            const subtotal = items.reduce((sum, item) => sum + item.itemTotal, 0);
+            const subtotal = Number(items.reduce((sum, item) => sum + Number(item.itemTotal || 0), 0).toFixed(2));
             const uniqueVendors = new Set(items.map(item => item.vendorId || item.vendorName));
-            const shipping = uniqueVendors.size * 5;
-            const tax = subtotal * 0.10;
-            const total = subtotal + shipping + tax;
-            const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+            const shipping = Number((uniqueVendors.size * 5).toFixed(2));
+            const tax = Number((subtotal * 0.10).toFixed(2));
+            const total = Number((subtotal + shipping + tax).toFixed(2));
+            const itemCount = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
             setCartSummary({ subtotal, shipping, tax, total, itemCount });
         } catch (err) {
             console.error('Failed to fetch cart', err);
             setError('Failed to load cart. Please try again.');
         } finally {
-            setLoading(false);
+            if (showLoading) setLoading(false);
         }
     }, []);
 
@@ -64,12 +65,13 @@ function Cart() {
             return;
         }
         setUpdating(true);
+        setActionError('');
         try {
             await updateQuantity(cartId, newQuantity);
-            await fetchCart();
+            await fetchCart(false);
         } catch (err) {
             console.error('Failed to update quantity', err);
-            alert('Failed to update quantity. Please try again.');
+            setActionError(err.response?.data?.message || err.message || 'Failed to update quantity. Please try again.');
         } finally {
             setUpdating(false);
         }
@@ -77,12 +79,13 @@ function Cart() {
 
     const handleRemoveItem = async (cartId) => {
         setUpdating(true);
+        setActionError('');
         try {
             await removeItem(cartId);
-            await fetchCart();
+            await fetchCart(false);
         } catch (err) {
             console.error('Failed to remove item', err);
-            alert('Failed to remove item. Please try again.');
+            setActionError(err.response?.data?.message || err.message || 'Failed to remove item. Please try again.');
         } finally {
             setUpdating(false);
         }
@@ -91,12 +94,13 @@ function Cart() {
     const handleClearCart = async () => {
         if (!window.confirm('Are you sure you want to clear your entire cart?')) return;
         setUpdating(true);
+        setActionError('');
         try {
             await clearCart();
-            await fetchCart();
+            await fetchCart(false);
         } catch (err) {
             console.error('Failed to clear cart', err);
-            alert('Failed to clear cart. Please try again.');
+            setActionError(err.response?.data?.message || err.message || 'Failed to clear cart. Please try again.');
         } finally {
             setUpdating(false);
         }
@@ -165,9 +169,15 @@ function Cart() {
                 )}
 
                 {error && (
-                    <div className={styles['cart-error']}>
+                    <div className={styles['cart-error']} role="alert">
                         <p>{error}</p>
-                        <button onClick={fetchCart}>Retry</button>
+                        <button type="button" onClick={() => fetchCart()}>Retry</button>
+                    </div>
+                )}
+                {actionError && (
+                    <div className={styles['cart-error']} role="alert">
+                        <p>{actionError}</p>
+                        <button type="button" onClick={() => setActionError('')} aria-label="Dismiss message">×</button>
                     </div>
                 )}
 
@@ -185,6 +195,9 @@ function Cart() {
                         <div className={styles['cart-items-section']}>
                             {Object.values(groupedItems).map((group, idx) => (
                                 <div key={idx} className={styles['vendor-group']}>
+                                    <div className={styles['vendor-header']}>
+                                        <h3>{group.vendorName || 'Marketplace seller'}</h3>
+                                    </div>
                                     <div className={styles['items-list']}>
                                         <div className={styles['items-header']}>
                                             <span className={styles['col-product']}>Product</span>
@@ -196,22 +209,20 @@ function Cart() {
                                         {group.items.map(item => (
                                             <div key={item.cartId} className={styles['cart-item']}>
                                                 <div className={styles['item-product']}>
-                                                    <div
+                                                    <Link
+                                                        to={`/product/${item.productId}`}
                                                         className={styles['item-image']}
-                                                        onClick={() => navigate(`/product/${item.productId}`)}
+                                                        aria-label={`View ${item.productName}`}
                                                     >
                                                         {item.imageUrl ? (
-                                                            <img src={item.imageUrl} alt={item.productName} />
+                                                            <img src={item.imageUrl} alt="" />
                                                         ) : (
                                                             <div className={styles['no-image']}>No Image</div>
                                                         )}
-                                                    </div>
+                                                    </Link>
                                                     <div className={styles['item-details']}>
-                                                        <h4
-                                                            className={styles['item-name']}
-                                                            onClick={() => navigate(`/product/${item.productId}`)}
-                                                        >
-                                                            {item.productName}
+                                                        <h4 className={styles['item-name']}>
+                                                            <Link to={`/product/${item.productId}`}>{item.productName}</Link>
                                                         </h4>
                                                         {item.categoryName && (
                                                             <p className={styles['item-category']}>{item.categoryName}</p>
@@ -220,20 +231,29 @@ function Cart() {
                                                     </div>
                                                 </div>
                                                 <div className={styles['item-price']}>
-                                                    ${item.price.toFixed(2)}
+                                                    <span className={Number(item.discountPercent || 0) > 0 ? styles['discounted-price'] : ''}>
+                                                        ${(Number(item.price || 0) * (1 - Number(item.discountPercent || 0) / 100)).toFixed(2)}
+                                                    </span>
+                                                    {Number(item.discountPercent || 0) > 0 && (
+                                                        <span className={styles['original-price']}>${Number(item.price || 0).toFixed(2)}</span>
+                                                    )}
                                                 </div>
                                                 <div className={styles['item-quantity']}>
                                                     <div className={styles['quantity-controls']}>
                                                         <button
+                                                            type="button"
                                                             onClick={() => handleUpdateQuantity(item.cartId, item.quantity - 1)}
                                                             disabled={updating}
+                                                            aria-label={`Decrease quantity of ${item.productName}`}
                                                         >
                                                             -
                                                         </button>
                                                         <span>{item.quantity}</span>
                                                         <button
+                                                            type="button"
                                                             onClick={() => handleUpdateQuantity(item.cartId, item.quantity + 1)}
-                                                            disabled={updating || item.quantity >= item.stockQuantity}
+                                                            disabled={updating || Number(item.stockQuantity || 0) <= 0 || item.quantity >= item.stockQuantity}
+                                                            aria-label={`Increase quantity of ${item.productName}`}
                                                         >
                                                             +
                                                         </button>
@@ -247,9 +267,12 @@ function Cart() {
                                                 </div>
                                                 <div className={styles['item-action']}>
                                                     <button
+                                                        type="button"
                                                         className={styles['remove-btn']}
                                                         onClick={() => handleRemoveItem(item.cartId)}
                                                         disabled={updating}
+                                                        aria-label={`Remove ${item.productName} from cart`}
+                                                        title="Remove item"
                                                     >
                                                         ✕
                                                     </button>
