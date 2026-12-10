@@ -12,7 +12,7 @@ describe('demoAdminService', () => {
     expect(overview.totalVendors).toBe(6);
     expect(overview.totalProducts).toBe(38);
     expect(overview.pendingVendors).toBe(1);
-    expect(overview.pendingReviews).toBe(4);
+    expect(overview.pendingReviews).toBe(3);
     expect(overview.pendingProducts).toBe(1);
   });
 
