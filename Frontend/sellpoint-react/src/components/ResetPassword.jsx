@@ -103,7 +103,7 @@ function ResetPassword() {
             <div className={styles['auth-container']}>
                 <div className={styles['auth-card']}>
                     <h2>Invalid Reset Link</h2>
-                    <div className={styles['error-message']}>{error}</div>
+                    <div className={styles['error-message']} role="alert">{error}</div>
                     <p className={styles['auth-link']}>
                         <Link to="/forgot-password">Request a new password reset</Link>
                     </p>
@@ -137,7 +137,7 @@ function ResetPassword() {
 
                 <form onSubmit={handleSubmit}>
                     <div className={styles['form-group']}>
-                        <label>New Password</label>
+                        <label htmlFor="newPassword">New Password</label>
                         <input
                             type="password"
                             name="newPassword"
@@ -150,7 +150,7 @@ function ResetPassword() {
                     </div>
 
                     <div className={styles['form-group']}>
-                        <label>Confirm New Password</label>
+                        <label htmlFor="confirmNewPassword">Confirm New Password</label>
                         <input
                             type="password"
                             name="confirmPassword"

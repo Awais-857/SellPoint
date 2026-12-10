@@ -52,11 +52,11 @@ function ForgotPassword() {
                     <>
                         <p>Enter your email address and we'll send you a link to reset your password.</p>
 
-                        {error && <div className={styles['error-message']}>{error}</div>}
+                        {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
                         <form onSubmit={handleSubmit}>
                             <div className={styles['form-group']}>
-                                <label>Email Address</label>
+                                <label htmlFor="forgotEmail">Email Address</label>
                                 <input
                                     type="email"
                                     value={email}

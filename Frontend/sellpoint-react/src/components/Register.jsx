@@ -130,7 +130,7 @@ if (formData.userType === 'Vendor') {
                 <h2>Create Account</h2>
                 <p>Join SellPoint marketplace</p>
 
-                {error && <div className={styles['error-message']}>{error}</div>}
+                {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
                 <form onSubmit={handleSubmit}>
                     {/* Basic Fields */}
@@ -226,7 +226,7 @@ if (formData.userType === 'Vendor') {
                     {/* Vendor Specific Fields */}
                     {formData.userType === 'Vendor' && (
                         <div className={styles['vendor-fields']}>
-                            <h3 style={{ margin: '20px 0 10px', color: '#4a5568' }}>Business Information</h3>
+                            <h3 className={styles['section-heading']}>Business Information</h3>
 
                             <div className={styles['form-group']}>
                                 <label>Business Name *</label>

@@ -75,11 +75,11 @@ function Login() {
                 <h2>Welcome Back</h2>
                 <p>Login to your SellPoint account</p>
 
-                {error && <div className={styles['error-message']}>{error}</div>}
+                {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
                 <form onSubmit={handleSubmit}>
                     <div className={styles['form-group']}>
-                        <label>Username or Email</label>
+                        <label htmlFor="usernameOrEmail">Username or Email</label>
                         <input
                             type="text"
                             name="usernameOrEmail"
@@ -91,7 +91,7 @@ function Login() {
                     </div>
 
                     <div className={styles['form-group']}>
-                        <label>Password</label>
+                        <label htmlFor="loginPassword">Password</label>
                         <input
                             type="password"
                             name="password"
