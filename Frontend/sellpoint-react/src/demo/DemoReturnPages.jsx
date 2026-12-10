@@ -9,6 +9,8 @@ import './demoReturn.css';
 import { AdminPage } from './DemoAdminPages';
 import { VendorPage } from './DemoVendorPages';
 import DemoCustomerHeader from './DemoCustomerHeader';
+import CustomerFooter from '../components/CustomerFooter';
+import DemoCustomerAccountNav from './DemoCustomerAccountNav';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -22,7 +24,7 @@ function ReturnPage({ role, title, description, children }) {
   if (role === 'Vendor') {
     return <VendorPage active="returns" eyebrow="RETURNS & REFUNDS" title={title} description={description}>{children}</VendorPage>;
   }
-  return <main className="demo-return-page"><ReturnHeader /><section className="demo-return-content"><p className="demo-return-eyebrow">RETURNS & REFUNDS</p><h1>{title}</h1><p className="demo-return-intro">{description}</p>{children}</section></main>;
+  return <main className="demo-return-page"><ReturnHeader /><section className="demo-return-content"><p className="demo-return-eyebrow">RETURNS & REFUNDS</p><h1>{title}</h1><p className="demo-return-intro">{description}</p><div className="demo-account-layout"><DemoCustomerAccountNav active="returns" /><div className="demo-account-main">{children}</div></div></section><CustomerFooter /></main>;
 }
 
 function Status({ value }) {
