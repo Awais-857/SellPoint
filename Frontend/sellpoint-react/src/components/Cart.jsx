@@ -223,10 +223,9 @@ function Cart() {
                                             <span className={styles['col-action']}></span>
                                         </div>
                                         {group.items.map(item => {
-                                            const stockQuantity = Number(item.stockQuantity);
-                                            const hasStockValue = Number.isFinite(stockQuantity);
-                                            const isOutOfStock = hasStockValue && stockQuantity <= 0;
-                                            const maximumReached = hasStockValue && stockQuantity > 0 && Number(item.quantity) >= stockQuantity;
+                                            const stockQuantity = Number(item.stockQuantity ?? 0);
+                                            const isOutOfStock = stockQuantity <= 0;
+                                            const maximumReached = stockQuantity > 0 && Number(item.quantity) >= stockQuantity;
 
                                             return (
                                                 <div key={item.cartId} className={styles['cart-item']}>
