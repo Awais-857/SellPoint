@@ -1263,7 +1263,9 @@ GO
 -- =============================================
 
 -- SP: Create Order
-CREATE PROCEDURE sp_CreateOrder
+-- Called inside DatabaseService.CreateOrder's transaction. Totals are calculated
+-- from locked database cart/product data before this procedure is invoked.
+CREATE OR ALTER PROCEDURE sp_CreateOrder
     @CustomerID INT,
     @AddressID INT,
     @PaymentMethod NVARCHAR(50),
@@ -1276,25 +1278,36 @@ CREATE PROCEDURE sp_CreateOrder
 AS
 BEGIN
     SET NOCOUNT ON;
-    BEGIN TRY
-        BEGIN TRANSACTION;
 
-        INSERT INTO Orders (CustomerID, AddressID, PaymentMethod, SubTotal, ShippingCost, TaxAmount, DiscountAmount, TotalAmount, Notes)
-        VALUES (@CustomerID, @AddressID, @PaymentMethod, @SubTotal, @ShippingCost, @TaxAmount, @DiscountAmount, @TotalAmount, @Notes);
+    IF @PaymentMethod <> 'CashOnDelivery'
+        THROW 50020, 'API checkout currently supports Cash on Delivery only.', 1;
 
-        DECLARE @OrderID INT = SCOPE_IDENTITY();
+    IF NOT EXISTS (
+        SELECT 1 FROM Users
+        WHERE UserID = @CustomerID AND UserType = 'Customer' AND IsActive = 1
+    )
+        THROW 50021, 'An active Customer account is required to place an order.', 1;
 
-        INSERT INTO OrderStatusHistory (OrderID, PreviousStatus, NewStatus, ChangedBy, Notes)
-        VALUES (@OrderID, NULL, 'Pending', @CustomerID, 'Order created');
+    IF NOT EXISTS (
+        SELECT 1 FROM Addresses
+        WHERE AddressID = @AddressID AND UserID = @CustomerID
+    )
+        THROW 50022, 'The selected delivery address is not available in your account.', 1;
 
-        SELECT @OrderID AS OrderID;
+    IF @SubTotal < 0 OR @ShippingCost < 0 OR @TaxAmount < 0 OR @DiscountAmount < 0
+       OR @TotalAmount < 0
+       OR ABS(@TotalAmount - (@SubTotal + @ShippingCost + @TaxAmount - @DiscountAmount)) > 0.01
+        THROW 50023, 'The order totals are invalid.', 1;
 
-        COMMIT TRANSACTION;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION;
-        THROW;
-    END CATCH
+    INSERT INTO Orders (CustomerID, AddressID, PaymentMethod, SubTotal, ShippingCost, TaxAmount, DiscountAmount, TotalAmount, Notes)
+    VALUES (@CustomerID, @AddressID, 'CashOnDelivery', @SubTotal, @ShippingCost, @TaxAmount, @DiscountAmount, @TotalAmount, @Notes);
+
+    DECLARE @OrderID INT = SCOPE_IDENTITY();
+
+    INSERT INTO OrderStatusHistory (OrderID, PreviousStatus, NewStatus, ChangedBy, Notes)
+    VALUES (@OrderID, NULL, 'Pending', @CustomerID, 'Order created');
+
+    SELECT @OrderID AS OrderID;
 END;
 GO
 
