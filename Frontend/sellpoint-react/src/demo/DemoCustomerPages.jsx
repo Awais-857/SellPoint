@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { catalogService } from '../services/catalogService';
 import { useDemo } from './DemoProvider';
 import { addToCart, clearCart, getCart } from '../services/cartHelper';
 import { addDemoDispute, buildDemoOrder, calculateDemoCartSummary, cancelDemoOrder } from './demoOrderService';
@@ -18,6 +19,10 @@ function DemoHeader() { return <DemoCustomerHeader />; }
 
 export function DemoCheckout() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const buyNowProductId = Number(searchParams.get('buyNow')) || 0;
+  const buyNowQuantity = Math.max(1, Math.min(99, Number(searchParams.get('quantity')) || 1));
+  const buyNowVariantId = Number(searchParams.get('variantId')) || null;
   const { session, demoState, updateDemoState } = useDemo();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,8 +37,38 @@ export function DemoCheckout() {
   const selectedAddress = addresses.find(item => item.addressId === Number(selectedAddressId)) || addresses.find(item => item.isDefault) || addresses[0] || null;
 
   useEffect(() => {
-    getCart().then(setItems).catch(() => setError('Unable to load your demo cart.')).finally(() => setLoading(false));
-  }, []);
+    let active = true;
+    const load = async () => {
+      try {
+        if (buyNowProductId) {
+          const product = await catalogService.getProductById(buyNowProductId);
+          if (!product) throw new Error('This product is no longer available.');
+          const variant = buyNowVariantId ? product.variants?.find(item => Number(item.variantId) === buyNowVariantId) : null;
+          const availableStock = Number(variant?.stockQuantity ?? product.stockQuantity ?? 0);
+          if (buyNowQuantity > availableStock) throw new Error('The requested quantity is no longer available.');
+          if (Array.isArray(product.variants) && product.variants.length && !variant) throw new Error('Please choose an available product option again.');
+          const basePrice = Number(variant?.price ?? product.price);
+          const unitPrice = basePrice * (1 - Number(product.discountPercent || 0) / 100);
+          const item = {
+            cartId: variant ? `${product.productId}:${variant.variantId}` : product.productId,
+            productId: product.productId, productName: product.productName, price: basePrice,
+            discountPercent: Number(product.discountPercent || 0), imageUrl: product.imageUrl || null,
+            quantity: buyNowQuantity, vendorName: product.businessName, vendorId: product.vendorId,
+            stockQuantity: availableStock, variantId: variant?.variantId ?? null,
+            variantName: variant?.variantName ?? null, variantOptions: variant?.options ?? null,
+            itemTotal: Number((unitPrice * buyNowQuantity).toFixed(2))
+          };
+          if (active) setItems([item]);
+        } else {
+          const cart = await getCart();
+          if (active) setItems(cart);
+        }
+      } catch (err) { if (active) setError(err.message || 'Unable to load your demo checkout.'); }
+      finally { if (active) setLoading(false); }
+    };
+    load();
+    return () => { active = false; };
+  }, [buyNowProductId, buyNowQuantity, buyNowVariantId]);
 
   const couponValidation = appliedCoupon ? validateDemoCoupon(demoState, appliedCoupon, session.userId, items.reduce((sum, item) => sum + Number(item.itemTotal || 0), 0)) : null;
   const summary = useMemo(() => calculateDemoCartSummary(items, couponValidation?.valid ? couponValidation.discountAmount : 0), [items, couponValidation?.valid, couponValidation?.discountAmount]);
@@ -59,7 +94,7 @@ export function DemoCheckout() {
         createdOrder = result.order;
         return result.nextState;
       });
-      clearCart();
+      if (!buyNowProductId) clearCart();
       navigate(`/order-confirmation/${createdOrder.orderId}`);
     } catch (err) {
       setError(err.message || 'Unable to place this demo order.');
@@ -69,13 +104,13 @@ export function DemoCheckout() {
   };
 
   if (loading) return <main className="demo-shop-page"><DemoHeader /><p className="demo-shop-loading">Loading checkout…</p></main>;
-  if (!items.length) return <Navigate to="/cart" replace />;
+  if (!items.length && !error) return <Navigate to="/cart" replace />;
 
   return (
     <main className="demo-shop-page">
-      <DemoHeader backLabel="Back to cart" backTo="/cart" />
+      <DemoHeader backLabel={buyNowProductId ? "Back to product" : "Back to cart"} backTo={buyNowProductId ? `/product/${buyNowProductId}` : "/cart"} />
       <section className="demo-shop-content">
-        <p className="demo-shop-eyebrow">DEMO CHECKOUT</p>
+        <p className="demo-shop-eyebrow">{buyNowProductId ? "BUY NOW · DEMO CHECKOUT" : "DEMO CHECKOUT"}</p>
         <h1>Complete your order</h1>
         <p className="demo-shop-muted">This is a simulated checkout. No real payment is collected and no order is sent to a server.</p>
         {error && <div className="demo-shop-error" role="alert">{error}</div>}

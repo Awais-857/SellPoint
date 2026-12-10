@@ -583,6 +583,27 @@ namespace SellPoint.API.Services
     }
 }
 
+        public async Task<int> CreateBuyNowOrder(int customerId, BuyNowOrderModel model)
+        {
+            if (model.ProductId <= 0) throw new InvalidOperationException("Choose a valid product.");
+            if (model.AddressId <= 0) throw new InvalidOperationException("Choose a delivery address.");
+            if (model.Quantity < 1 || model.Quantity > 99) throw new InvalidOperationException("Choose a quantity between 1 and 99.");
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("sp_CreateBuyNowOrder", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                cmd.Parameters.Add("@AddressID", SqlDbType.Int).Value = model.AddressId;
+                cmd.Parameters.Add("@ProductID", SqlDbType.Int).Value = model.ProductId;
+                cmd.Parameters.Add("@Quantity", SqlDbType.Int).Value = model.Quantity;
+                cmd.Parameters.Add("@PaymentMethod", SqlDbType.NVarChar, 50).Value = model.PaymentMethod ?? "CashOnDelivery";
+                cmd.Parameters.Add("@Notes", SqlDbType.NVarChar, 500).Value = (object?)model.Notes ?? DBNull.Value;
+                await conn.OpenAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
+            }
+        }
+
 // Helper method to get vendor ID for a product
 private async Task<int> GetProductVendorId(int productId, SqlConnection conn, SqlTransaction transaction)
 {

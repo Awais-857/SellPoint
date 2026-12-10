@@ -138,6 +138,31 @@ public async Task<IActionResult> GetOrderTracking(int id)
             }
         }
 
+        [HttpPost("buy-now")]
+        public async Task<IActionResult> BuyNow([FromBody] BuyNowOrderModel model)
+        {
+            var userId = await GetCurrentUserId();
+            if (userId == 0) return Unauthorized();
+            if (User.FindFirst("userType")?.Value != "Customer") return Forbid();
+            try
+            {
+                var orderId = await _databaseService.CreateBuyNowOrder(userId, model);
+                return Ok(new { orderId, message = "Order placed successfully" });
+            }
+            catch (SqlException ex) when (ex.Number >= 50000)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to place this order." });
+            }
+        }
+
         [HttpPut("{id}/cancel")]
         public async Task<IActionResult> CancelOrder(int id)
         {

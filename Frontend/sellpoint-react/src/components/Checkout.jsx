@@ -1,6 +1,7 @@
 // src/components/Checkout.jsx
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { catalogService } from '../services/catalogService';
 import api from '../services/api';
 import styles from './Checkout.module.css';
 import CustomerHeader from './CustomerHeader';
@@ -8,6 +9,9 @@ import CustomerFooter from './CustomerFooter';
 
 function Checkout() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const buyNowProductId = Number(searchParams.get('buyNow')) || 0;
+    const buyNowQuantity = Math.max(1, Math.min(99, Number(searchParams.get('quantity')) || 1));
     const [cartItems, setCartItems] = useState([]);
     const [addresses, setAddresses] = useState([]);
     const [selectedAddressId, setSelectedAddressId] = useState('');
@@ -52,29 +56,34 @@ function Checkout() {
     setError('');
 
     try {
-        // Fetch cart items
-        const cartResponse = await api.get('/cart');
-        const items = cartResponse.data.items || [];
-
-        if (items.length === 0) {
-            navigate('/cart');
-            return;
+        if (buyNowProductId) {
+            const product = await catalogService.getProductById(buyNowProductId);
+            if (!product || Number(product.stockQuantity) < buyNowQuantity) throw new Error('This product is no longer available in the requested quantity.');
+            const unitPrice = Number(product.price) * (1 - Number(product.discountPercent || 0) / 100);
+            const item = {
+                cartId: product.productId, productId: product.productId, productName: product.productName,
+                price: Number(product.price), discountPercent: Number(product.discountPercent || 0),
+                imageUrl: product.imageUrl || null, quantity: buyNowQuantity, vendorName: product.businessName,
+                vendorId: product.vendorId, stockQuantity: product.stockQuantity,
+                itemTotal: Number((unitPrice * buyNowQuantity).toFixed(2))
+            };
+            setCartItems([item]);
+            const subtotal = item.itemTotal, shipping = 5, tax = Number((subtotal * 0.1).toFixed(2));
+            setCartSummary({ subtotal, shipping, tax, total: Number((subtotal + shipping + tax).toFixed(2)), itemCount: buyNowQuantity, vendorCount: 1 });
+        } else {
+            const cartResponse = await api.get('/cart');
+            const items = cartResponse.data.items || [];
+            if (items.length === 0) { navigate('/cart'); return; }
+            setCartItems(items);
+            const summaryResponse = await api.get('/cart/summary');
+            const summary = summaryResponse.data;
+            setCartSummary({
+                subtotal: summary.subtotal || 0, shipping: summary.estimatedShipping || 0,
+                tax: summary.estimatedTax || 0,
+                total: (summary.subtotal || 0) + (summary.estimatedShipping || 0) + (summary.estimatedTax || 0),
+                itemCount: summary.itemCount || 0, vendorCount: summary.vendorCount || 0
+            });
         }
-
-        setCartItems(items);
-
-        // Fetch cart summary - map backend fields to frontend expectations
-        const summaryResponse = await api.get('/cart/summary');
-        const summary = summaryResponse.data;
-        
-        setCartSummary({
-            subtotal: summary.subtotal || 0,
-            shipping: summary.estimatedShipping || 0,
-            tax: summary.estimatedTax || 0,
-            total: (summary.subtotal || 0) + (summary.estimatedShipping || 0) + (summary.estimatedTax || 0),
-            itemCount: summary.itemCount || 0,
-            vendorCount: summary.vendorCount || 0
-        });
 
         // Fetch user addresses
         const addressResponse = await api.get('/addresses');
@@ -92,7 +101,7 @@ function Checkout() {
     } finally {
         setLoading(false);
     }
-}, [navigate]);
+}, [navigate, buyNowProductId, buyNowQuantity]);
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -220,11 +229,13 @@ function Checkout() {
                 notes: ''
             };
 
-            const response = await api.post('/orders', orderData);
+            const response = buyNowProductId
+                ? await api.post('/orders/buy-now', { addressId: selectedAddressId, productId: buyNowProductId, quantity: buyNowQuantity, paymentMethod: orderData.paymentMethod, notes: orderData.notes })
+                : await api.post('/orders', orderData);
             const orderId = response.data.orderId;
 
             // Clear cart after successful order
-            await api.delete('/cart/clear');
+            if (!buyNowProductId) await api.delete('/cart/clear');
 
             alert('Order placed successfully!');
             navigate(`/order-confirmation/${orderId}`);
@@ -266,7 +277,7 @@ function Checkout() {
             {/* Checkout progress */}
             <div className={styles['checkout-header']}>
                 <div className={styles['header-steps']}>
-                    <span className={`${styles['step']} ${styles['completed']}`}>Cart</span>
+                    <span className={`${styles['step']} ${styles['completed']}`}>{buyNowProductId ? 'Product' : 'Cart'}</span>
                     <span className={styles['step-separator']}>→</span>
                     <span className={`${styles['step']} ${styles['active']}`}>Checkout</span>
                     <span className={styles['step-separator']}>→</span>

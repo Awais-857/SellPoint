@@ -36,6 +36,15 @@ namespace SellPoint.API.Models
         public string? Notes { get; set; }
     }
 
+    public class BuyNowOrderModel
+    {
+        public int AddressId { get; set; }
+        public int ProductId { get; set; }
+        public int Quantity { get; set; } = 1;
+        public string PaymentMethod { get; set; } = "CashOnDelivery";
+        public string? Notes { get; set; }
+    }
+
     public class CreateProductModel
     {
         public int CategoryId { get; set; }

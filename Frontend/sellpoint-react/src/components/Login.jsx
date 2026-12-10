@@ -2,7 +2,7 @@
 // This is the Login Form page
 
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import styles from './Auth.module.css';
 import { mergeGuestCartToServer } from '../services/cartHelper';
@@ -17,6 +17,7 @@ function Login() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleChange = (e) => {
         setFormData({
@@ -42,18 +43,20 @@ function Login() {
             localStorage.setItem('userType', response.data.userType);
             
             // Merge any guest cart items into the user's server cart
-            await mergeGuestCartToServer();
+            const returnTo = typeof location.state?.from === 'string' ? location.state.from : '';
+            const isBuyNowReturn = returnTo.startsWith('/checkout?buyNow=');
+            if (!isBuyNowReturn) await mergeGuestCartToServer();
 
             // Redirect based on user type
             switch (response.data.userType) {
                 case 'Admin':
-                    navigate('/admin-dashboard');
+                    navigate('/admin-dashboard', { replace: true });
                     break;
                 case 'Vendor':
-                    navigate('/vendor-dashboard');
+                    navigate('/vendor-dashboard', { replace: true });
                     break;
                 default:
-                    navigate('/customer-dashboard');
+                    navigate(returnTo.startsWith('/') && returnTo.startsWith('/checkout') ? returnTo : '/customer-dashboard', { replace: true });
             }
         } catch (err) {
             if (err.response) {
