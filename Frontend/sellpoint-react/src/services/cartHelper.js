@@ -88,16 +88,21 @@ export const addToCart = async (product, quantity = 1, selectedVariant = null) =
             variant = product.variants.find(item => Number(item.variantId) === Number(selectedVariant?.variantId));
             if (!variant) throw new Error('Please select a product option.');
         }
-        const availableStock = Number(variant?.stockQuantity ?? product.stockQuantity);
-        if (availableStock <= 0) throw new Error('This product option is currently out of stock.');
-        if (!Number.isInteger(quantity) || quantity < 1) {
-            throw new Error('Choose a valid quantity.');
-        }
+    }
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+        throw new Error('Choose a valid quantity.');
+    }
+
+    // Guest carts are local in both modes. Logged-in API carts are checked by SQL Server.
+    if (!isLoggedIn()) {
+        const availableStock = Number(variant?.stockQuantity ?? product?.stockQuantity ?? 999);
+        if (availableStock <= 0) throw new Error('This product is currently out of stock.');
         const cartId = variant ? `${product.productId}:${variant.variantId}` : product.productId;
         const existingItem = readGuestCart().find(item => item.cartId === cartId || (!variant && item.productId === product.productId && !item.variantId));
-        const requestedQuantity = (existingItem?.quantity || 0) + quantity;
+        const requestedQuantity = Number(existingItem?.quantity || 0) + quantity;
         if (requestedQuantity > availableStock) {
-            throw new Error(`Only ${availableStock} unit(s) are available for this option.`);
+            throw new Error(`Only ${availableStock} unit(s) are available.`);
         }
     }
 
@@ -136,8 +141,9 @@ export const updateQuantity = async (cartIdOrProductId, newQuantity) => {
     } else {
         const item = items.find(i => i.cartId === cartIdOrProductId || i.productId === cartIdOrProductId);
         if (item) {
-            if (Number(item.stockQuantity) > 0 && newQuantity > Number(item.stockQuantity)) {
-                throw new Error(`Only ${item.stockQuantity} unit(s) are available for this option.`);
+            const availableStock = Number(item.stockQuantity ?? 0);
+            if (newQuantity > availableStock) {
+                throw new Error(`Only ${availableStock} unit(s) are available.`);
             }
             item.quantity = newQuantity;
             recalcItem(item);
