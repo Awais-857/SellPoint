@@ -43,7 +43,6 @@ function Checkout() {
     // API Mode currently supports Cash on Delivery until a payment gateway is integrated.
 
 
-
     const fetchCheckoutData = useCallback(async () => {
     setLoading(true);
     setError('');
