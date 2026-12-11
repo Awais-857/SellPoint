@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import CustomerHeader from '../components/CustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
 import CustomerDashboardView from '../components/CustomerDashboardView';
 import { useDemo } from './DemoProvider';
@@ -25,6 +24,7 @@ export function DemoCustomerDashboard() {
     recentOrders={orders.slice(0, 5)}
     header={<DemoCustomerHeader />}
     footer={<CustomerFooter />}
+    profilePath="/customer/profile"
   />;
 }
 
