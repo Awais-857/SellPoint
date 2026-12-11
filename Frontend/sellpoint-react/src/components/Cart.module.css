@@ -1,15 +1,26 @@
 /* Customer Cart — shared light/dark theme and responsive layout. */
 
 .cart-container {
+  display: flex;
   min-height: 100vh;
+  flex-direction: column;
   background: var(--sp-bg);
   color: var(--sp-text);
 }
 
 .cart-main {
+  width: 100%;
   max-width: 1240px;
+  flex: 1;
   margin: 0 auto;
   padding: 32px 24px 56px;
+  box-sizing: border-box;
+}
+
+.cart-main-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cart-main h2 {
