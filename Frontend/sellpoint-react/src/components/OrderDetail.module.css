@@ -719,3 +719,30 @@
 .dispute-form button:last-of-type:hover {
     background: #cbd5e0;
 }
+
+/* Customer order details — shared storefront theme and page layout. */
+.order-detail-container{display:flex;min-height:100vh;flex-direction:column;background:var(--sp-bg);color:var(--sp-text)}
+.order-detail-header{display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:10px max(20px,calc((100vw - 1160px)/2));background:var(--sp-bg);border-bottom:1px solid var(--sp-border);box-shadow:none}
+.order-detail-header h1{display:none}
+.order-detail-header .header-links{display:flex;gap:18px;flex-wrap:wrap}
+.order-detail-header .header-links span{margin:0;color:var(--sp-color-primary);cursor:pointer;font-size:13px;font-weight:650}
+.order-detail-main{width:min(100% - 40px,1160px);flex:1;margin:0 auto;padding:30px 0 54px;box-sizing:border-box}
+.order-detail-toolbar{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.order-detail-toolbar button{padding:0;border:0;background:transparent;color:var(--sp-color-primary);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.order-detail-toolbar button:focus-visible{outline:2px solid var(--sp-color-primary);outline-offset:3px}
+.page-title h2{color:var(--sp-text)}
+.page-title p{color:var(--sp-text-muted)}
+.status-timeline,.info-card,.items-section,.summary-card,.help-section,.dispute-form{border:1px solid var(--sp-border);background:var(--sp-surface);color:var(--sp-text);box-shadow:var(--sp-shadow-sm,0 2px 10px rgba(15,23,42,.04))}
+.info-card h3,.items-section h3,.summary-card h3,.help-section h4{color:var(--sp-text)}
+.info-row,.address-details p,.summary-row,.help-contacts span{color:var(--sp-text-muted)}
+.items-header{background:var(--sp-surface-muted);color:var(--sp-text-muted)}
+.order-item-row{border-color:var(--sp-border)}
+.item-name{color:var(--sp-text)}
+.item-vendor,.item-sku{color:var(--sp-text-muted)}
+.col-total,.summary-row.total{color:var(--sp-text)}
+.summary-divider{background:var(--sp-border)}
+.help-section p{color:var(--sp-text-muted)}
+.order-detail-container .loading-state,.order-detail-container .error-state{color:var(--sp-text-muted)}
+.order-detail-container .error-state p[role="alert"]{color:var(--sp-danger)}
+@media(max-width:768px){.order-detail-main{width:min(100% - 28px,1160px);padding:24px 0 40px}.order-detail-header{justify-content:flex-start;padding:12px 14px}.order-detail-header .header-links{gap:12px}.action-buttons-section{gap:10px}}
+@media(prefers-reduced-motion:reduce){.order-detail-container *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
