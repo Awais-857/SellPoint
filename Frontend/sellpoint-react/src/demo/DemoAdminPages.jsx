@@ -9,6 +9,7 @@ import {
 import './demoAdmin.css';
 import { DemoDashboardChrome } from './DemoDashboardChrome';
 import { PageHeading, Card } from '../components/common/ui';
+import AdminDashboardView from '../components/AdminDashboardView';
 import { Store, Package, Tags, ClipboardList, CreditCard, Scale, Star, ChartLine, RotateCcw } from 'lucide-react';
 import { recordDemoCashCollection } from './demoPaymentService';
 import { saveDemoCoupon, toggleDemoCouponActive } from './demoCouponService';
@@ -21,8 +22,8 @@ function AdminHeader({ active }) {
 }
 
 function useAdminState() {
-  const { demoState, updateDemoState } = useDemo();
-  return { demoState, updateDemoState };
+  const { demoState, updateDemoState, session } = useDemo();
+  return { demoState, updateDemoState, session };
 }
 
 export function AdminPage({ active, eyebrow, title, description, children, className = '' }) {
@@ -34,34 +35,38 @@ function StatCards({ items }) {
 }
 
 export function DemoAdminDashboard() {
-  const navigate = useNavigate();
-  const { demoState } = useAdminState();
+  const { demoState, session } = useAdminState();
   const stats = getAdminOverview(demoState);
-  const actions = [
-    ['Vendors','Approve applications and manage seller accounts','/admin/vendors',Store],
-    ['Products','Review vendor product submissions','/admin/products',Package],
-    ['Categories','Organize the marketplace catalogue','/admin/categories',Tags],
-    ['Orders','Monitor all marketplace orders','/admin/orders',ClipboardList],
-    ['Payments','Review payment records and simulated refunds','/admin/payments',CreditCard],
-    ['Disputes','Review and record dispute decisions','/admin/disputes',Scale],
-    ['Reviews','Moderate customer product reviews','/admin/reviews',Star],
-    ['Reports','Explore marketplace sales and trends','/admin/reports',ChartLine],
-    ['Returns','Review escalated customer return requests','/admin/returns',RotateCcw]
+  const cards = [
+    { label: 'Customers', value: stats.totalCustomers.toLocaleString(), detail: 'Demo customer accounts', icon: 'users' },
+    { label: 'Vendors', value: stats.totalVendors.toLocaleString(), detail: `${stats.approvedVendors} approved · ${stats.pendingVendors} pending`, icon: 'store' },
+    { label: 'Products', value: stats.totalProducts.toLocaleString(), detail: `${stats.activeProducts} active · ${stats.pendingProducts} pending approval`, icon: 'package' },
+    { label: 'Orders', value: stats.totalOrders.toLocaleString(), detail: `${stats.pendingOrders} pending or processing`, icon: 'orders' },
+    { label: 'Marketplace sales', value: money(stats.totalRevenue), detail: 'Excludes cancelled and refunded orders', icon: 'reports' },
+    { label: 'Open disputes', value: stats.openDisputes.toLocaleString(), detail: 'Need admin attention', icon: 'disputes' },
+    { label: 'Pending reviews', value: stats.pendingReviews.toLocaleString(), detail: 'Awaiting moderation', icon: 'reviews' },
+    { label: 'Pending vendors', value: stats.pendingVendors.toLocaleString(), detail: 'Awaiting approval', icon: 'store' }
   ];
-  return <AdminPage className="demo-admin-dashboard" active="dashboard" eyebrow="MARKETPLACE CONTROL CENTRE" title="Admin dashboard" description="A marketplace-wide overview using fictional SellPoint demo data.">
-    <StatCards items={[
-      ['Customers',stats.totalCustomers,'Demo customer accounts'],
-      ['Vendors',stats.totalVendors,`${stats.approvedVendors} approved · ${stats.pendingVendors} pending`],
-      ['Products',stats.totalProducts,`${stats.activeProducts} active · ${stats.pendingProducts} pending approval`],
-      ['Orders',stats.totalOrders,`${stats.pendingOrders} pending or processing`],
-      ['Marketplace sales',money(stats.totalRevenue),'Excludes cancelled and refunded orders'],
-      ['Open disputes',stats.openDisputes,'Need admin attention'],
-      ['Pending reviews',stats.pendingReviews,'Awaiting moderation'],
-      ['Pending vendors',stats.pendingVendors,'Awaiting approval']
-    ]}/>
-    <div className="demo-admin-section-heading"><h2>Administration</h2><p>Choose an area to manage the demo marketplace.</p></div>
-    <div className="demo-admin-action-grid demo-dashboard-action-grid">{actions.map(([label,desc,path,Icon]) => <button className="sp-dashboard-action" key={path} onClick={() => navigate(path)}><span className="sp-dashboard-action-icon"><Icon size={21} strokeWidth={1.8}/></span><strong>{label}</strong><small>{desc}</small></button>)}</div>
-  </AdminPage>;
+  const actions = [
+    { title: 'Vendor management', description: 'Approve applications and manage seller accounts.', path: '/admin/vendors', icon: 'users' },
+    { title: 'Product moderation', description: 'Review vendor product submissions.', path: '/admin/products', icon: 'package' },
+    { title: 'Category management', description: 'Organise the marketplace catalogue.', path: '/admin/categories', icon: 'tags' },
+    { title: 'Order management', description: 'Monitor all marketplace orders.', path: '/admin/orders', icon: 'orders' },
+    { title: 'Payments', description: 'Review payment records and simulated refunds.', path: '/admin/payments', icon: 'payments' },
+    { title: 'Disputes', description: 'Review and record dispute decisions.', path: '/admin/disputes', icon: 'disputes' },
+    { title: 'Review moderation', description: 'Moderate customer product reviews.', path: '/admin/reviews', icon: 'reviews' },
+    { title: 'Sales reports', description: 'Explore marketplace sales and trends.', path: '/admin/reports', icon: 'reports' },
+    { title: 'Returns', description: 'Review escalated customer return requests.', path: '/admin/returns', icon: 'returns' }
+  ];
+  return (
+    <AdminDashboardView
+      displayName={session?.displayName || 'Marketplace admin'}
+      stats={cards}
+      actions={actions}
+      description="A marketplace-wide overview using fictional SellPoint demo data."
+      header={<AdminHeader active="dashboard" />}
+    />
+  );
 }
 
 export function DemoAdminVendors() {
