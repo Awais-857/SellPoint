@@ -50,7 +50,7 @@ export default function AdminDashboardView({
         {loading ? (
           <div className={styles.message} role="status">Loading marketplace overview…</div>
         ) : error ? (
-          <div className={styles.error} role="alert}>
+          <div className={styles.error} role="alert">
             <p>{error}</p>
             <button type="button" onClick={onRetry}>Try again</button>
           </div>
