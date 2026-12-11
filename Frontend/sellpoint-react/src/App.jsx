@@ -37,6 +37,7 @@ import { DemoProvider, useDemo } from './demo/DemoProvider';
 import { DemoPortal } from './demo/DemoPortal';
 import { DemoWishlistPage } from './demo/DemoWishlistPages';
 import { DemoCustomerProfilePage, DemoCustomerAddressesPage } from './demo/DemoCustomerAccountPages';
+import { DemoCustomerDashboard } from './demo/DemoCustomerDashboard';
 import { DemoCustomerReviewsPage, DemoReviewForm, DemoVendorReviewsPage } from './demo/DemoReviewPages';
 import { DemoCustomerReturns, DemoVendorReturns, DemoAdminReturns } from './demo/DemoReturnPages';
 import { DemoPublicStoresPage, DemoPublicStorePage, DemoVendorStoreProfile } from './demo/DemoStorePages';
@@ -120,6 +121,7 @@ function App() {
               <Route path="/contact" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
               <Route path="/privacy" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
               <Route path="/terms" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
+              <Route path="/customer-dashboard" element={<DemoCustomerRoute><DemoCustomerDashboard /></DemoCustomerRoute>} />
               <Route path="/customer/profile" element={<DemoCustomerRoute><DemoCustomerProfilePage /></DemoCustomerRoute>} />
               <Route path="/customer/addresses" element={<DemoCustomerRoute><DemoCustomerAddressesPage /></DemoCustomerRoute>} />
               <Route path="/customer/reviews" element={<DemoCustomerRoute><DemoCustomerReviewsPage /></DemoCustomerRoute>} />
