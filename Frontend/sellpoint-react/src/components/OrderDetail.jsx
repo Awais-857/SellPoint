@@ -6,6 +6,7 @@ import styles from './OrderDetail.module.css';
 import CustomerHeader from './CustomerHeader';
 import CustomerFooter from './CustomerFooter';
 import CustomerAccountLayout from './CustomerAccountLayout';
+import CustomerInlineReviewForm from './CustomerInlineReviewForm';
 
 function OrderDetail() {
     const { id } = useParams();
@@ -387,21 +388,17 @@ function OrderDetail() {
                                             </button>
                                         )}
                                         {reviewingItemId === item.orderItemId && (
-                                            <form className={styles['inline-review-form']} onSubmit={event => { event.preventDefault(); handleSubmitReview(item.productId, item.orderItemId); }}>
-                                                <fieldset className={styles['inline-review-stars']}>
-                                                    <legend>Rating</legend>
-                                                    {[1, 2, 3, 4, 5].map(value => (
-                                                        <button key={value} type="button" aria-label={`Rate ${value} out of 5 stars`} aria-pressed={reviewRating === value} onClick={() => setReviewRating(value)}>{value <= reviewRating ? '★' : '☆'}</button>
-                                                    ))}
-                                                </fieldset>
-                                                <label>Comment
-                                                    <textarea value={reviewComment} onChange={event => setReviewComment(event.target.value)} maxLength={1000} rows={3} placeholder="Share your experience" />
-                                                </label>
-                                                <button type="submit" disabled={submittingReview}>{submittingReview ? 'Submitting…' : 'Submit review'}</button>
-                                                <button type="button" onClick={() => setReviewingItemId(null)}>Cancel</button>
-                                            </form>
+                                            <CustomerInlineReviewForm
+                                                rating={reviewRating}
+                                                onRatingChange={setReviewRating}
+                                                comment={reviewComment}
+                                                onCommentChange={setReviewComment}
+                                                onSubmit={event => { event.preventDefault(); handleSubmitReview(item.productId, item.orderItemId); }}
+                                                onCancel={() => setReviewingItemId(null)}
+                                                submitting={submittingReview}
+                                                feedback={reviewFeedbackItemId === item.orderItemId ? reviewFeedback : ''}
+                                            />
                                         )}
-                                        {reviewFeedback && reviewFeedbackItemId === item.orderItemId && <p className={styles['review-feedback']} role="status">{reviewFeedback}</p>}
                                     </div>
                                 </div>
                             ))}
