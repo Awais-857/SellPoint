@@ -1,5 +1,6 @@
 import React from 'react';
 import CustomerAccountNav from './CustomerAccountNav';
+import styles from './CustomerAccountLayout.module.css';
 
 /**
  * Shared account-page layout used by API and Demo customer experiences.
@@ -7,9 +8,9 @@ import CustomerAccountNav from './CustomerAccountNav';
  */
 export default function CustomerAccountLayout({ active = 'orders', children, className = '' }) {
   return (
-    <div className={`sp-customer-account-layout ${className}`.trim()}>
+    <div className={`${styles.layout} ${className}`.trim()}>
       <CustomerAccountNav active={active} />
-      <div className="sp-customer-account-main">{children}</div>
+      <div className={styles.main}>{children}</div>
     </div>
   );
 }
