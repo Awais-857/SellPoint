@@ -29,7 +29,8 @@
 .demo-dashboard-overlay{display:none}
 .demo-vendor-page,.demo-admin-page{box-sizing:border-box;padding-top:72px;padding-left:var(--sp-sidebar-expanded-width);transition:padding-left var(--sp-transition-normal)}
 .demo-vendor-page:has(.demo-dashboard-chrome.is-collapsed),.demo-admin-page:has(.demo-dashboard-chrome.is-collapsed){padding-left:var(--sp-sidebar-collapsed-width)}
-
+.vendor-dashboard-page:has(.demo-dashboard-chrome){padding-top:72px;padding-left:var(--sp-sidebar-expanded-width);transition:padding-left var(--sp-transition-normal)}
+.vendor-dashboard-page:has(.demo-dashboard-chrome.is-collapsed){padding-left:var(--sp-sidebar-collapsed-width)}
 @media(max-width:760px){
  .demo-dashboard-topbar{left:0!important;padding:0 13px;gap:9px}
  .demo-dashboard-menu{display:flex;flex:0 0 auto}
@@ -48,51 +49,7 @@
  .demo-dashboard-collapse{display:none}
  .demo-dashboard-overlay{position:fixed;z-index:41;inset:0;display:block;border:0;background:var(--sp-overlay)}
  .demo-vendor-page,.demo-admin-page,.demo-vendor-page:has(.demo-dashboard-chrome.is-collapsed),.demo-admin-page:has(.demo-dashboard-chrome.is-collapsed){padding-left:0;padding-top:72px}
-}
-
-
-/* Keep dashboard content and data tables within narrow viewports. */
-@media (max-width: 760px) {
-  .demo-vendor-page,
-  .demo-admin-page {
-    width: 100%;
-    min-width: 0;
-    overflow-x: clip;
-  }
-
-  .demo-vendor-content,
-  .demo-admin-content {
-    box-sizing: border-box;
-    width: calc(100% - 26px);
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .demo-vendor-table-wrap,
-  .demo-admin-table-wrap {
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .demo-admin-report-toolbar,
-  .demo-admin-report-columns,
-  .demo-vendor-form-grid,
-  .demo-vendor-stock-grid {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .demo-admin-report-toolbar > label {
-    min-width: 0;
-    flex-wrap: wrap;
-  }
-
-  .demo-admin-report-toolbar input {
-    box-sizing: border-box;
-    max-width: 100%;
-    min-width: 0;
-  }
+ .vendor-dashboard-page:has(.demo-dashboard-chrome),.vendor-dashboard-page:has(.demo-dashboard-chrome.is-collapsed){padding-left:0;padding-top:72px}
 }
 @media(max-width:420px){
  .demo-dashboard-topbar{gap:6px;padding:0 10px}

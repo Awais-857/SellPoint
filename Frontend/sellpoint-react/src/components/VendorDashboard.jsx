@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import VendorDashboardView from './VendorDashboardView';
-import styles from './VendorDashboardView.module.css';
+import DashboardShell from './DashboardShell';
 
 const emptyStats = { totalProducts: 0, activeProducts: 0, totalOrders: 0, totalSales: 0, pendingPayments: 0 };
 
@@ -85,15 +85,12 @@ function VendorDashboard() {
     loading={loading}
     error={error}
     onRetry={fetchDashboard}
-    header={<header className={styles.apiHeader}>
-      <strong className={styles.apiHeaderBrand}>SellPoint <span>VENDOR</span></strong>
-      <nav className={styles.apiHeaderNav} aria-label="Vendor navigation">
-        <button type="button" onClick={() => navigate('/vendor/products')}>Products</button>
-        <button type="button" onClick={() => navigate('/vendor/orders')}>Orders</button>
-        <button type="button" onClick={() => navigate('/vendor/revenue')}>Revenue</button>
-        <button type="button" onClick={signOut}>Sign out</button>
-      </nav>
-    </header>}
+    header={<DashboardShell
+      role="vendor"
+      active="dashboard"
+      displayName={localStorage.getItem('username') || 'Vendor'}
+      accountTools={<button type="button" className="demo-dashboard-logout" onClick={signOut}>Sign out</button>}
+    />}
   />;
 }
 
