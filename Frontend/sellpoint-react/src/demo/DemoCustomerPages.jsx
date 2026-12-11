@@ -193,11 +193,13 @@ export function DemoOrderHistory() {
       <section className="demo-shop-content">
         <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>My orders</h1>
         <div className="demo-account-layout"><DemoCustomerAccountNav active="orders" /><div className="demo-account-main">
-        <div className="demo-filter-row">{['All','Pending','Shipped','Delivered','Cancelled'].map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
+        <p className="demo-order-results" role="status">Showing {filtered.length} of {orders.length} orders</p>
+        <div className="demo-filter-row">{['All','Pending','Confirmed','Shipped','Delivered','Cancelled'].map(value => <button key={value} type="button" aria-pressed={filter === value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
         {filtered.length === 0 ? <div className="demo-shop-card demo-empty-state"><h2>No orders found</h2><p>Try another status filter or browse the sample products.</p><button className="demo-primary-button" onClick={() => navigate('/products')}>Browse products</button></div> :
           <div className="demo-order-list">{filtered.map(order => <article className="demo-shop-card demo-order-card" key={order.orderId}>
-            <div className="demo-order-card-top"><div><span>ORDER</span><strong>#{order.orderId}</strong></div><span className="demo-order-status">{order.orderStatus}</span></div>
+            <div className="demo-order-card-top"><div><span>ORDER</span><strong>#{order.orderId}</strong></div><span className={`demo-order-status status-${order.orderStatus.toLowerCase()}`}>{order.orderStatus}</span></div>
             <p>{formatDate(order.orderDate)} · {order.items.length} item(s)</p>
+            <div className="demo-order-preview" aria-label="Items in this order">{order.items.slice(0, 3).map(item => item.imageUrl ? <img key={item.orderItemId} src={item.imageUrl} alt={item.productName} /> : null)}{order.items.length > 3 && <span>+{order.items.length - 3}</span>}</div>
             <div className="demo-order-card-bottom"><strong>{money(order.totalAmount)}</strong><button className="demo-outline-button" onClick={() => navigate(`/order-detail/${order.orderId}`)}>View details</button></div>
           </article>)}</div>}
         </div></div>
@@ -214,7 +216,7 @@ export function DemoOrderDetail() {
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const order = demoState.orders.find(item => String(item.orderId) === String(id) && item.customerId === session.userId);
-  if (!order) return <main className="demo-shop-page"><DemoHeader /><section className="demo-shop-content"><h1>Order not found</h1><button onClick={() => navigate('/order-history')}>Back to orders</button></section></main>;
+  if (!order) return <main className="demo-shop-page"><DemoHeader /><section className="demo-shop-content"><h1>Order not found</h1><button className="demo-outline-button" onClick={() => navigate('/order-history')}>Back to orders</button></section><CustomerFooter /></main>;
 
   const handleCancel = () => {
     try {
@@ -252,7 +254,11 @@ export function DemoOrderDetail() {
   return (
     <main className="demo-shop-page"><DemoHeader backLabel="Back to orders" backTo="/order-history" />
       <section className="demo-shop-content">
+        <div className="demo-account-layout">
+          <DemoCustomerAccountNav active="orders" />
+          <div className="demo-account-main">
         <p className="demo-shop-eyebrow">ORDER DETAILS</p><h1>Order #{order.orderId}</h1>
+        <p className="demo-shop-muted demo-order-demo-note">This order is stored in this browser's Demo data. Updates are temporary and can be reset with Demo Controls.</p>
         <div className="demo-shop-card demo-detail-card">
           <div className="demo-detail-grid"><div><span>Status</span><strong>{order.orderStatus}</strong></div><div><span>Payment</span><strong>{order.paymentStatus}</strong></div><div><span>Payment method</span><strong>{order.paymentMethod || 'Cash on delivery'}</strong></div><div><span>Payment reference</span><strong>{getOrderDemoPayment(demoState, order.orderId, session.userId)?.paymentId ? `#${getOrderDemoPayment(demoState, order.orderId, session.userId).paymentId}` : 'Legacy order'}</strong></div><div><span>Placed</span><strong>{formatDate(order.orderDate)}</strong></div><div><span>Total</span><strong>{money(order.totalAmount)}</strong></div></div>
           <h2>Items</h2>
@@ -267,7 +273,10 @@ export function DemoOrderDetail() {
           <button className="demo-primary-button" onClick={handleReorder}>Reorder available items</button>
         </div>
         <section className="demo-shop-card demo-dispute-card"><h2>Need help with this order?</h2><textarea value={reason} onChange={event => setReason(event.target.value)} placeholder="Describe the issue with your order" rows="3" /><button className="demo-outline-button" onClick={handleDispute}>Submit demo dispute</button></section>
+          </div>
+        </div>
       </section>
+      <CustomerFooter />
     </main>
   );
 }
