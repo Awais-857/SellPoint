@@ -26,7 +26,7 @@
 .ordersTable tbody tr:last-child td{border-bottom:0}
 .orderNumber{font-weight:750}
 .status{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
-.delivered{background:#e7f6ed;color:#247849}.shipped{background:#e8f2fc;color:#28639a}.pending{background:#fff4dc;color:#94651b}.confirmed{background:#fcecf3;color:#9a3f70}.cancelled{background:#fceaea;color:#a43c3c}.defaultStatus{background:var(--sp-surface-muted,#eef2f7);color:var(--sp-text-muted,#596a80)}
+.delivered{background:var(--sp-color-success-soft,#dcfce7);color:var(--sp-color-success,#15803d)}.shipped{background:var(--sp-color-info-soft,#dbeafe);color:var(--sp-color-info,#1d4ed8)}.pending{background:var(--sp-color-warning-soft,#fef3c7);color:var(--sp-color-warning,#b45309)}.confirmed{background:var(--sp-color-primary-soft,#dbeafe);color:var(--sp-color-primary,#2563eb)}.cancelled{background:var(--sp-color-danger-soft,#fee2e2);color:var(--sp-color-danger,#b91c1c)}.defaultStatus{background:var(--sp-surface-muted,#eef2f7);color:var(--sp-text-muted,#596a80)}
 .viewLink{color:var(--sp-color-primary,#1769c2);font-weight:700;text-decoration:none}
 .quickLinks{display:grid;gap:5px}
 .quickLinks>a{display:flex;align-items:center;gap:11px;padding:11px 4px;border-bottom:1px solid var(--sp-border,#e7edf4);color:var(--sp-text,#17243a);text-decoration:none}
