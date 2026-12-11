@@ -458,3 +458,6 @@
 .order-history-container .loading-state{color:var(--sp-text-muted)}
 @media(max-width:700px){.order-history-main{width:min(100% - 28px,1160px);padding:26px 0 40px}.filter-tabs{gap:7px}.filter-tab{padding:8px 12px}.order-card{padding:16px}.order-actions{gap:8px}.action-btn{min-width:0;padding:9px 11px}}
 @media(prefers-reduced-motion:reduce){.order-history-container *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Keep semantic error styling usable if a theme does not define the optional token. */
+.order-error{background:var(--sp-danger-soft,#fceeee);color:var(--sp-danger,#a33c3c)}
