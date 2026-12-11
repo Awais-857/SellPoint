@@ -22,8 +22,8 @@ function AdminHeader({ active }) {
 }
 
 function useAdminState() {
-  const { demoState, updateDemoState } = useDemo();
-  return { demoState, updateDemoState };
+  const { demoState, updateDemoState, session } = useDemo();
+  return { demoState, updateDemoState, session };
 }
 
 export function AdminPage({ active, eyebrow, title, description, children, className = '' }) {
@@ -35,7 +35,7 @@ function StatCards({ items }) {
 }
 
 export function DemoAdminDashboard() {
-  const { demoState } = useAdminState();
+  const { demoState, session } = useAdminState();
   const stats = getAdminOverview(demoState);
   const cards = [
     { label: 'Customers', value: stats.totalCustomers.toLocaleString(), detail: 'Demo customer accounts', icon: 'users' },
@@ -60,7 +60,7 @@ export function DemoAdminDashboard() {
   ];
   return (
     <AdminDashboardView
-      displayName={useDemo().session?.displayName || 'Marketplace admin'}
+      displayName={session?.displayName || 'Marketplace admin'}
       stats={cards}
       actions={actions}
       description="A marketplace-wide overview using fictional SellPoint demo data."
