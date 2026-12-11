@@ -746,3 +746,7 @@
 .order-detail-container .error-state p[role="alert"]{color:var(--sp-danger)}
 @media(max-width:768px){.order-detail-main{width:min(100% - 28px,1160px);padding:24px 0 40px}.order-detail-header{justify-content:flex-start;padding:12px 14px}.order-detail-header .header-links{gap:12px}.action-buttons-section{gap:10px}}
 @media(prefers-reduced-motion:reduce){.order-detail-container *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Loading and unavailable states also reserve the page body space before the footer. */
+.order-detail-container>.loading-state,.order-detail-container>.error-state{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center}
+.order-detail-container .error-state p[role="alert"]{color:var(--sp-danger,#a33c3c)}
