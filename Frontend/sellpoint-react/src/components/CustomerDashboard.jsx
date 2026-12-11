@@ -57,7 +57,7 @@ function CustomerDashboard() {
     loading={loading}
     error={error}
     onRetry={fetchCustomerData}
-    header={<CustomerHeader accountTools={<button type="button" onClick={signOut}>Sign out</button>} />}
+    header={<CustomerHeader accountTools={<button type="button" onClick={signOut} style={{ width: '100%', padding: '9px 10px', border: 0, borderRadius: 7, background: 'transparent', color: 'var(--sp-text)', textAlign: 'left', cursor: 'pointer' }}>Sign out</button>} />}
     footer={<CustomerFooter />}
   />;
 }
