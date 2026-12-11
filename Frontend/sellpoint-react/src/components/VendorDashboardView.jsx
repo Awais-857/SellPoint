@@ -32,7 +32,7 @@ export default function VendorDashboardView({
   ];
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} vendor-dashboard-page`}>
       {header}
       <main className={styles.main}>
         <section className={styles.welcome}>
