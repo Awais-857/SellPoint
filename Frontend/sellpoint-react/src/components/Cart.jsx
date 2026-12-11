@@ -21,6 +21,7 @@ import styles from './Cart.module.css';
 import { IS_DEMO_MODE } from '../config/appConfig';
 import DemoCustomerHeader from '../demo/DemoCustomerHeader';
 import CustomerHeader from './CustomerHeader';
+import CustomerFooter from './CustomerFooter';
 
 function Cart() {
     const navigate = useNavigate();
@@ -144,10 +145,13 @@ function Cart() {
         return (
             <div className={styles['cart-container']}>
                 {demoMode ? <DemoCustomerHeader /> : <CustomerHeader />}
-                <div className={styles['loading-state']} role="status" aria-live="polite">
-                    <div className={styles['spinner']} aria-hidden="true"></div>
-                    <p>Loading your cart...</p>
-                </div>
+                <main className={styles['cart-main'] + ' ' + styles['cart-main-loading']}>
+                    <div className={styles['loading-state']} role="status" aria-live="polite">
+                        <div className={styles['spinner']} aria-hidden="true"></div>
+                        <p>Loading your cart...</p>
+                    </div>
+                </main>
+                <CustomerFooter />
             </div>
         );
     }
@@ -354,6 +358,7 @@ function Cart() {
                     </div>
                 )}
             </main>
+            <CustomerFooter />
         </div>
     );
 }

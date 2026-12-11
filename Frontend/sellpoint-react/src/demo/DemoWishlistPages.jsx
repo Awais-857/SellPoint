@@ -61,7 +61,7 @@ export function DemoWishlistPage() {
     <section className="demo-shop-content">
       <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p>
       <h1>My wishlist</h1>
-      <p className="demo-shop-muted">Keep products you may want to purchase later.</p>
+      <p className="demo-shop-muted demo-wishlist-intro">Keep products you may want to purchase later.</p>
       {message && <p className="demo-shop-feedback" role="status">{message}</p>}
       {!items.length ? <div className="demo-shop-card demo-empty-state">
         <h2>Your wishlist is empty</h2><p>Save products using the heart button while browsing.</p>
