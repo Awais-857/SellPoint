@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import VendorDashboardView from './VendorDashboardView';
+import styles from './VendorDashboardView.module.css';
 
 const emptyStats = { totalProducts: 0, activeProducts: 0, totalOrders: 0, totalSales: 0, pendingPayments: 0 };
 
@@ -19,11 +20,6 @@ function VendorDashboard() {
       const profileResponse = await api.get('/profile/me');
       const vendorProfile = profileResponse.data;
       setProfile(vendorProfile);
-
-      if (vendorProfile.approvalStatus !== 'Approved') {
-        setStats(emptyStats);
-        return;
-      }
 
       const [productsResponse, ordersResponse, revenueResponse] = await Promise.all([
         api.get('/vendor/products'),
@@ -89,9 +85,9 @@ function VendorDashboard() {
     loading={loading}
     error={error}
     onRetry={fetchDashboard}
-    header={<header style={{ minHeight: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '0 max(20px, calc((100vw - 1180px) / 2))', background: 'var(--sp-surface)', borderBottom: '1px solid var(--sp-border)' }}>
-      <strong style={{ color: 'var(--sp-text)', fontSize: 20 }}>SellPoint <span style={{ color: 'var(--sp-color-primary)', fontSize: 12 }}>VENDOR</span></strong>
-      <nav aria-label="Vendor navigation" style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+    header={<header className={styles.apiHeader}>
+      <strong className={styles.apiHeaderBrand}>SellPoint <span>VENDOR</span></strong>
+      <nav className={styles.apiHeaderNav} aria-label="Vendor navigation">
         <button type="button" onClick={() => navigate('/vendor/products')}>Products</button>
         <button type="button" onClick={() => navigate('/vendor/orders')}>Orders</button>
         <button type="button" onClick={() => navigate('/vendor/revenue')}>Revenue</button>
