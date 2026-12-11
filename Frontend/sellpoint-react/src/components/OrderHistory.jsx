@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import styles from './OrderHistory.module.css';
 import CustomerHeader from './CustomerHeader';
+import CustomerFooter from './CustomerFooter';
 
 function OrderHistory() {
     const navigate = useNavigate();
@@ -77,7 +78,7 @@ function OrderHistory() {
         if (filterStatus === 'all') {
             return orders;
         }
-        return orders.filter(order => order.orderStatus.toLowerCase() === filterStatus);
+        return orders.filter(order => order.orderStatus?.toLowerCase() === filterStatus);
     };
 
     const getStatusBadgeClass = (status) => {
@@ -116,10 +117,13 @@ function OrderHistory() {
         return (
             <div className={styles['order-history-container']}>
                 <CustomerHeader />
-                <div className={styles['loading-state']}>
-                    <div className={styles['spinner']}></div>
-                    <p>Loading your orders...</p>
-                </div>
+                <main className={styles['order-history-main']}>
+                    <div className={styles['loading-state']} role="status" aria-live="polite">
+                        <div className={styles['spinner']} aria-hidden="true"></div>
+                        <p>Loading your orders...</p>
+                    </div>
+                </main>
+                <CustomerFooter />
             </div>
         );
     }
@@ -131,43 +135,53 @@ function OrderHistory() {
             {/* Header */}
                 <CustomerHeader />
 
-            <div className={styles['order-history-main']}>
-                <h2>My Orders</h2>
+            <main className={styles['order-history-main']}>
+                <div className={styles['order-page-heading']}>
+                    <p className={styles['order-eyebrow']}>CUSTOMER ACCOUNT</p>
+                    <h1>My orders</h1>
+                    <p>Review your purchases, check their status, or open an order for more information.</p>
+                </div>
 
                 {/* Filter Tabs */}
                 <div className={styles['filter-tabs']}>
                     <button
                         className={`${styles['filter-tab']} ${filterStatus === 'all' ? styles['active'] : ''}`}
+                        aria-pressed={filterStatus === 'all'}
                         onClick={() => setFilterStatus('all')}
                     >
                         All Orders
                     </button>
                     <button
                         className={`${styles['filter-tab']} ${filterStatus === 'pending' ? styles['active'] : ''}`}
+                        aria-pressed={filterStatus === 'pending'}
                         onClick={() => setFilterStatus('pending')}
                     >
                         Pending
                     </button>
                     <button
                         className={`${styles['filter-tab']} ${filterStatus === 'confirmed' ? styles['active'] : ''}`}
+                        aria-pressed={filterStatus === 'confirmed'}
                         onClick={() => setFilterStatus('confirmed')}
                     >
                         Confirmed
                     </button>
                     <button
                         className={`${styles['filter-tab']} ${filterStatus === 'shipped' ? styles['active'] : ''}`}
+                        aria-pressed={filterStatus === 'shipped'}
                         onClick={() => setFilterStatus('shipped')}
                     >
                         Shipped
                     </button>
                     <button
                         className={`${styles['filter-tab']} ${filterStatus === 'delivered' ? styles['active'] : ''}`}
+                        aria-pressed={filterStatus === 'delivered'}
                         onClick={() => setFilterStatus('delivered')}
                     >
                         Delivered
                     </button>
                     <button
                         className={`${styles['filter-tab']} ${filterStatus === 'cancelled' ? styles['active'] : ''}`}
+                        aria-pressed={filterStatus === 'cancelled'}
                         onClick={() => setFilterStatus('cancelled')}
                     >
                         Cancelled
@@ -185,7 +199,7 @@ function OrderHistory() {
                     <div className={styles['empty-orders']}>
                         <div className={styles['empty-orders-icon']}>📦</div>
                         <h3>No Orders Found</h3>
-                        <p>You haven't placed any orders yet.</p>
+                        <p>{filterStatus === 'all' ? "You haven't placed any orders yet." : "There are no orders with this status."}</p>
                         <button onClick={() => navigate('/products')} className={styles['shop-now-btn']}>
                             Start Shopping
                         </button>
@@ -216,7 +230,7 @@ function OrderHistory() {
                                 {/* Order Items Preview */}
                                 <div className={styles['order-items-preview']}>
                                     <div className={styles['items-count']}>
-                                        {order.itemCount} item{order.itemCount !== 1 ? 's' : ''}
+                                        {order.itemCount ?? order.items?.length ?? 0} item{(order.itemCount ?? order.items?.length ?? 0) !== 1 ? 's' : ''}
                                     </div>
                                     <div className={styles['items-thumbnails']}>
                                         {order.items && order.items.slice(0, 3).map((item, idx) => (
@@ -238,7 +252,7 @@ function OrderHistory() {
                                 <div className={styles['order-footer']}>
                                     <div className={styles['order-total']}>
                                         <span>Total Amount:</span>
-                                        <strong>${order.totalAmount.toFixed(2)}</strong>
+                                        <strong>${Number(order.totalAmount || 0).toFixed(2)}</strong>
                                     </div>
                                     <div className={styles['order-actions']}>
                                         <button
@@ -277,7 +291,8 @@ function OrderHistory() {
                         ))}
                     </div>
                 )}
-            </div>
+            </main>
+            <CustomerFooter />
         </div>
     );
 }
