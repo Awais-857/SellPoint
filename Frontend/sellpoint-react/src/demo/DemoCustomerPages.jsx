@@ -12,6 +12,7 @@ import { validateDemoCoupon } from './demoCouponService';
 import DemoCustomerHeader from './DemoCustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
 import DemoCustomerAccountNav from './DemoCustomerAccountNav';
+import CustomerAccountLayout from '../components/CustomerAccountLayout';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
@@ -258,9 +259,7 @@ export function DemoOrderDetail() {
   return (
     <main className="demo-shop-page"><DemoHeader backLabel="Back to orders" backTo="/order-history" />
       <section className="demo-shop-content">
-        <div className="demo-account-layout">
-          <DemoCustomerAccountNav active="orders" />
-          <div className="demo-account-main">
+        <CustomerAccountLayout>
         <p className="demo-shop-eyebrow">ORDER DETAILS</p><h1>Order #{order.orderId}</h1>
         <p className="demo-shop-muted demo-order-demo-note">This order is stored in this browser's Demo data. Updates are temporary and can be reset with Demo Controls.</p>
         <div className="demo-shop-card demo-detail-card">
@@ -277,8 +276,7 @@ export function DemoOrderDetail() {
           <button className="demo-primary-button" onClick={handleReorder}>Reorder available items</button>
         </div>
         <section className="demo-shop-card demo-dispute-card"><h2>Need help with this order?</h2><textarea value={reason} onChange={event => setReason(event.target.value)} placeholder="Describe the issue with your order" rows="3" /><button className="demo-outline-button" onClick={handleDispute}>Submit demo dispute</button></section>
-          </div>
-        </div>
+        </CustomerAccountLayout>
       </section>
       <CustomerFooter />
     </main>
