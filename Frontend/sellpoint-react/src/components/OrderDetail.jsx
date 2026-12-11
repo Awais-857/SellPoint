@@ -3,6 +3,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import styles from './OrderDetail.module.css';
+import CustomerHeader from './CustomerHeader';
+import CustomerFooter from './CustomerFooter';
 
 function OrderDetail() {
     const { id } = useParams();
@@ -149,6 +151,7 @@ function OrderDetail() {
     if (loading) {
         return (
             <div className={styles['order-detail-container']}>
+            <CustomerHeader />
                 <div className={styles['order-detail-header']}>
                     <h1 onClick={() => navigate('/products')}>SellPoint</h1>
                     <div className={styles['header-links']}>
@@ -160,6 +163,7 @@ function OrderDetail() {
                     <div className={styles['spinner']}></div>
                     <p>Loading order details...</p>
                 </div>
+                <CustomerFooter />
             </div>
         );
     }
@@ -167,6 +171,7 @@ function OrderDetail() {
     if (error || !order) {
         return (
             <div className={styles['order-detail-container']}>
+            <CustomerHeader />
                 <div className={styles['order-detail-header']}>
                     <h1 onClick={() => navigate('/products')}>SellPoint</h1>
                     <div className={styles['header-links']}>
@@ -174,15 +179,18 @@ function OrderDetail() {
                     </div>
                 </div>
                 <div className={styles['error-state']}>
-                    <p>{error || 'Order not found'}</p>
+                    <p role="alert">{error || 'Order not found'}</p>
+                    <button onClick={fetchOrderDetails}>Try again</button>
                     <button onClick={() => navigate('/order-history')}>Back to Orders</button>
                 </div>
+                <CustomerFooter />
             </div>
         );
     }
 
     return (
         <div className={styles['order-detail-container']}>
+            <CustomerHeader />
             {/* Header */}
             <div className={styles['order-detail-header']}>
                 <h1 onClick={() => navigate('/products')}>SellPoint</h1>
@@ -195,6 +203,10 @@ function OrderDetail() {
 
             <div className={styles['order-detail-main']}>
                 {/* Page Title */}
+                <div className={styles['order-detail-toolbar']}>
+                    <button type="button" onClick={() => navigate('/order-history')}>← Back to orders</button>
+                    <button type="button" onClick={() => navigate('/products')}>Continue shopping</button>
+                </div>
                 <div className={styles['page-title']}>
                     <h2>Order Details</h2>
                     <p>Order #{order.orderId}</p>
@@ -424,6 +436,7 @@ function OrderDetail() {
                     </div>
                 </div>
             </div>
+            <CustomerFooter />
         </div>
     );
 }
