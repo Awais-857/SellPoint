@@ -8,7 +8,7 @@ import CustomerAccountNav from './CustomerAccountNav';
 export default function CustomerAccountLayout({ active = 'orders', children, className = '' }) {
   return (
     <div className={`sp-customer-account-layout ${className}`.trim()}>
-      <DemoCustomerAccountNav active={active} />
+      <CustomerAccountNav active={active} />
       <div className="sp-customer-account-main">{children}</div>
     </div>
   );
