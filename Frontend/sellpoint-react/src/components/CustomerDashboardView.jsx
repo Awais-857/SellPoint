@@ -29,7 +29,8 @@ export default function CustomerDashboardView({
   error = '',
   onRetry,
   header,
-  footer
+  footer,
+  profilePath = null
 }) {
   return (
     <div className={styles.page}>
@@ -112,7 +113,7 @@ export default function CustomerDashboardView({
                   <Link to="/order-history"><span><Box size={18} /></span><span><strong>My orders</strong><small>Track and review purchases</small></span><ArrowRight size={16} /></Link>
                   <Link to="/wishlist"><span><CheckCircle2 size={18} /></span><span><strong>My wishlist</strong><small>Products you have saved</small></span><ArrowRight size={16} /></Link>
                   <Link to="/cart"><span><ShoppingBag size={18} /></span><span><strong>Shopping cart</strong><small>Review items before checkout</small></span><ArrowRight size={16} /></Link>
-                  <Link to={window.location.pathname === '/customer-dashboard' && window.location.search.includes('demo') ? '/customer/profile' : '/customer/profile'}><span><UserRound size={18} /></span><span><strong>My profile</strong><small>Update your personal details</small></span><ArrowRight size={16} /></Link>
+                  {profilePath && <Link to={profilePath}><span><UserRound size={18} /></span><span><strong>My profile</strong><small>Update your personal details</small></span><ArrowRight size={16} /></Link>}
                 </nav>
               </aside>
             </section>
