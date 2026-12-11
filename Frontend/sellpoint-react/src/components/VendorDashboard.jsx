@@ -88,6 +88,12 @@ function VendorDashboard() {
     header={<DashboardShell
       role="vendor"
       active="dashboard"
+      navigationItems={[
+        { key: 'dashboard', label: 'Overview', path: '/vendor-dashboard', icon: 'layout' },
+        { key: 'products', label: 'Products', path: '/vendor/products', icon: 'package' },
+        { key: 'orders', label: 'Orders', path: '/vendor/orders', icon: 'orders' },
+        { key: 'revenue', label: 'Revenue', path: '/vendor/revenue', icon: 'chart' }
+      ]}
       displayName={localStorage.getItem('username') || 'Vendor'}
       accountTools={<button type="button" className="demo-dashboard-logout" onClick={signOut}>Sign out</button>}
     />}

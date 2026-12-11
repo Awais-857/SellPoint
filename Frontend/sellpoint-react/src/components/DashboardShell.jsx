@@ -50,6 +50,7 @@ export default function DashboardShell({
   active,
   displayName,
   isDemo = false,
+  navigationItems,
   tools = null,
   accountTools = null
 }) {
@@ -66,7 +67,7 @@ export default function DashboardShell({
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const items = navigation[role] || [];
+  const items = navigationItems || navigation[role] || [];
   const roleLabel = role === 'admin' ? 'Admin' : 'Vendor';
   const homePath = role === 'admin' ? '/admin-dashboard' : '/vendor-dashboard';
   const go = path => { navigate(path); setMobileOpen(false); };
