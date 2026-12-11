@@ -22,6 +22,7 @@ function OrderDetail() {
     const [reviewComment, setReviewComment] = useState('');
     const [reviewFeedback, setReviewFeedback] = useState('');
     const [submittingReview, setSubmittingReview] = useState(false);
+    const [submittedReviewItemIds, setSubmittedReviewItemIds] = useState([]);
 
 
 
@@ -103,6 +104,7 @@ function OrderDetail() {
         setReviewFeedback('');
         try {
             const response = await api.post('/reviews', { productId, orderItemId, rating: Number(reviewRating), comment: reviewComment.trim() });
+            setSubmittedReviewItemIds(current => [...current, orderItemId]);
             setReviewingItemId(null);
             setReviewComment('');
             setReviewRating(5);
@@ -375,7 +377,7 @@ function OrderDetail() {
                                         </span>
                                     </div>
                                     <div className={styles['col-action']}>
-                                        {item.itemStatus?.toLowerCase() === 'delivered' && (
+                                        {item.itemStatus?.toLowerCase() === 'delivered' && !submittedReviewItemIds.includes(item.orderItemId) && (
                                             <button
                                                 className={styles['review-btn']}
                                                 onClick={() => handleWriteReview(item.productId, item.orderItemId)}
