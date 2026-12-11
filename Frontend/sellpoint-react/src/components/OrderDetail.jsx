@@ -388,11 +388,12 @@ function OrderDetail() {
                                         )}
                                         {reviewingItemId === item.orderItemId && (
                                             <form className={styles['inline-review-form']} onSubmit={event => { event.preventDefault(); handleSubmitReview(item.productId, item.orderItemId); }}>
-                                                <label>Rating
-                                                    <select value={reviewRating} onChange={event => setReviewRating(Number(event.target.value))}>
-                                                        {[5, 4, 3, 2, 1].map(value => <option key={value} value={value}>{value} {value === 1 ? 'star' : 'stars'}</option>)}
-                                                    </select>
-                                                </label>
+                                                <fieldset className={styles['inline-review-stars']}>
+                                                    <legend>Rating</legend>
+                                                    {[1, 2, 3, 4, 5].map(value => (
+                                                        <button key={value} type="button" aria-label={`Rate ${value} out of 5 stars`} aria-pressed={reviewRating === value} onClick={() => setReviewRating(value)}>{value <= reviewRating ? '★' : '☆'}</button>
+                                                    ))}
+                                                </fieldset>
                                                 <label>Comment
                                                     <textarea value={reviewComment} onChange={event => setReviewComment(event.target.value)} maxLength={1000} rows={3} placeholder="Share your experience" />
                                                 </label>
