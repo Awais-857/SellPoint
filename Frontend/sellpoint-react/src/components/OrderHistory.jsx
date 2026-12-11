@@ -5,6 +5,7 @@ import api from '../services/api';
 import styles from './OrderHistory.module.css';
 import CustomerHeader from './CustomerHeader';
 import CustomerFooter from './CustomerFooter';
+import DemoCustomerAccountNav from '../demo/DemoCustomerAccountNav';
 
 function OrderHistory() {
     const navigate = useNavigate();
@@ -118,6 +119,9 @@ function OrderHistory() {
             <div className={styles['order-history-container']}>
                 <CustomerHeader />
                 <main className={styles['order-history-main']}>
+                <div className={styles['account-layout']}>
+                    <DemoCustomerAccountNav active="orders" />
+                    <div className={styles['account-main']}>
                     <div className={styles['loading-state']} role="status" aria-live="polite">
                         <div className={styles['spinner']} aria-hidden="true"></div>
                         <p>Loading your orders...</p>
@@ -291,6 +295,8 @@ function OrderHistory() {
                         ))}
                     </div>
                 )}
+                    </div>
+                </div>
             </main>
             <CustomerFooter />
         </div>
