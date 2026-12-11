@@ -16,6 +16,11 @@ function OrderDetail() {
     const [cancelling, setCancelling] = useState(false);
     const [disputeReason, setDisputeReason] = useState('');
     const [showDisputeForm, setShowDisputeForm] = useState(false);
+    const [reviewingItemId, setReviewingItemId] = useState(null);
+    const [reviewRating, setReviewRating] = useState(5);
+    const [reviewComment, setReviewComment] = useState('');
+    const [reviewFeedback, setReviewFeedback] = useState('');
+    const [submittingReview, setSubmittingReview] = useState(false);
 
 
 
@@ -84,7 +89,28 @@ function OrderDetail() {
     };
 
     const handleWriteReview = (productId, orderItemId) => {
-        navigate(`/product/${productId}/review`, { state: { orderItemId } });
+        setReviewingItemId(current => current === orderItemId ? null : orderItemId);
+        setReviewFeedback('');
+    };
+
+    const handleSubmitReview = async (productId, orderItemId) => {
+        if (!Number.isInteger(Number(reviewRating)) || Number(reviewRating) < 1 || Number(reviewRating) > 5) {
+            setReviewFeedback('Choose a rating from 1 to 5 stars.');
+            return;
+        }
+        setSubmittingReview(true);
+        setReviewFeedback('');
+        try {
+            const response = await api.post('/reviews', { productId, orderItemId, rating: Number(reviewRating), comment: reviewComment.trim() });
+            setReviewingItemId(null);
+            setReviewComment('');
+            setReviewRating(5);
+            setReviewFeedback(response.data?.message || 'Your review has been submitted for moderation.');
+        } catch (err) {
+            setReviewFeedback(err.response?.data?.message || 'Unable to submit your review. Please try again.');
+        } finally {
+            setSubmittingReview(false);
+        }
     };
 
     const getStatusBadgeClass = (status) => {
@@ -350,9 +376,24 @@ function OrderDetail() {
                                                 className={styles['review-btn']}
                                                 onClick={() => handleWriteReview(item.productId, item.orderItemId)}
                                             >
-                                                Write Review
+                                                {reviewingItemId === item.orderItemId ? 'Close review' : 'Write Review'}
                                             </button>
                                         )}
+                                        {reviewingItemId === item.orderItemId && (
+                                            <form className={styles['inline-review-form']} onSubmit={event => { event.preventDefault(); handleSubmitReview(item.productId, item.orderItemId); }}>
+                                                <label>Rating
+                                                    <select value={reviewRating} onChange={event => setReviewRating(Number(event.target.value))}>
+                                                        {[5, 4, 3, 2, 1].map(value => <option key={value} value={value}>{value} {value === 1 ? 'star' : 'stars'}</option>)}
+                                                    </select>
+                                                </label>
+                                                <label>Comment
+                                                    <textarea value={reviewComment} onChange={event => setReviewComment(event.target.value)} maxLength={1000} rows={3} placeholder="Share your experience" />
+                                                </label>
+                                                <button type="submit" disabled={submittingReview}>{submittingReview ? 'Submitting…' : 'Submit review'}</button>
+                                                <button type="button" onClick={() => setReviewingItemId(null)}>Cancel</button>
+                                            </form>
+                                        )}
+                                        {reviewFeedback && <p className={styles['review-feedback']} role="status">{reviewFeedback}</p>}
                                     </div>
                                 </div>
                             ))}
