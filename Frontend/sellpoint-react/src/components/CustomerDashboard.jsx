@@ -38,6 +38,10 @@ function CustomerDashboard() {
   }, [navigate, fetchCustomerData]);
 
   const deliveredOrders = orders.filter(order => order.orderStatus === 'Delivered');
+  const signOut = () => {
+    localStorage.clear();
+    navigate('/login', { replace: true });
+  };
   const stats = {
     totalOrders: orders.length,
     pendingOrders: orders.filter(order => ['Pending', 'Confirmed'].includes(order.orderStatus)).length,
@@ -53,7 +57,7 @@ function CustomerDashboard() {
     loading={loading}
     error={error}
     onRetry={fetchCustomerData}
-    header={<CustomerHeader />}
+    header={<CustomerHeader accountTools={<button type="button" onClick={signOut}>Sign out</button>} />}
     footer={<CustomerFooter />}
   />;
 }
