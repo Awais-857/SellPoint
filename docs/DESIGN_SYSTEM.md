@@ -444,12 +444,16 @@ The Customer storefront remains a shopping-oriented layout. Vendor and Admin rem
 
 ### 7.12 Customer Page Layout and Footer Behavior
 
-Customer storefront pages should use a consistent page-height layout:
+Customer storefront and account pages should use a consistent page-height layout:
 - The page wrapper should fill at least the viewport height and use a vertical flex layout.
 - The main content area should grow to fill available space on short pages.
 - The footer should remain in normal document flow and follow the content on long pages.
 - Do not use a fixed footer that overlays page content.
-- Include the shared Customer footer on supported storefront pages, including loading and unavailable states where the page shell is rendered.
+- Include the shared Customer footer on supported pages, including loading and unavailable states where the page shell is rendered.
+- Use a centered content container with a maximum width of 1120px and consistent horizontal gutters. The content should not stretch across the full viewport on wide screens.
+- API Mode and Demo Mode should use the same shared page-shell component for equivalent customer pages. Pass the mode-specific header and the shared footer into the shell; keep data access, authentication and actions in their respective adapters.
+
+The shared page shell owns the outer page structure, content width, page-height behavior and footer placement. The Customer account layout owns only the account navigation and its adjacent page content. Shared page views own the page-specific presentation.
 
 Use this pattern for short pages such as an empty wishlist, store listings and unavailable store states so the footer does not appear halfway down the viewport.
 

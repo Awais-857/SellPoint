@@ -1,0 +1,26 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--sp-bg);
+  color: var(--sp-text);
+}
+
+.main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.content {
+  box-sizing: border-box;
+  width: min(1120px, calc(100% - 40px));
+  margin-inline: auto;
+  padding: 42px 0 70px;
+}
+
+@media (max-width: 600px) {
+  .content {
+    width: calc(100% - 32px);
+    padding: 28px 0 48px;
+  }
+}

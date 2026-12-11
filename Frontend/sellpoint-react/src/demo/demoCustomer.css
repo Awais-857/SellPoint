@@ -37,3 +37,43 @@
 :root[data-theme="dark"] .demo-account-nav button:hover{background:var(--sp-surface-muted);color:var(--sp-text)}
 :root[data-theme="dark"] .demo-account-nav button.active{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
 @media(max-width:760px){.demo-account-nav{display:flex;flex-direction:row;flex-wrap:wrap}.demo-account-nav button{width:auto;flex:1 1 auto;text-align:center}}
+
+
+/* Customer order history and detail polish. */
+.demo-order-results{margin:18px 0 0;color:var(--sp-text-muted);font-size:13px}
+.demo-filter-row button[aria-pressed="true"]{border-color:var(--sp-color-primary);background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.demo-order-card{border-color:var(--sp-border);background:var(--sp-surface);color:var(--sp-text)}
+.demo-order-card-top strong,.demo-order-card-bottom>strong{color:var(--sp-text)}
+.demo-order-card p{color:var(--sp-text-muted)}
+.demo-order-status{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.demo-order-status.status-delivered{background:var(--sp-success-soft);color:var(--sp-success)}
+.demo-order-status.status-pending{background:var(--sp-warning-soft);color:var(--sp-warning)}
+.demo-order-status.status-cancelled{background:var(--sp-danger-soft);color:var(--sp-danger)}
+.demo-order-status.status-shipped{background:var(--sp-info-soft);color:var(--sp-info)}
+.demo-order-preview{display:flex;align-items:center;gap:7px;margin:12px 0}
+.demo-order-preview img{width:42px;height:42px;object-fit:cover;border:1px solid var(--sp-border);border-radius:8px}
+.demo-order-preview span{display:grid;width:42px;height:42px;place-items:center;border-radius:8px;background:var(--sp-surface-muted);color:var(--sp-text-muted);font-size:12px;font-weight:700}
+.demo-detail-card{border-color:var(--sp-border);background:var(--sp-surface);color:var(--sp-text)}
+.demo-detail-card h2{color:var(--sp-text)}
+.demo-detail-grid{border-color:var(--sp-border)}
+.demo-detail-grid span{color:var(--sp-text-muted)}
+.demo-detail-grid strong{color:var(--sp-text);overflow-wrap:anywhere}
+.demo-order-demo-note{margin:0 0 20px;padding:12px 15px;border:1px solid var(--sp-border);border-radius:9px;background:var(--sp-surface-muted);font-size:13px}
+.demo-detail-card .demo-summary-item,.demo-detail-card .demo-summary-line{border-color:var(--sp-border);color:var(--sp-text-muted)}
+.demo-detail-card .demo-summary-item strong,.demo-detail-card .demo-summary-line strong{color:var(--sp-text)}
+.demo-dispute-card{border-color:var(--sp-border);background:var(--sp-surface)}
+.demo-dispute-card h2{color:var(--sp-text)}
+.demo-dispute-card textarea{width:100%;box-sizing:border-box;border:1px solid var(--sp-border);border-radius:8px;background:var(--sp-surface);color:var(--sp-text);font:inherit;padding:12px}
+.demo-order-card .demo-outline-button,.demo-detail-card .demo-inline-link{min-height:38px}
+@media(max-width:760px){.demo-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-order-card{padding:17px}.demo-order-card-bottom{align-items:flex-start;flex-wrap:wrap}.demo-order-card-bottom .demo-outline-button{width:100%}}
+@media(prefers-reduced-motion:reduce){.demo-shop-page .demo-order-card *{transition:none!important;animation:none!important}}
+
+/* Semantic status colors retain contrast when optional theme tokens are absent. */
+.demo-order-status.status-delivered{background:var(--sp-success-soft,#eaf6ee);color:var(--sp-success,#237849)}
+.demo-order-status.status-pending{background:var(--sp-warning-soft,#fff5df);color:var(--sp-warning,#91651b)}
+.demo-order-status.status-cancelled{background:var(--sp-danger-soft,#fceeee);color:var(--sp-danger,#a33c3c)}
+.demo-order-status.status-shipped{background:var(--sp-info-soft,#eaf3ff);color:var(--sp-info,#245f9d)}
+
+
+/* Remove the lower separator so Total has one clear divider. */
+.demo-detail-card .demo-summary-tax{border-bottom:0}
