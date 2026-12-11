@@ -754,9 +754,3 @@
 /* The shared CustomerHeader replaces the page's previous custom header. */
 .order-detail-header{display:none}
 
-
-/* Customer order account navigation and inline review refinements. */
-.account-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}.account-main{min-width:0}.inline-review-form{display:grid;gap:9px;min-width:190px;margin-top:10px;padding:12px;border:1px solid var(--sp-border);border-radius:9px;background:var(--sp-surface-muted)}.inline-review-form label{display:grid;gap:5px;color:var(--sp-text);font-size:12px;font-weight:700}.inline-review-form select,.inline-review-form textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--sp-border);border-radius:6px;background:var(--sp-surface);color:var(--sp-text);font:inherit}.inline-review-form button{width:auto;min-height:34px;padding:7px 10px;border-radius:6px;font-size:12px}.inline-review-form button:disabled{opacity:.6;cursor:wait}.review-feedback{font-size:12px;color:var(--sp-text-muted)}@media(max-width:850px){.account-layout{grid-template-columns:1fr}.account-layout aside{display:flex;flex-direction:row;flex-wrap:wrap}.account-layout aside button{width:auto;flex:1 1 auto;text-align:center}}
-
-
-.inline-review-stars{display:flex;gap:5px;align-items:center;border:0;padding:0;margin:0}.inline-review-stars legend{width:100%;margin-bottom:3px;color:var(--sp-text);font-size:12px;font-weight:700}.inline-review-stars button{width:auto;min-height:30px;padding:0 2px;border:0;background:transparent;color:var(--sp-warning,#e3a327);font-size:25px;line-height:1;cursor:pointer}.inline-review-stars button:focus-visible{outline:2px solid var(--sp-color-primary);outline-offset:2px}
