@@ -14,6 +14,8 @@ import CustomerFooter from '../components/CustomerFooter';
 import DemoCustomerAccountNav from './DemoCustomerAccountNav';
 import CustomerAccountLayout from '../components/CustomerAccountLayout';
 import CustomerInlineReviewForm from '../components/CustomerInlineReviewForm';
+import CustomerOrderDetailView from '../components/CustomerOrderDetailView';
+import CustomerOrderHistoryView from '../components/CustomerOrderHistoryView';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
@@ -186,29 +188,53 @@ export function DemoOrderConfirmation() {
 
 export function DemoOrderHistory() {
   const navigate = useNavigate();
-  const { session, demoState } = useDemo();
-  const [filter, setFilter] = useState('All');
-  const orders = demoState.orders.filter(order => order.customerId === session.userId).sort((a,b) => new Date(b.orderDate) - new Date(a.orderDate));
-  const filtered = filter === 'All' ? orders : orders.filter(order => order.orderStatus.toLowerCase() === filter.toLowerCase());
-  return (
-    <main className="demo-shop-page"><DemoHeader />
-      <section className="demo-shop-content">
-        <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>My orders</h1>
-        <div className="demo-account-layout"><DemoCustomerAccountNav active="orders" /><div className="demo-account-main">
-        <p className="demo-order-results" role="status">Showing {filtered.length} of {orders.length} orders</p>
-        <div className="demo-filter-row">{['All','Pending','Confirmed','Shipped','Delivered','Cancelled'].map(value => <button key={value} type="button" aria-pressed={filter === value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
-        {filtered.length === 0 ? <div className="demo-shop-card demo-empty-state"><h2>No orders found</h2><p>Try another status filter or browse the sample products.</p><button className="demo-primary-button" onClick={() => navigate('/products')}>Browse products</button></div> :
-          <div className="demo-order-list">{filtered.map(order => <article className="demo-shop-card demo-order-card" key={order.orderId}>
-            <div className="demo-order-card-top"><div><span>ORDER</span><strong>#{order.orderId}</strong></div><span className={`demo-order-status status-${order.orderStatus.toLowerCase()}`}>{order.orderStatus}</span></div>
-            <p>{formatDate(order.orderDate)} · {order.items.length} item(s)</p>
-            <div className="demo-order-preview" aria-label="Items in this order">{order.items.slice(0, 3).map(item => item.imageUrl ? <img key={item.orderItemId} src={item.imageUrl} alt={item.productName} /> : null)}{order.items.length > 3 && <span>+{order.items.length - 3}</span>}</div>
-            <div className="demo-order-card-bottom"><strong>{money(order.totalAmount)}</strong><button className="demo-outline-button" onClick={() => navigate(`/order-detail/${order.orderId}`)}>View details</button></div>
-          </article>)}</div>}
-        </div></div>
-      </section>
-      <CustomerFooter />
-    </main>
-  );
+  const { session, demoState, updateDemoState } = useDemo();
+  const [filter, setFilter] = useState('all');
+  const orders = demoState.orders.filter(order => order.customerId === session.userId)
+    .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
+
+  const handleCancel = orderId => {
+    try { updateDemoState(current => cancelDemoOrder(current, orderId, session.userId)); }
+    catch (error) { window.alert(error.message); }
+  };
+
+  const handleReorder = async orderId => {
+    const order = orders.find(item => String(item.orderId) === String(orderId));
+    if (!order) return;
+    try {
+      for (const item of order.items || []) {
+        const product = demoState.products.find(entry => entry.productId === item.productId && entry.isActive);
+        if (!product) continue;
+        if (Array.isArray(product.variants) && product.variants.length) {
+          if (item.variantId == null) { navigate(`/product/${product.productId}`); return; }
+          const variant = product.variants.find(entry => Number(entry.variantId) === Number(item.variantId));
+          if (variant && variant.stockQuantity > 0) await addToCart(product, Math.min(item.quantity, variant.stockQuantity), variant);
+        } else if (product.stockQuantity > 0) {
+          await addToCart(product, Math.min(item.quantity, product.stockQuantity));
+        }
+      }
+      navigate('/cart');
+    } catch (error) { window.alert(error.message || 'Unable to reorder these items.'); }
+  };
+
+  return <main className="demo-shop-page"><DemoHeader/>
+    <section className="demo-shop-content">
+      <CustomerAccountLayout active="orders">
+        <CustomerOrderHistoryView
+          orders={orders}
+          filterStatus={filter}
+          onFilterChange={setFilter}
+          onViewOrder={orderId => navigate(`/order-detail/${orderId}`)}
+          onTrackOrder={orderId => navigate(`/order-tracking/${orderId}`)}
+          onReorder={handleReorder}
+          onCancelOrder={handleCancel}
+          onShop={() => navigate('/products')}
+          emptyMessage={filter === 'all' ? "You haven't placed any orders yet. Browse the sample products to try a demo checkout." : 'There are no orders with this status.'}
+        />
+      </CustomerAccountLayout>
+    </section>
+    <CustomerFooter/>
+  </main>;
 }
 
 export function DemoOrderDetail() {
