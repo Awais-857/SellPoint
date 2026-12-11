@@ -67,3 +67,9 @@
 .demo-order-card .demo-outline-button,.demo-detail-card .demo-inline-link{min-height:38px}
 @media(max-width:760px){.demo-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-order-card{padding:17px}.demo-order-card-bottom{align-items:flex-start;flex-wrap:wrap}.demo-order-card-bottom .demo-outline-button{width:100%}}
 @media(prefers-reduced-motion:reduce){.demo-shop-page .demo-order-card *{transition:none!important;animation:none!important}}
+
+/* Semantic status colors retain contrast when optional theme tokens are absent. */
+.demo-order-status.status-delivered{background:var(--sp-success-soft,#eaf6ee);color:var(--sp-success,#237849)}
+.demo-order-status.status-pending{background:var(--sp-warning-soft,#fff5df);color:var(--sp-warning,#91651b)}
+.demo-order-status.status-cancelled{background:var(--sp-danger-soft,#fceeee);color:var(--sp-danger,#a33c3c)}
+.demo-order-status.status-shipped{background:var(--sp-info-soft,#eaf3ff);color:var(--sp-info,#245f9d)}
