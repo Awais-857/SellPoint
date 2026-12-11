@@ -5,7 +5,7 @@ import api from '../services/api';
 import styles from './OrderHistory.module.css';
 import CustomerHeader from './CustomerHeader';
 import CustomerFooter from './CustomerFooter';
-import DemoCustomerAccountNav from '../demo/DemoCustomerAccountNav';
+import CustomerAccountLayout from './CustomerAccountLayout';
 
 function OrderHistory() {
     const navigate = useNavigate();
@@ -137,9 +137,7 @@ function OrderHistory() {
                 <CustomerHeader />
 
             <main className={styles['order-history-main']}>
-                <div className={styles['account-layout']}>
-                    <DemoCustomerAccountNav active="orders" />
-                    <div className={styles['account-main']}>
+                <CustomerAccountLayout>
                 <div className={styles['order-page-heading']}>
                     <p className={styles['order-eyebrow']}>CUSTOMER ACCOUNT</p>
                     <h1>My orders</h1>
@@ -295,8 +293,7 @@ function OrderHistory() {
                         ))}
                     </div>
                 )}
-                    </div>
-                </div>
+                </CustomerAccountLayout>
             </main>
             <CustomerFooter />
         </div>
