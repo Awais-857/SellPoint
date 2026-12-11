@@ -73,3 +73,7 @@
 .demo-order-status.status-pending{background:var(--sp-warning-soft,#fff5df);color:var(--sp-warning,#91651b)}
 .demo-order-status.status-cancelled{background:var(--sp-danger-soft,#fceeee);color:var(--sp-danger,#a33c3c)}
 .demo-order-status.status-shipped{background:var(--sp-info-soft,#eaf3ff);color:var(--sp-info,#245f9d)}
+
+
+/* Customer order account navigation and inline review refinements. */
+.demo-detail-card .demo-summary-tax{border-bottom:0}.demo-inline-review{display:grid;gap:10px;width:min(100%,460px);margin:12px 0 16px;padding:14px;border:1px solid var(--sp-border);border-radius:9px;background:var(--sp-surface-muted)}.demo-inline-review label{display:grid;gap:6px;color:var(--sp-text);font-size:13px;font-weight:700}.demo-inline-review select,.demo-inline-review textarea{box-sizing:border-box;width:100%;padding:9px 10px;border:1px solid var(--sp-border);border-radius:7px;background:var(--sp-surface);color:var(--sp-text);font:inherit}.demo-inline-review .demo-shop-actions{margin:0}.demo-inline-review button{min-height:36px}
