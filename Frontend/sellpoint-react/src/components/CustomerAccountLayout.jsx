@@ -1,5 +1,5 @@
 import React from 'react';
-import DemoCustomerAccountNav from '../demo/DemoCustomerAccountNav';
+import CustomerAccountNav from './CustomerAccountNav';
 
 /**
  * Shared account-page layout used by API and Demo customer experiences.
