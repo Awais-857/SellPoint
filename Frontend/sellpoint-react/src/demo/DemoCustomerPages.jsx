@@ -11,7 +11,6 @@ import { simulateDemoCardPayment, getOrderDemoPayment } from './demoPaymentServi
 import { validateDemoCoupon } from './demoCouponService';
 import DemoCustomerHeader from './DemoCustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
-import DemoCustomerAccountNav from './DemoCustomerAccountNav';
 import CustomerAccountLayout from '../components/CustomerAccountLayout';
 import CustomerInlineReviewForm from '../components/CustomerInlineReviewForm';
 import CustomerOrderDetailView from '../components/CustomerOrderDetailView';

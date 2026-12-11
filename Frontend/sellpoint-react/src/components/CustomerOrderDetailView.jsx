@@ -1,5 +1,5 @@
 import React from 'react';
-import { Package, MapPin, CreditCard, CalendarDays, Truck, CircleHelp } from 'lucide-react';
+import { Package, MapPin, CreditCard, Truck, CircleHelp } from 'lucide-react';
 import styles from './CustomerOrderDetailView.module.css';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
@@ -7,7 +7,7 @@ const date = value => value ? new Date(value).toLocaleString() : 'Not available'
 
 export default function CustomerOrderDetailView({
   order, items = [], subtotal, shipping, tax, discount = 0, discountLabel = 'Discount',
-  mode = 'api', paymentReference, demoNote, trackingNumber, estimatedDelivery,
+  paymentReference, demoNote, trackingNumber, estimatedDelivery,
   onProductClick, canReviewItem = () => false, onToggleReview, renderReviewForm,
   onTrack, onCancel, onReorder, cancelling = false, disputeOpen = false,
   disputeReason = '', onDisputeReasonChange, onDisputeToggle, onDisputeSubmit,
