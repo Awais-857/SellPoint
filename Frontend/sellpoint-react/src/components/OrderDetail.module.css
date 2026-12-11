@@ -750,3 +750,6 @@
 /* Loading and unavailable states also reserve the page body space before the footer. */
 .order-detail-container>.loading-state,.order-detail-container>.error-state{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center}
 .order-detail-container .error-state p[role="alert"]{color:var(--sp-danger,#a33c3c)}
+
+/* The shared CustomerHeader replaces the page's previous custom header. */
+.order-detail-header{display:none}
