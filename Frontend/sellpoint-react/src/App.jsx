@@ -42,7 +42,8 @@ import { DemoCustomerReviewsPage, DemoReviewForm, DemoVendorReviewsPage } from '
 import { DemoCustomerReturns, DemoVendorReturns, DemoAdminReturns } from './demo/DemoReturnPages';
 import { DemoPublicStoresPage, DemoPublicStorePage, DemoVendorStoreProfile } from './demo/DemoStorePages';
 import { DemoCheckout, DemoOrderConfirmation, DemoOrderHistory, DemoOrderDetail, DemoOrderTracking } from './demo/DemoCustomerPages';
-import { DemoVendorDashboard, DemoVendorProducts, DemoVendorOrders, DemoVendorRevenue } from './demo/DemoVendorPages';
+import { DemoVendorDashboard } from './demo/DemoVendorDashboard';
+import { DemoVendorProducts, DemoVendorOrders, DemoVendorRevenue } from './demo/DemoVendorPages';
 import { DemoAdminDashboard, DemoAdminVendors, DemoAdminProducts, DemoAdminCategories, DemoAdminOrders, DemoAdminPayments, DemoAdminCoupons, DemoAdminDisputes, DemoAdminReviews, DemoAdminReports } from './demo/DemoAdminPages';
 import './demo/demoDesignSystem.css';
 import CustomerInfoPage from './components/CustomerInfoPage';
