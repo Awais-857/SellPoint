@@ -1,0 +1,38 @@
+.page{min-height:100vh;display:flex;flex-direction:column;background:var(--sp-bg,#f4f7fb);color:var(--sp-text,#17243a);font-family:var(--sp-font-sans,Arial,sans-serif)}
+.main{width:min(100% - 40px,1180px);margin:0 auto;padding:42px 0 64px;flex:1}
+.welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:25px}
+.eyebrow{margin:0 0 9px;color:var(--sp-color-primary,#1769c2);font-size:11px;font-weight:800;letter-spacing:1.4px}
+.welcome h1{margin:0;color:var(--sp-text,#17243a);font-size:clamp(27px,4vw,36px);letter-spacing:-.8px}
+.subtitle{margin:9px 0 0;color:var(--sp-text-muted,#68788e);line-height:1.6}
+.approved,.pending,.danger{font-size:12px;font-weight:750}
+.approved{color:var(--sp-color-success,#15803d)}.pending{color:var(--sp-color-warning,#b45309)}.danger{color:var(--sp-color-danger,#b91c1c)}
+.storeLink{display:inline-flex;align-items:center;gap:7px;padding:11px 15px;border-radius:8px;background:var(--sp-color-primary,#1769c2);color:var(--sp-color-primary-foreground,#fff);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.storeLink:hover{background:var(--sp-color-primary-hover,#12589f)}
+.statusNotice{margin:0 0 20px;padding:14px 16px;border:1px solid var(--sp-border,#e2e9f2);border-radius:10px;background:var(--sp-surface,#fff);line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.statCard,.panel{min-width:0;border:1px solid var(--sp-border,#e2e9f2);border-radius:12px;background:var(--sp-surface,#fff);box-shadow:0 5px 18px rgba(27,52,86,.035)}
+.statCard{display:flex;align-items:center;gap:14px;padding:20px}
+.statIcon,.actionIcon{width:40px;height:40px;display:grid;place-items:center;flex:0 0 auto;border-radius:10px;background:var(--sp-surface-muted,#edf5fd);color:var(--sp-color-primary,#1769c2)}
+.statCard p{margin:0 0 5px;color:var(--sp-text-muted,#68788e);font-size:12px}
+.statCard strong{color:var(--sp-text,#17243a);font-size:22px;font-weight:800}
+.statCard small{display:block;margin-top:5px;color:var(--sp-text-muted,#68788e);font-size:11px;line-height:1.4}
+.contentGrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:20px;align-items:start}
+.panel{padding:22px}
+.panelHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panelHeading h2{margin:0;color:var(--sp-text,#17243a);font-size:18px}
+.panelHeading p{margin:5px 0 0;color:var(--sp-text-muted,#68788e);font-size:12px}
+.actions{display:grid;gap:5px}
+.action{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--sp-border,#e7edf4);color:var(--sp-text,#17243a);text-decoration:none}
+.action:last-child{border-bottom:0}
+.action>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
+.action strong{font-size:13px}.action small{color:var(--sp-text-muted,#68788e);font-size:11px;line-height:1.45}
+.action>svg{color:var(--sp-text-muted,#68788e)}
+.action:hover strong{text-decoration:underline}
+.storeInfo{display:grid;gap:15px;margin:0}
+.storeInfo>div{display:grid;gap:5px}
+.storeInfo dt{color:var(--sp-text-muted,#68788e);font-size:11px}
+.storeInfo dd{margin:0;color:var(--sp-text,#253b58);font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.message,.error{padding:18px;border:1px solid var(--sp-border,#e2e9f2);border-radius:10px;background:var(--sp-surface,#fff);color:var(--sp-text,#17243a)}
+.error{border-color:var(--sp-color-danger,#b91c1c);}.error button{margin-top:10px;padding:8px 13px;border:0;border-radius:6px;background:var(--sp-color-danger,#a43c3c);color:#fff;cursor:pointer}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.contentGrid{grid-template-columns:1fr}}
+@media(max-width:600px){.main{width:min(100% - 28px,1180px);padding:28px 0 42px}.welcome{align-items:flex-start;flex-direction:column}.storeLink{width:100%;justify-content:center;box-sizing:border-box}.stats{gap:10px}.statCard{padding:14px;gap:10px;align-items:flex-start}.statIcon{width:34px;height:34px}.statCard strong{font-size:19px}.panel{padding:16px}}
