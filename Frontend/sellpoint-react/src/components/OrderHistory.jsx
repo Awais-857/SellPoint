@@ -4,6 +4,7 @@ import api from '../services/api';
 import CustomerHeader from './CustomerHeader';
 import CustomerFooter from './CustomerFooter';
 import CustomerAccountLayout from './CustomerAccountLayout';
+import CustomerPageLayout from './CustomerPageLayout';
 import CustomerOrderHistoryView from './CustomerOrderHistoryView';
 
 export default function OrderHistory() {
@@ -57,10 +58,8 @@ export default function OrderHistory() {
     }
   };
 
-  return <div className="customer-order-history-page">
-    <CustomerHeader />
-    <main>
-      <CustomerAccountLayout active="orders">
+  return <CustomerPageLayout header={<CustomerHeader />} footer={<CustomerFooter />}>
+    <CustomerAccountLayout active="orders">
         <CustomerOrderHistoryView
           orders={orders}
           loading={loading}
@@ -74,8 +73,6 @@ export default function OrderHistory() {
           onReorder={reorder}
           onCancelOrder={cancelOrder}
         />
-      </CustomerAccountLayout>
-    </main>
-    <CustomerFooter />
-  </div>;
+    </CustomerAccountLayout>
+  </CustomerPageLayout>;
 }

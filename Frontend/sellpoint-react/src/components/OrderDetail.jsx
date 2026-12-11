@@ -4,6 +4,7 @@ import api from '../services/api';
 import CustomerHeader from './CustomerHeader';
 import CustomerFooter from './CustomerFooter';
 import CustomerAccountLayout from './CustomerAccountLayout';
+import CustomerPageLayout from './CustomerPageLayout';
 import CustomerOrderDetailView from './CustomerOrderDetailView';
 import CustomerInlineReviewForm from './CustomerInlineReviewForm';
 
@@ -118,10 +119,8 @@ export default function OrderDetail() {
     }
   };
 
-  return <div className="customer-order-detail-page">
-    <CustomerHeader />
-    <main>
-      <CustomerAccountLayout active="orders">
+  return <CustomerPageLayout header={<CustomerHeader />} footer={<CustomerFooter />}>
+    <CustomerAccountLayout active="orders">
         {loading ? <div className="customer-order-state" role="status" aria-live="polite">Loading order details…</div>
           : error && !order ? <div className="customer-order-state" role="alert"><p>{error}</p><button type="button" onClick={fetchOrderDetails}>Try again</button></div>
           : !order ? <div className="customer-order-state" role="alert">Order not found.</div>
@@ -160,8 +159,6 @@ export default function OrderDetail() {
             onDisputeSubmit={handleRaiseDispute}
             feedback={error}
           />}
-      </CustomerAccountLayout>
-    </main>
-    <CustomerFooter />
-  </div>;
+    </CustomerAccountLayout>
+  </CustomerPageLayout>;
 }

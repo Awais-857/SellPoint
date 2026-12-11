@@ -12,6 +12,7 @@ import { validateDemoCoupon } from './demoCouponService';
 import DemoCustomerHeader from './DemoCustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
 import CustomerAccountLayout from '../components/CustomerAccountLayout';
+import CustomerPageLayout from '../components/CustomerPageLayout';
 import CustomerInlineReviewForm from '../components/CustomerInlineReviewForm';
 import CustomerOrderDetailView from '../components/CustomerOrderDetailView';
 import CustomerOrderHistoryView from '../components/CustomerOrderHistoryView';
@@ -216,8 +217,7 @@ export function DemoOrderHistory() {
     } catch (error) { window.alert(error.message || 'Unable to reorder these items.'); }
   };
 
-  return <main className="demo-shop-page"><DemoHeader/>
-    <section className="demo-shop-content">
+  return <CustomerPageLayout header={<DemoHeader />} footer={<CustomerFooter />}>
       <CustomerAccountLayout active="orders">
         <CustomerOrderHistoryView
           orders={orders}
@@ -231,9 +231,7 @@ export function DemoOrderHistory() {
           emptyMessage={filter === 'all' ? "You haven't placed any orders yet. Browse the sample products to try a demo checkout." : 'There are no orders with this status.'}
         />
       </CustomerAccountLayout>
-    </section>
-    <CustomerFooter/>
-  </main>;
+  </CustomerPageLayout>;
 }
 
 export function DemoOrderDetail() {
@@ -250,7 +248,9 @@ export function DemoOrderDetail() {
   const [reviewFeedbackItemId, setReviewFeedbackItemId] = useState(null);
   const order = demoState.orders.find(item => String(item.orderId) === String(id) && item.customerId === session.userId);
 
-  if (!order) return <main className="demo-shop-page"><DemoHeader/><section className="demo-shop-content"><h1>Order not found</h1><button className="demo-outline-button" onClick={() => navigate('/order-history')}>Back to orders</button></section><CustomerFooter/></main>;
+  if (!order) return <CustomerPageLayout header={<DemoHeader />} footer={<CustomerFooter />}>
+    <div><h1>Order not found</h1><button className="demo-outline-button" onClick={() => navigate('/order-history')}>Back to orders</button></div>
+  </CustomerPageLayout>;
 
   const handleCancel = () => {
     try {
@@ -291,8 +291,7 @@ export function DemoOrderDetail() {
 
   const payment = getOrderDemoPayment(demoState, order.orderId, session.userId);
   const items = (order.items || []).map(item => ({ ...item, reviewOpen: reviewingItemId === item.orderItemId }));
-  return <main className="demo-shop-page"><DemoHeader backLabel="Back to orders" backTo="/order-history"/>
-    <section className="demo-shop-content">
+  return <CustomerPageLayout header={<DemoHeader backLabel="Back to orders" backTo="/order-history" />} footer={<CustomerFooter />}>
       <CustomerAccountLayout active="orders">
         <CustomerOrderDetailView
           order={order}
@@ -343,9 +342,7 @@ export function DemoOrderDetail() {
           feedback={feedback}
         />
       </CustomerAccountLayout>
-    </section>
-    <CustomerFooter/>
-  </main>;
+  </CustomerPageLayout>;
 }
 
 export function DemoOrderTracking() {
