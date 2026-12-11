@@ -119,9 +119,6 @@ function OrderHistory() {
             <div className={styles['order-history-container']}>
                 <CustomerHeader />
                 <main className={styles['order-history-main']}>
-                <div className={styles['account-layout']}>
-                    <DemoCustomerAccountNav active="orders" />
-                    <div className={styles['account-main']}>
                     <div className={styles['loading-state']} role="status" aria-live="polite">
                         <div className={styles['spinner']} aria-hidden="true"></div>
                         <p>Loading your orders...</p>
@@ -140,6 +137,9 @@ function OrderHistory() {
                 <CustomerHeader />
 
             <main className={styles['order-history-main']}>
+                <div className={styles['account-layout']}>
+                    <DemoCustomerAccountNav active="orders" />
+                    <div className={styles['account-main']}>
                 <div className={styles['order-page-heading']}>
                     <p className={styles['order-eyebrow']}>CUSTOMER ACCOUNT</p>
                     <h1>My orders</h1>
