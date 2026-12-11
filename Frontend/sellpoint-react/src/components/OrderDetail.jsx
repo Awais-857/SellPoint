@@ -5,6 +5,7 @@ import api from '../services/api';
 import styles from './OrderDetail.module.css';
 import CustomerHeader from './CustomerHeader';
 import CustomerFooter from './CustomerFooter';
+import DemoCustomerAccountNav from '../demo/DemoCustomerAccountNav';
 
 function OrderDetail() {
     const { id } = useParams();
@@ -227,6 +228,9 @@ function OrderDetail() {
                 </div>
             </div>
 
+            <div className={styles['account-layout']}>
+                <DemoCustomerAccountNav active="orders" />
+                <div className={styles['account-main']}>
             <div className={styles['order-detail-main']}>
                 {/* Page Title */}
                 <div className={styles['order-detail-toolbar']}>
@@ -476,6 +480,7 @@ function OrderDetail() {
                         <span>📞 +1 (555) 123-4567</span>
                     </div>
                 </div>
+            </div>
             </div>
             <CustomerFooter />
         </div>
