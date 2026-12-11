@@ -40,6 +40,7 @@
  .demo-dashboard-account span:not(.demo-dashboard-avatar),.demo-dashboard-account svg{display:none}
  .demo-dashboard-account{padding:6px}
  .demo-dashboard-logout{display:none}
+ .demo-dashboard-logout.api-dashboard-logout{display:flex}
  .demo-dashboard-topbar .demo-notification-trigger{gap:0;padding:8px;font-size:0}
  .demo-dashboard-topbar .demo-notification-trigger svg{flex:0 0 auto}
  .demo-dashboard-topbar .demo-controls-trigger{width:38px;justify-content:center;padding:8px}
