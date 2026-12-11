@@ -21,6 +21,7 @@ function OrderDetail() {
     const [reviewRating, setReviewRating] = useState(5);
     const [reviewComment, setReviewComment] = useState('');
     const [reviewFeedback, setReviewFeedback] = useState('');
+    const [reviewFeedbackItemId, setReviewFeedbackItemId] = useState(null);
     const [submittingReview, setSubmittingReview] = useState(false);
     const [submittedReviewItemIds, setSubmittedReviewItemIds] = useState([]);
 
@@ -93,6 +94,7 @@ function OrderDetail() {
     const handleWriteReview = (productId, orderItemId) => {
         setReviewingItemId(current => current === orderItemId ? null : orderItemId);
         setReviewFeedback('');
+        setReviewFeedbackItemId(orderItemId);
     };
 
     const handleSubmitReview = async (productId, orderItemId) => {
@@ -102,6 +104,7 @@ function OrderDetail() {
         }
         setSubmittingReview(true);
         setReviewFeedback('');
+        setReviewFeedbackItemId(orderItemId);
         try {
             const response = await api.post('/reviews', { productId, orderItemId, rating: Number(reviewRating), comment: reviewComment.trim() });
             setSubmittedReviewItemIds(current => [...current, orderItemId]);
@@ -397,7 +400,7 @@ function OrderDetail() {
                                                 <button type="button" onClick={() => setReviewingItemId(null)}>Cancel</button>
                                             </form>
                                         )}
-                                        {reviewFeedback && <p className={styles['review-feedback']} role="status">{reviewFeedback}</p>}
+                                        {reviewFeedback && reviewFeedbackItemId === item.orderItemId && <p className={styles['review-feedback']} role="status">{reviewFeedback}</p>}
                                     </div>
                                 </div>
                             ))}
