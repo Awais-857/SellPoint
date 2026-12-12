@@ -4,8 +4,10 @@ import { demoCatalogService } from '../../../../services/catalogService';
 import { addToCart } from '../../../../services/cartHelper';
 import DemoCustomerHeader from '../../../../demo/DemoCustomerHeader';
 import ProductListingView from '../../views/ProductListingView';
+import useProductListingController from '../../hooks/useProductListingController';
 
 export default function DemoProductListing() {
+  const controller = useProductListingController({ catalogService: demoCatalogService, isDemoMode: true });
   const navigate = useNavigate();
   const handleAddToCart = useCallback(async (product) => {
     if (Array.isArray(product.variants) && product.variants.length) {
@@ -24,7 +26,7 @@ export default function DemoProductListing() {
 
   return (
     <ProductListingView
-      catalogService={demoCatalogService}
+      controller={controller}
       isDemoMode
       Header={DemoCustomerHeader}
       onAddToCart={handleAddToCart}
