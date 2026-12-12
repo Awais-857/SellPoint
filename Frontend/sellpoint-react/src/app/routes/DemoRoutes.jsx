@@ -1,7 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DemoPortal } from '../../demo/DemoPortal';
-import { DemoWishlistPage } from '../../demo/DemoWishlistPages';
+import DemoWishlist from '../../features/wishlist/adapters/demo/DemoWishlist';
 import { DemoCustomerProfilePage, DemoCustomerAddressesPage } from '../../demo/DemoCustomerAccountPages';
 import { DemoCustomerDashboard } from '../../demo/DemoCustomerDashboard';
 import { DemoCustomerReviewsPage, DemoReviewForm, DemoVendorReviewsPage } from '../../demo/DemoReviewPages';
@@ -33,7 +33,7 @@ export default function DemoRoutes() {
       <Route path="/store/:vendorId" element={<DemoSessionRoute><DemoStoreDetail /></DemoSessionRoute>} />
       <Route path="/product/:id" element={<DemoSessionRoute><DemoProductDetail /></DemoSessionRoute>} />
       <Route path="/cart" element={<DemoCustomerRoute><DemoCart /></DemoCustomerRoute>} />
-      <Route path="/wishlist" element={<DemoCustomerRoute><DemoWishlistPage /></DemoCustomerRoute>} />
+      <Route path="/wishlist" element={<DemoCustomerRoute><DemoWishlist /></DemoCustomerRoute>} />
       <Route path="/about" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
       <Route path="/support" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
       <Route path="/contact" element={<DemoCustomerRoute><CustomerInfoPage /></DemoCustomerRoute>} />
