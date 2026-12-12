@@ -41,7 +41,6 @@ export default function ApiCart() {
       onDismissActionError={cart.dismissActionError}
       onUpdateQuantity={cart.updateQuantity}
       onRemoveItem={cart.removeItem}
-      isAuthenticated={isAuthenticated}
       showGuestBanner={!isAuthenticated}
       checkoutLabel={isAuthenticated ? 'Proceed to Checkout' : 'Log in to Checkout'}
       onClearCart={handleClearCart}
