@@ -122,3 +122,4 @@ export function DemoOrderDetail() {
       </CustomerAccountLayout>
   </CustomerPageLayout>;
 }
+export default DemoOrderDetail;

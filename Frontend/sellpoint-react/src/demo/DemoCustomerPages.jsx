@@ -13,9 +13,6 @@ import DemoCustomerHeader from './DemoCustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
 import CustomerAccountLayout from '../components/CustomerAccountLayout';
 import CustomerPageLayout from '../components/CustomerPageLayout';
-import CustomerInlineReviewForm from '../components/CustomerInlineReviewForm';
-import CustomerOrderDetailView from '../components/CustomerOrderDetailView';
-import CustomerOrderHistoryView from '../components/CustomerOrderHistoryView';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const formatDate = value => new Date(value).toLocaleString();
@@ -186,165 +183,6 @@ export function DemoOrderConfirmation() {
   );
 }
 
-export function DemoOrderHistory() {
-  const navigate = useNavigate();
-  const { session, demoState, updateDemoState } = useDemo();
-  const [filter, setFilter] = useState('all');
-  const orders = demoState.orders.filter(order => order.customerId === session.userId)
-    .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
-
-  const handleCancel = orderId => {
-    try { updateDemoState(current => cancelDemoOrder(current, orderId, session.userId)); }
-    catch (error) { window.alert(error.message); }
-  };
-
-  const handleReorder = async orderId => {
-    const order = orders.find(item => String(item.orderId) === String(orderId));
-    if (!order) return;
-    try {
-      for (const item of order.items || []) {
-        const product = demoState.products.find(entry => entry.productId === item.productId && entry.isActive);
-        if (!product) continue;
-        if (Array.isArray(product.variants) && product.variants.length) {
-          if (item.variantId == null) { navigate(`/product/${product.productId}`); return; }
-          const variant = product.variants.find(entry => Number(entry.variantId) === Number(item.variantId));
-          if (variant && variant.stockQuantity > 0) await addToCart(product, Math.min(item.quantity, variant.stockQuantity), variant);
-        } else if (product.stockQuantity > 0) {
-          await addToCart(product, Math.min(item.quantity, product.stockQuantity));
-        }
-      }
-      navigate('/cart');
-    } catch (error) { window.alert(error.message || 'Unable to reorder these items.'); }
-  };
-
-  return <CustomerPageLayout header={<DemoHeader />} footer={<CustomerFooter />}>
-      <CustomerAccountLayout active="orders">
-        <CustomerOrderHistoryView
-          orders={orders}
-          filterStatus={filter}
-          onFilterChange={setFilter}
-          onViewOrder={orderId => navigate(`/order-detail/${orderId}`)}
-          onTrackOrder={orderId => navigate(`/order-tracking/${orderId}`)}
-          onReorder={handleReorder}
-          onCancelOrder={handleCancel}
-          onShop={() => navigate('/products')}
-          emptyMessage={filter === 'all' ? "You haven't placed any orders yet. Browse the sample products to try a demo checkout." : 'There are no orders with this status.'}
-        />
-      </CustomerAccountLayout>
-  </CustomerPageLayout>;
-}
-
-export function DemoOrderDetail() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const { session, demoState, updateDemoState } = useDemo();
-  const [reason, setReason] = useState('');
-  const [feedback, setFeedback] = useState('');
-  const [disputeOpen, setDisputeOpen] = useState(false);
-  const [reviewingItemId, setReviewingItemId] = useState(null);
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
-  const [reviewFeedback, setReviewFeedback] = useState('');
-  const [reviewFeedbackItemId, setReviewFeedbackItemId] = useState(null);
-  const order = demoState.orders.find(item => String(item.orderId) === String(id) && item.customerId === session.userId);
-
-  if (!order) return <CustomerPageLayout header={<DemoHeader />} footer={<CustomerFooter />}>
-    <div><h1>Order not found</h1><button className="demo-outline-button" onClick={() => navigate('/order-history')}>Back to orders</button></div>
-  </CustomerPageLayout>;
-
-  const handleCancel = () => {
-    try {
-      updateDemoState(current => cancelDemoOrder(current, id, session.userId));
-      setFeedback('Your demo order has been cancelled.');
-    } catch (error) { setFeedback(error.message); }
-  };
-
-  const handleDispute = () => {
-    try {
-      updateDemoState(current => addDemoDispute(current, id, session.userId, reason));
-      setReason('');
-      setDisputeOpen(false);
-      setFeedback('Your demo dispute has been submitted.');
-    } catch (error) { setFeedback(error.message); }
-  };
-
-  const handleReorder = async () => {
-    try {
-      for (const item of order.items || []) {
-        const product = demoState.products.find(entry => entry.productId === item.productId && entry.isActive);
-        if (!product) continue;
-        if (Array.isArray(product.variants) && product.variants.length) {
-          if (item.variantId == null) {
-            setFeedback(`Please choose an option again for ${product.productName}.`);
-            navigate(`/product/${product.productId}`);
-            return;
-          }
-          const variant = product.variants.find(entry => Number(entry.variantId) === Number(item.variantId));
-          if (variant && variant.stockQuantity > 0) await addToCart(product, Math.min(item.quantity, variant.stockQuantity), variant);
-        } else if (product.stockQuantity > 0) {
-          await addToCart(product, Math.min(item.quantity, product.stockQuantity));
-        }
-      }
-      navigate('/cart');
-    } catch (error) { setFeedback(error.message || 'Unable to reorder these items.'); }
-  };
-
-  const payment = getOrderDemoPayment(demoState, order.orderId, session.userId);
-  const items = (order.items || []).map(item => ({ ...item, reviewOpen: reviewingItemId === item.orderItemId }));
-  return <CustomerPageLayout header={<DemoHeader backLabel="Back to orders" backTo="/order-history" />} footer={<CustomerFooter />}>
-      <CustomerAccountLayout active="orders">
-        <CustomerOrderDetailView
-          order={order}
-          items={items}
-          subtotal={order.originalSubtotal ?? order.subtotal}
-          shipping={order.shipping}
-          tax={order.tax}
-          discount={order.couponDiscount}
-          discountLabel={order.couponCode ? `Coupon discount · ${order.couponCode}` : 'Discount'}
-          mode="demo"
-          paymentReference={payment?.paymentId ? `#${payment.paymentId}` : 'Legacy demo order'}
-          demoNote="This order is stored in this browser's Demo data. Changes are temporary and can be reset with Demo Controls."
-          onProductClick={productId => navigate(`/product/${productId}`)}
-          canReviewItem={item => Boolean(getDemoReviewableOrderItem(demoState, session.userId, item.productId, item.orderItemId))}
-          onToggleReview={item => {
-            setReviewingItemId(current => current === item.orderItemId ? null : item.orderItemId);
-            setReviewFeedback('');
-            setReviewFeedbackItemId(item.orderItemId);
-          }}
-          renderReviewForm={item => <CustomerInlineReviewForm
-            rating={reviewRating} onRatingChange={setReviewRating}
-            comment={reviewComment} onCommentChange={setReviewComment}
-            onSubmit={event => {
-              event.preventDefault();
-              try {
-                updateDemoState(current => submitDemoReview(current, session, item.productId, item.orderItemId, reviewRating, reviewComment));
-                setReviewingItemId(null);
-                setReviewComment('');
-                setReviewRating(5);
-                setReviewFeedbackItemId(item.orderItemId);
-                setReviewFeedback('Your review has been submitted for moderation.');
-              } catch (error) {
-                setReviewFeedbackItemId(item.orderItemId);
-                setReviewFeedback(error.message);
-              }
-            }}
-            onCancel={() => { setReviewingItemId(null); setReviewFeedback(''); }}
-            feedback={reviewFeedbackItemId === item.orderItemId ? reviewFeedback : ''}
-          />}
-          onTrack={() => navigate(`/order-tracking/${order.orderId}`)}
-          onCancel={handleCancel}
-          onReorder={handleReorder}
-          disputeOpen={disputeOpen}
-          disputeReason={reason}
-          onDisputeReasonChange={setReason}
-          onDisputeToggle={() => setDisputeOpen(value => !value)}
-          onDisputeSubmit={handleDispute}
-          feedback={feedback}
-        />
-      </CustomerAccountLayout>
-  </CustomerPageLayout>;
-}
-
 export function DemoOrderTracking() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -362,3 +200,6 @@ export function DemoOrderTracking() {
     <button className="demo-primary-button" onClick={() => navigate(`/order-detail/${order.orderId}`)}>View order details</button>
   </section></main>;
 }
+
+export { DemoOrderHistory } from '../features/orders/adapters/demo/DemoOrderHistory';
+export { DemoOrderDetail } from '../features/orders/adapters/demo/DemoOrderDetail';

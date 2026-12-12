@@ -15,8 +15,8 @@ import ProductDetail from '../../components/ProductDetail';
 import Cart from '../../components/Cart';
 import Checkout from '../../components/Checkout';
 import OrderConfirmation from '../../components/OrderConfirmation';
-import OrderHistory from '../../components/OrderHistory';
-import OrderDetail from '../../components/OrderDetail';
+import ApiOrderHistory from '../../features/orders/adapters/api/ApiOrderHistory';
+import ApiOrderDetail from '../../features/orders/adapters/api/ApiOrderDetail';
 import VendorProducts from '../../components/VendorProducts';
 import VendorOrders from '../../components/VendorOrders';
 import VendorRevenue from '../../components/VendorRevenue';
@@ -64,9 +64,9 @@ export default function ApiRoutes() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<ProtectedRoute allowedRoles={['Customer']}><Checkout /></ProtectedRoute>} />
         <Route path="/order-confirmation/:id" element={<ProtectedRoute allowedRoles={['Customer']}><OrderConfirmation /></ProtectedRoute>} />
-        <Route path="/order-history" element={<ProtectedRoute allowedRoles={['Customer']}><OrderHistory /></ProtectedRoute>} />
+        <Route path="/order-history" element={<ProtectedRoute allowedRoles={['Customer']}><ApiOrderHistory /></ProtectedRoute>} />
         <Route path="/product/:id/review" element={<ProtectedRoute allowedRoles={['Customer']}><ReviewForm /></ProtectedRoute>} />
-        <Route path="/order-detail/:id" element={<ProtectedRoute allowedRoles={['Customer']}><OrderDetail /></ProtectedRoute>} />
+        <Route path="/order-detail/:id" element={<ProtectedRoute allowedRoles={['Customer']}><ApiOrderDetail /></ProtectedRoute>} />
 
         {/* Vendor routes */}
         <Route path="/vendor/products" element={<ProtectedRoute allowedRoles={['Vendor']}><VendorProducts /></ProtectedRoute>} />

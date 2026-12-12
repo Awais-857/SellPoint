@@ -56,3 +56,4 @@ export function DemoOrderHistory() {
       </CustomerAccountLayout>
   </CustomerPageLayout>;
 }
+export default DemoOrderHistory;
