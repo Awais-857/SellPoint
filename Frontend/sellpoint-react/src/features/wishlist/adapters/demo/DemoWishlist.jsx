@@ -1,31 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart } from 'lucide-react';
 import { useDemo } from '../../../../demo/DemoProvider';
 import { addToCart } from '../../../../services/cartHelper';
 import { DEMO_WISHLIST_UPDATED_EVENT, getDemoWishlist, removeDemoWishlistItem } from '../../../../demo/demoWishlistService';
 import DemoCustomerHeader from '../../../../demo/DemoCustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
 import WishlistView from '../../views/WishlistView';
-import '../../../../demo/demoCustomer.css';
-
-const classNames = {
-  content: 'demo-shop-content', eyebrow: 'demo-shop-eyebrow',
-  intro: 'demo-shop-muted demo-wishlist-intro', feedback: 'demo-shop-feedback',
-  error: 'demo-shop-error', loading: 'demo-shop-loading',
-  empty: 'demo-shop-card demo-empty-state', emptyButton: 'demo-primary-button',
-  grid: 'demo-wishlist-grid', card: 'demo-shop-card demo-wishlist-card',
-  info: 'demo-wishlist-info', status: 'demo-wishlist-status',
-  actions: 'demo-wishlist-actions', primaryButton: 'demo-primary-button',
-  secondaryButton: 'demo-outline-button'
-};
 
 const prepareItems = items => items.map(item => ({
   ...item,
   primaryActionLabel: item.variants?.length ? 'Choose options' : 'Move to cart',
   statusLabel: 'Unavailable',
-  unavailableDescription: 'This product is no longer publicly available.',
-  imageFallback: <div className="demo-wishlist-unavailable"><Heart size={30} strokeWidth={1.5} aria-hidden="true" /></div>
+  unavailableDescription: 'This product is no longer publicly available.'
 }));
 
 export default function DemoWishlist() {
@@ -65,5 +51,5 @@ export default function DemoWishlist() {
 
   return <WishlistView header={<DemoCustomerHeader />} footer={<CustomerFooter />}
     items={items} message={message} onRemove={remove} onPrimaryAction={primaryAction}
-    onExplore={() => navigate('/products')} classNames={classNames} />;
+    onExplore={() => navigate('/products')} />;
 }
