@@ -20,7 +20,17 @@ export default function DemoCart() {
     <CartView
       header={<DemoCustomerHeader />}
       footer={<CustomerFooter />}
-      {...cart}
+      cartItems={cart.cartItems}
+      groupedItems={cart.groupedItems}
+      cartSummary={cart.cartSummary}
+      loading={cart.loading}
+      error={cart.error}
+      actionError={cart.actionError}
+      updating={cart.updating}
+      onRetry={cart.refreshCart}
+      onDismissActionError={cart.dismissActionError}
+      onUpdateQuantity={cart.updateQuantity}
+      onRemoveItem={cart.removeItem}
       isAuthenticated={false}
       showGuestBanner={false}
       checkoutLabel="Proceed to Checkout"
