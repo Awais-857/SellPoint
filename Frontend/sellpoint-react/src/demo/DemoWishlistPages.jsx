@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useDemo } from './DemoProvider';
 import { DEMO_WISHLIST_UPDATED_EVENT, getDemoWishlistIds, toggleDemoWishlistItem } from './demoWishlistService';
 
 // The wishlist button remains here for backwards compatibility with existing product cards.
