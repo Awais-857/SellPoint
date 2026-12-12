@@ -1,9 +1,8 @@
 .content {
   box-sizing: border-box;
-  width: min(1120px, calc(100% - 44px));
-  flex: 1;
-  margin: 0 auto;
-  padding: 42px 0 70px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
   color: var(--sp-text);
 }
 .feedback {
@@ -62,7 +61,6 @@
 }
 @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
-  .content { width: calc(100% - 32px); padding: 32px 0 48px; }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .image { height: 200px; }
   .info { min-height: 0; }
