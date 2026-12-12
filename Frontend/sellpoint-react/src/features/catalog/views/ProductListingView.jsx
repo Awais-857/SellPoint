@@ -1,6 +1,4 @@
 // Shared customer product catalogue presentation.
-import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
 import ProductCard from '../../../components/ProductCard';
 import styles from '../../../components/ProductListing.module.css';
 
