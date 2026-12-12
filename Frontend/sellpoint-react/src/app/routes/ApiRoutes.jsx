@@ -9,7 +9,7 @@ import Dashboard from '../../components/Dashboard';
 import AdminDashboard from '../../components/AdminDashboard';
 import VendorDashboard from '../../components/VendorDashboard';
 import CustomerDashboard from '../../components/CustomerDashboard';
-import ProductListing from '../../components/ProductListing';
+import ApiProductListing from '../../features/catalog/adapters/api/ApiProductListing';
 import ApiMarketplaceHome from '../../features/marketplace/adapters/api/ApiMarketplaceHome';
 import ProductDetail from '../../components/ProductDetail';
 import Cart from '../../components/Cart';
@@ -49,7 +49,7 @@ export default function ApiRoutes() {
 
         {/* Public marketplace */}
         <Route path="/" element={<ApiMarketplaceHome />} />
-        <Route path="/products" element={<ProductListing />} />
+        <Route path="/products" element={<ApiProductListing />} />
         <Route path="/stores" element={<ApiStoresPage />} />
         <Route path="/store/:vendorId" element={<ApiStorePage />} />
         <Route path="/about" element={<CustomerInfoPage />} />
