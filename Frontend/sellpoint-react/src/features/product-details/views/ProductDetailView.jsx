@@ -21,7 +21,7 @@ export default function ProductDetailView({
   const discountedPrice = displayedPrice * (1 - (product?.discountPercent || 0) / 100);
   const hasDiscount = (product?.discountPercent || 0) > 0;
   const savings = displayedPrice - discountedPrice;
-  return (
+
     if (loading) {
         return (
             <div className={styles['product-detail-container']}>
@@ -38,7 +38,7 @@ export default function ProductDetailView({
     if (error || !product) {
         return (
             <div className={styles['product-detail-container']}>
-                {isDemoMode ? <DemoCustomerHeader /> : <CustomerHeader />}
+                <Header />
                 <div className={styles['error-state']}>
                     <p>{error || 'Product not found'}</p>
                     <button onClick={() => navigate('/products')}>Back to Shop</button>
@@ -51,7 +51,7 @@ export default function ProductDetailView({
     return (
         <div className={styles['product-detail-container']}>
             {/* Header */}
-            {isDemoMode ? <DemoCustomerHeader /> : <CustomerHeader />}
+            <Header />
 
             {/* Breadcrumb */}
             <nav className={styles['breadcrumb']} aria-label="Breadcrumb">
@@ -225,6 +225,5 @@ export default function ProductDetailView({
             )}
             <CustomerFooter />
         </div>
-    );
     );
 }
