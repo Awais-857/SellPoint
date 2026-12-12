@@ -84,6 +84,7 @@ export default function DemoMarketplaceHome() {
       error={error}
       onNavigate={navigate}
       onAddToCart={handleAddToCart}
+      showDiscoverStores
     />
   );
 }
