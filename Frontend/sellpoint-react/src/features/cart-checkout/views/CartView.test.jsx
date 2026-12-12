@@ -37,6 +37,7 @@ describe('CartView', () => {
     renderCart();
     expect(screen.getByRole('heading', { name: 'Shopping cart' })).toBeInTheDocument();
     expect(screen.getByText('YOUR SHOPPING')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Shopping cart' }).closest('header').querySelector('svg')).toBeInTheDocument();
     expect(screen.getByText('Test product')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Order Summary' })).toBeInTheDocument();
     expect(screen.getByText('$27.00')).toBeInTheDocument();
