@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Heart } from 'lucide-react';
 import { useDemo } from '../../../../demo/DemoProvider';
 import { addToCart } from '../../../../services/cartHelper';
 import { DEMO_WISHLIST_UPDATED_EVENT, getDemoWishlist, removeDemoWishlistItem } from '../../../../demo/demoWishlistService';
@@ -24,7 +25,7 @@ const prepareItems = items => items.map(item => ({
   primaryActionLabel: item.variants?.length ? 'Choose options' : 'Move to cart',
   statusLabel: 'Unavailable',
   unavailableDescription: 'This product is no longer publicly available.',
-  imageFallback: <div className="demo-wishlist-unavailable">♡</div>
+  imageFallback: <div className="demo-wishlist-unavailable"><Heart size={30} strokeWidth={1.5} aria-hidden="true" /></div>
 }));
 
 export default function DemoWishlist() {
