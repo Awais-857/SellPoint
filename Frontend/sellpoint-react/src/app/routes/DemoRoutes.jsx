@@ -13,7 +13,7 @@ import DemoOrderDetail from '../../features/orders/adapters/demo/DemoOrderDetail
 import { DemoVendorDashboard } from '../../demo/DemoVendorDashboard';
 import { DemoVendorProducts, DemoVendorOrders, DemoVendorRevenue } from '../../demo/DemoVendorPages';
 import { DemoAdminDashboard, DemoAdminVendors, DemoAdminProducts, DemoAdminCategories, DemoAdminOrders, DemoAdminPayments, DemoAdminCoupons, DemoAdminDisputes, DemoAdminReviews, DemoAdminReports } from '../../demo/DemoAdminPages';
-import MarketplaceHome from '../../components/MarketplaceHome';
+import DemoMarketplaceHome from '../../features/marketplace/adapters/demo/DemoMarketplaceHome';
 import ProductListing from '../../components/ProductListing';
 import ProductDetail from '../../components/ProductDetail';
 import Cart from '../../components/Cart';
@@ -29,7 +29,7 @@ export default function DemoRoutes() {
   return (
     <Routes>
       <Route path="/demo" element={<DemoPortal />} />
-      <Route path="/" element={<DemoCustomerRoute><MarketplaceHome /></DemoCustomerRoute>} />
+      <Route path="/" element={<DemoCustomerRoute><DemoMarketplaceHome /></DemoCustomerRoute>} />
       <Route path="/products" element={<DemoCustomerRoute><ProductListing /></DemoCustomerRoute>} />
       <Route path="/stores" element={<DemoSessionRoute><DemoPublicStoresPage /></DemoSessionRoute>} />
       <Route path="/store/:vendorId" element={<DemoSessionRoute><DemoPublicStorePage /></DemoSessionRoute>} />

@@ -1,0 +1,39 @@
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
+import MarketplaceHomeView from './MarketplaceHomeView';
+
+describe('MarketplaceHomeView', () => {
+  test('renders the homepage sections and delegates navigation to its adapter', () => {
+    const onNavigate = vi.fn();
+    render(
+      <MarketplaceHomeView
+        header={<div>Customer header</div>}
+        footer={<div>Customer footer</div>}
+        categories={[{ categoryId: 7, categoryName: 'Electronics' }]}
+        stores={[{ id: 11, name: 'Sample Store', description: 'Useful gadgets', productCount: 4 }]}
+        promotions={[{ couponId: 3, discountType: 'percentage', discountValue: 10, code: 'SAVE10', minimumSubtotal: 0 }]}
+        onNavigate={onNavigate}
+        onAddToCart={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Customer header')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Discover products.Support great stores.' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Electronics/ }));
+    expect(onNavigate).toHaveBeenCalledWith('/products?category=7');
+    fireEvent.click(screen.getByRole('button', { name: /Visit Sample Store/ }));
+    expect(onNavigate).toHaveBeenCalledWith('/store/11');
+    expect(screen.getByText('SAVE10')).toBeInTheDocument();
+    expect(screen.getByText('Customer footer')).toBeInTheDocument();
+  });
+
+  test('shows loading, error and empty states without inventing content', () => {
+    const { rerender } = render(<MarketplaceHomeView loading onNavigate={vi.fn()} onAddToCart={vi.fn()} />);
+    expect(screen.getByText('Loading categories...')).toBeInTheDocument();
+    rerender(<MarketplaceHomeView error="Marketplace unavailable" onNavigate={vi.fn()} onAddToCart={vi.fn()} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Marketplace unavailable');
+    expect(screen.getByText('No categories are available yet.')).toBeInTheDocument();
+    expect(screen.queryByText('Meet our stores')).not.toBeInTheDocument();
+  });
+});
