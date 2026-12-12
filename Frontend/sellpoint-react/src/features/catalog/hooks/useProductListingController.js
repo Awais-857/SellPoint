@@ -78,7 +78,7 @@ export default function useProductListingController({ catalogService, isDemoMode
         } catch (err) {
             console.error('Failed to fetch categories', err);
         }
-    }, []);
+    }, [catalogService]);
 
     const fetchProducts = useCallback(async () => {
         setLoading(true);
