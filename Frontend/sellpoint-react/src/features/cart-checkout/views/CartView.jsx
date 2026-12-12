@@ -6,7 +6,7 @@ import CustomerPageHeading from '../../../components/CustomerPageHeading';
 import styles from './CartView.module.css';
 
 export default function CartView({
-  header, footer, cartItems = [], groupedItems = {}, cartSummary = {},
+  header, footer, cartItems = [], groupedItems = {}, cartSummary = { subtotal: 0, shipping: 0, tax: 0, total: 0, itemCount: 0 },
   loading = false, error = '', actionError = '', updating = false,
   showGuestBanner = false, checkoutLabel = 'Proceed to Checkout',
   onRetry, onDismissActionError, onUpdateQuantity, onRemoveItem, onClearCart,
