@@ -8,7 +8,7 @@ import styles from './CartView.module.css';
 export default function CartView({
   header, footer, cartItems = [], groupedItems = {}, cartSummary = {},
   loading = false, error = '', actionError = '', updating = false,
-  isAuthenticated = false, showGuestBanner = false, checkoutLabel = 'Proceed to Checkout',
+  showGuestBanner = false, checkoutLabel = 'Proceed to Checkout',
   onRetry, onDismissActionError, onUpdateQuantity, onRemoveItem, onClearCart,
   onCheckout, onContinueShopping
 }) {
