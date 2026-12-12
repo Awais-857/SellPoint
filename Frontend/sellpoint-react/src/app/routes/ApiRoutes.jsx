@@ -31,7 +31,7 @@ import ReviewForm from '../../components/ReviewForm';
 import AdminReviews from '../../components/AdminReviews';
 import OrderTracking from '../../components/OrderTracking';
 import CustomerInfoPage from '../../components/CustomerInfoPage';
-import { ApiWishlistPage } from '../../components/CustomerMarketplacePages';
+import ApiWishlist from '../../features/wishlist/adapters/api/ApiWishlist';
 import { PublicRoute, ProtectedRoute } from '../guards/RouteGuards';
 
 export default function ApiRoutes() {
@@ -55,7 +55,7 @@ export default function ApiRoutes() {
         <Route path="/privacy" element={<CustomerInfoPage />} />
         <Route path="/terms" element={<CustomerInfoPage />} />
         <Route path="/product/:id" element={<ApiProductDetail />} />
-        <Route path="/wishlist" element={<ProtectedRoute allowedRoles={['Customer']}><ApiWishlistPage /></ProtectedRoute>} />
+        <Route path="/wishlist" element={<ProtectedRoute allowedRoles={['Customer']}><ApiWishlist /></ProtectedRoute>} />
         <Route path="/cart" element={<ApiCart />} />
         <Route path="/checkout" element={<ProtectedRoute allowedRoles={['Customer']}><ApiCheckout /></ProtectedRoute>} />
         <Route path="/order-confirmation/:id" element={<ProtectedRoute allowedRoles={['Customer']}><OrderConfirmation /></ProtectedRoute>} />
