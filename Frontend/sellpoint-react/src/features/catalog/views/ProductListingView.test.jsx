@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import ProductListingView from './ProductListingView';
+import useProductListingController from '../hooks/useProductListingController';
 
 const createCatalogService = () => ({
   getCategories: vi.fn().mockResolvedValue([
@@ -15,20 +16,29 @@ const createCatalogService = () => ({
   })
 });
 
+function CatalogueHarness({ catalogService, isDemoMode }) {
+  const controller = useProductListingController({ catalogService, isDemoMode });
+  return (
+    <ProductListingView
+      controller={controller}
+      isDemoMode={isDemoMode}
+      Header={() => <div>Customer header</div>}
+      onAddToCart={vi.fn()}
+    />
+  );
+}
+
+const renderCatalogue = (catalogService, isDemoMode = false) => render(
+  <MemoryRouter initialEntries={['/products']}>
+    <CatalogueHarness catalogService={catalogService} isDemoMode={isDemoMode} />
+  </MemoryRouter>
+);
+
 describe('ProductListingView', () => {
-  test('renders catalogue content and loads categories and products through its service', async () => {
+  test('renders catalogue content and loads categories and products through its controller', async () => {
     const catalogService = createCatalogService();
 
-    render(
-      <MemoryRouter initialEntries={['/products']}>
-        <ProductListingView
-          catalogService={catalogService}
-          isDemoMode={false}
-          Header={() => <div>Customer header</div>}
-          onAddToCart={vi.fn()}
-        />
-      </MemoryRouter>
-    );
+    renderCatalogue(catalogService);
 
     expect(screen.getByText('Customer header')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Shop products' })).toBeInTheDocument();
@@ -43,46 +53,18 @@ describe('ProductListingView', () => {
   });
 
   test('keeps Demo-only rating and stock filters out of API presentation', async () => {
-    const apiCatalogService = createCatalogService();
-    const { unmount } = render(
-      <MemoryRouter>
-        <ProductListingView
-          catalogService={apiCatalogService}
-          isDemoMode={false}
-          onAddToCart={vi.fn()}
-        />
-      </MemoryRouter>
-    );
-
+    renderCatalogue(createCatalogService(), false);
     expect(screen.queryByText('Minimum Rating')).not.toBeInTheDocument();
-    unmount();
 
-    render(
-      <MemoryRouter>
-        <ProductListingView
-          catalogService={createCatalogService()}
-          isDemoMode
-          onAddToCart={vi.fn()}
-        />
-      </MemoryRouter>
-    );
-
-    expect(await screen.findByText('Minimum Rating')).toBeInTheDocument();
+    renderCatalogue(createCatalogService(), true);
+    expect(await screen.findAllByText('Minimum Rating')).toHaveLength(1);
     expect(screen.getByText('In-stock products only')).toBeInTheDocument();
   });
 
   test('passes the selected category to the catalogue service', async () => {
     const catalogService = createCatalogService();
 
-    render(
-      <MemoryRouter initialEntries={['/products']}>
-        <ProductListingView
-          catalogService={catalogService}
-          isDemoMode={false}
-          onAddToCart={vi.fn()}
-        />
-      </MemoryRouter>
-    );
+    renderCatalogue(catalogService);
 
     await screen.findByRole('button', { name: 'Electronics' });
     fireEvent.click(screen.getByRole('button', { name: 'Electronics' }));
