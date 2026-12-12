@@ -9,7 +9,11 @@ import { validateDemoCoupon } from '../../../../demo/demoCouponService';
 import DemoCustomerHeader from '../../../../demo/DemoCustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
 import '../../../../demo/demoCustomer.css';
-const money = value => `$${Number(value || 0).toFixed(2)}`;
+const money = value => `${Number(value || 0).toFixed(2)}`;
+
+function DemoHeader() {
+  return <DemoCustomerHeader />;
+}
 
 function DemoCheckout() {
   const navigate = useNavigate();

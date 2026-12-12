@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, Minus, Plus, RefreshCw, ShoppingCart, X } from 'lucide-react';
 import CustomerFooter from '../../../components/CustomerFooter';
+import styles from './CartView.module.css';
 
 function CartView({ cartService, isDemoMode, Header }) {
     const navigate = useNavigate();
