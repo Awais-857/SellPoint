@@ -23,7 +23,7 @@
   min-width: 0;
   margin: 0 0 7px;
   color: var(--sp-text);
-  font-size: clamp(25px, 3vw, 32px);
+  font-size: clamp(24px, 3vw, 30px);
   font-weight: 700;
   letter-spacing: normal;
   line-height: 1.2;
