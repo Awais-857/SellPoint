@@ -30,7 +30,17 @@ export default function ApiCart() {
     <CartView
       header={<CustomerHeader />}
       footer={<CustomerFooter />}
-      {...cart}
+      cartItems={cart.cartItems}
+      groupedItems={cart.groupedItems}
+      cartSummary={cart.cartSummary}
+      loading={cart.loading}
+      error={cart.error}
+      actionError={cart.actionError}
+      updating={cart.updating}
+      onRetry={cart.refreshCart}
+      onDismissActionError={cart.dismissActionError}
+      onUpdateQuantity={cart.updateQuantity}
+      onRemoveItem={cart.removeItem}
       isAuthenticated={isAuthenticated}
       showGuestBanner={!isAuthenticated}
       checkoutLabel={isAuthenticated ? 'Proceed to Checkout' : 'Log in to Checkout'}
