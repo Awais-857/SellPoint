@@ -1,74 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Heart, Store } from 'lucide-react';
-import { storeService } from '../services/storeService';
+import { useNavigate } from 'react-router-dom';
+import { Heart } from 'lucide-react';
 import { wishlistService, WISHLIST_UPDATED_EVENT } from '../services/wishlistService';
-import { catalogService } from '../services/catalogService';
 import { addToCart } from '../services/cartHelper';
 import CustomerHeader from './CustomerHeader';
 import CustomerFooter from './CustomerFooter';
-import ProductCard from './ProductCard';
 import './CustomerPublicPages.css';
+
+// Backwards-compatible exports for existing store page imports.
+export { default as ApiStoresPage } from '../features/stores/adapters/api/ApiStoreListing';
+export { default as ApiStorePage } from '../features/stores/adapters/api/ApiStoreDetail';
 
 function PageLayout({ children }) {
   return <main className="sp-public-page"><CustomerHeader />{children}<CustomerFooter /></main>;
-}
-
-export function ApiStoresPage() {
-  const [stores, setStores] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-  useEffect(() => {
-    let active = true;
-    storeService.getStores().then(data => { if (active) setStores(data || []); })
-      .catch(() => { if (active) setError('Stores could not be loaded. Please try again.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
-  return <PageLayout><section className="sp-public-content">
-    <p className="sp-public-eyebrow">SELLER COMMUNITY</p><h1>Discover stores</h1>
-    <p className="sp-public-intro">Explore marketplace sellers and browse the products they offer.</p>
-    {loading ? <p>Loading stores...</p> : error ? <p role="alert">{error}</p> : stores.length ?
-      <div className="sp-store-grid">{stores.map(store => <article className="sp-public-card" key={store.storeId}>
-        <span className="sp-public-icon"><Store /></span><h2>{store.storeName}</h2>
-        <p>{store.description || 'Explore products from this SellPoint store.'}</p>
-        <small>{store.productCount} products</small>
-        <button onClick={() => navigate('/store/' + store.storeId)}>Visit store <ArrowRight size={15} /></button>
-      </article>)}</div> :
-      <div className="sp-public-empty"><h2>No stores are available yet</h2><p>Approved stores with active products will appear here.</p></div>}
-  </section></PageLayout>;
-}
-
-export function ApiStorePage() {
-  const { vendorId } = useParams();
-  const navigate = useNavigate();
-  const [store, setStore] = useState(null);
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    let active = true;
-    Promise.all([storeService.getStore(vendorId), catalogService.listProducts({ vendorId: Number(vendorId), pageNumber: 1, pageSize: 48, sortBy: 'CreatedDate', sortOrder: 'DESC' })])
-      .then(([storeData, productData]) => {
-        if (!storeData) throw new Error('This store is not available.');
-        if (active) { setStore(storeData); setProducts(productData.products || []); }
-      }).catch(e => { if (active) setError(e.message || 'This store could not be loaded.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [vendorId]);
-  const add = async product => {
-    try { await addToCart(product, 1); window.alert(product.productName + ' added to cart.'); }
-    catch (e) { window.alert(e.message || 'Unable to add this product.'); }
-  };
-  return <PageLayout><section className="sp-public-content">
-    {loading ? <p>Loading store...</p> : error ? <div className="sp-public-empty"><h1>Store unavailable</h1><p>{error}</p><button onClick={() => navigate('/stores')}>Browse stores</button></div> :
-      <><p className="sp-public-eyebrow">SELLPOINT STORE</p><h1>{store.storeName}</h1>
-        <p className="sp-public-intro">{store.description || 'Explore products from this marketplace store.'}</p>
-        <div className="sp-public-section-heading"><h2>Products</h2><span>{products.length} shown</span></div>
-        {products.length ? <div className="sp-public-products">{products.map(product => <ProductCard key={product.productId} product={product} onAddToCart={add} />)}</div> :
-          <div className="sp-public-empty"><p>This store has no active products at the moment.</p></div>}</>}
-  </section></PageLayout>;
 }
 
 export function ApiWishlistPage() {

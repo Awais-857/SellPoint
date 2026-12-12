@@ -6,7 +6,9 @@ import { DemoCustomerProfilePage, DemoCustomerAddressesPage } from '../../demo/D
 import { DemoCustomerDashboard } from '../../demo/DemoCustomerDashboard';
 import { DemoCustomerReviewsPage, DemoReviewForm, DemoVendorReviewsPage } from '../../demo/DemoReviewPages';
 import { DemoCustomerReturns, DemoVendorReturns, DemoAdminReturns } from '../../demo/DemoReturnPages';
-import { DemoPublicStoresPage, DemoPublicStorePage, DemoVendorStoreProfile } from '../../demo/DemoStorePages';
+import { DemoVendorStoreProfile } from '../../demo/DemoStorePages';
+import DemoStoreListing from '../../features/stores/adapters/demo/DemoStoreListing';
+import DemoStoreDetail from '../../features/stores/adapters/demo/DemoStoreDetail';
 import { DemoOrderConfirmation, DemoOrderTracking } from '../../demo/DemoCustomerPages';
 import DemoCheckout from '../../features/cart-checkout/adapters/demo/DemoCheckout';
 import DemoOrderHistory from '../../features/orders/adapters/demo/DemoOrderHistory';
@@ -19,12 +21,7 @@ import DemoProductListing from '../../features/catalog/adapters/demo/DemoProduct
 import DemoProductDetail from '../../features/product-details/adapters/demo/DemoProductDetail';
 import DemoCart from '../../features/cart-checkout/adapters/demo/DemoCart';
 import CustomerInfoPage from '../../components/CustomerInfoPage';
-import {
-  DemoCustomerRoute,
-  DemoSessionRoute,
-  DemoVendorRoute,
-  DemoAdminRoute,
-} from '../guards/RouteGuards';
+import { DemoCustomerRoute, DemoSessionRoute, DemoVendorRoute, DemoAdminRoute } from '../guards/RouteGuards';
 
 export default function DemoRoutes() {
   return (
@@ -32,8 +29,8 @@ export default function DemoRoutes() {
       <Route path="/demo" element={<DemoPortal />} />
       <Route path="/" element={<DemoCustomerRoute><DemoMarketplaceHome /></DemoCustomerRoute>} />
       <Route path="/products" element={<DemoCustomerRoute><DemoProductListing /></DemoCustomerRoute>} />
-      <Route path="/stores" element={<DemoSessionRoute><DemoPublicStoresPage /></DemoSessionRoute>} />
-      <Route path="/store/:vendorId" element={<DemoSessionRoute><DemoPublicStorePage /></DemoSessionRoute>} />
+      <Route path="/stores" element={<DemoSessionRoute><DemoStoreListing /></DemoSessionRoute>} />
+      <Route path="/store/:vendorId" element={<DemoSessionRoute><DemoStoreDetail /></DemoSessionRoute>} />
       <Route path="/product/:id" element={<DemoSessionRoute><DemoProductDetail /></DemoSessionRoute>} />
       <Route path="/cart" element={<DemoCustomerRoute><DemoCart /></DemoCustomerRoute>} />
       <Route path="/wishlist" element={<DemoCustomerRoute><DemoWishlistPage /></DemoCustomerRoute>} />
