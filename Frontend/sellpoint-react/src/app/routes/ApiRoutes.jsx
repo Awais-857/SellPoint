@@ -11,7 +11,7 @@ import VendorDashboard from '../../components/VendorDashboard';
 import CustomerDashboard from '../../components/CustomerDashboard';
 import ApiProductListing from '../../features/catalog/adapters/api/ApiProductListing';
 import ApiMarketplaceHome from '../../features/marketplace/adapters/api/ApiMarketplaceHome';
-import ProductDetail from '../../components/ProductDetail';
+import ApiProductDetail from '../../features/product-details/adapters/api/ApiProductDetail';
 import Cart from '../../components/Cart';
 import Checkout from '../../components/Checkout';
 import OrderConfirmation from '../../components/OrderConfirmation';
@@ -57,7 +57,7 @@ export default function ApiRoutes() {
         <Route path="/contact" element={<CustomerInfoPage />} />
         <Route path="/privacy" element={<CustomerInfoPage />} />
         <Route path="/terms" element={<CustomerInfoPage />} />
-        <Route path="/product/:id" element={<ProductDetail />} />
+        <Route path="/product/:id" element={<ApiProductDetail />} />
         <Route path="/wishlist" element={<ProtectedRoute allowedRoles={['Customer']}><ApiWishlistPage /></ProtectedRoute>} />
 
         {/* Customer routes */}
