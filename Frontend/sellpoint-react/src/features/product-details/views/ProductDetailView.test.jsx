@@ -1,6 +1,6 @@
 import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import useProductDetailController from '../hooks/useProductDetailController';
 import ProductDetailView from './ProductDetailView';
@@ -20,7 +20,7 @@ const createService = () => ({
 
 function Harness({ service, addToCart = vi.fn() }) {
   const controller = useProductDetailController({ catalogService: service, addToCart, isDemoMode: true });
-  return <ProductDetailView {...controller} isDemoMode Header={() => <header>Customer header</header>} />;
+  return <ProductDetailView {...controller} isDemoMode Header={() => <header>Customer header</header>} WishlistButton={() => <button type="button">Wishlist</button>} />;
 }
 const renderDetail = service => render(
   <MemoryRouter initialEntries={['/product/12']}>
