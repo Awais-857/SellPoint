@@ -106,7 +106,7 @@ export default function useProductListingController({ catalogService, isDemoMode
         } finally {
             setLoading(false);
         }
-    }, [selectedCategory, appliedSearchTerm, minPrice, maxPrice, minRating, inStock, sortBy, sortOrder, currentPage]);
+    }, [catalogService, isDemoMode, selectedCategory, appliedSearchTerm, minPrice, maxPrice, minRating, inStock, sortBy, sortOrder, currentPage]);
 
     useEffect(() => {
         fetchCategories();
