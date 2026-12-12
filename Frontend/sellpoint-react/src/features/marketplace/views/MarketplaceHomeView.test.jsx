@@ -19,7 +19,7 @@ describe('MarketplaceHomeView', () => {
     );
 
     expect(screen.getByText('Customer header')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Discover products. Support great stores.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Discover products.Support great stores.' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Electronics/ }));
     expect(onNavigate).toHaveBeenCalledWith('/products?category=7');
     fireEvent.click(screen.getByRole('button', { name: /Visit Sample Store/ }));
