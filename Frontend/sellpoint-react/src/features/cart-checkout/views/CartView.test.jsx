@@ -33,19 +33,20 @@ function renderCart(overrides = {}) {
 }
 
 describe('CartView', () => {
-  test('renders the shared shopping heading, cart items and summary', () => {
+  test('renders the shared shopping heading without a leading icon, cart items and summary', () => {
     renderCart();
     expect(screen.getByRole('heading', { name: 'Shopping cart' })).toBeInTheDocument();
     expect(screen.getByText('YOUR SHOPPING')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Shopping cart' }).closest('header').querySelector('svg')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Shopping cart' }).closest('header').querySelector('svg')).not.toBeInTheDocument();
     expect(screen.getByText('Test product')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Order Summary' })).toBeInTheDocument();
     expect(screen.getByText('$27.00')).toBeInTheDocument();
   });
 
-  test('renders the empty cart state', () => {
+  test('renders the empty cart state with its icon', () => {
     renderCart({ cartItems: [], groupedItems: {} });
     expect(screen.getByText('Your cart is empty')).toBeInTheDocument();
+    expect(screen.getByText('Your cart is empty').parentElement.querySelector('svg')).toBeInTheDocument();
   });
 
   test('passes quantity changes to the adapter callback', () => {
