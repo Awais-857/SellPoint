@@ -20,7 +20,6 @@ export default function CartView({
           eyebrow="YOUR SHOPPING"
           title="Shopping cart"
           description="Review your items and make sure everything is ready for checkout."
-          icon={<ShoppingCart size={20} strokeWidth={1.8} />}
         />
 
         {loading ? (
