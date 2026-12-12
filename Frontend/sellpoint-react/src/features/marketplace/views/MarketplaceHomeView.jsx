@@ -96,7 +96,8 @@ export default function MarketplaceHomeView({
   loading = false,
   error = '',
   onNavigate,
-  onAddToCart
+  onAddToCart,
+  showDiscoverStores = false
 }) {
   return (
     <main className="market-home">
@@ -107,7 +108,7 @@ export default function MarketplaceHomeView({
           <h1>Discover products.<br /><span>Support great stores.</span></h1>
           <p>Explore a growing collection of products from independent marketplace sellers, all in one place.</p>
           <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
-          <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>
+          {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
         </div>
         <div className="market-hero-art"><Store size={82} /></div>
       </section>
