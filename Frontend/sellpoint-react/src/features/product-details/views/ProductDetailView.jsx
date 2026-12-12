@@ -2,13 +2,11 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './ProductDetailView.module.css';
 import CustomerFooter from '../../../components/CustomerFooter';
-import { DemoWishlistButton } from '../../../demo/DemoWishlistPages';
-import ApiWishlistButton from '../../../components/CustomerWishlistButton';
 
 export default function ProductDetailView({
   product, loading, error, quantity, addingToCart, purchaseFeedback,
   reviews, relatedProducts, selectedVariant, availableStock, displayedPrice,
-  isDemoMode, Header, onQuantityChange, onIncrementQuantity,
+  isDemoMode, Header, WishlistButton, onQuantityChange, onIncrementQuantity,
   onDecrementQuantity, onVariantChange, onAddToCart, onBuyNow
 }) {
   const navigate = useNavigate();
@@ -80,7 +78,7 @@ export default function ProductDetailView({
 
                 {/* Product Details */}
                 <div className={styles['product-info']}>
-                    <div className="demo-product-title-row"><h1 className={styles['product-title']}>{product.productName}</h1>{isDemoMode ? <DemoWishlistButton product={product} /> : <ApiWishlistButton product={product} />}</div>
+                    <div className="demo-product-title-row"><h1 className={styles['product-title']}>{product.productName}</h1><WishlistButton product={product} /></div>
 
                     <div className={styles['product-meta']}>
                         <span className={styles['vendor-name']}>
