@@ -15,6 +15,7 @@ export default function WishlistView({
           eyebrow="YOUR SHOPPING"
           title="My wishlist"
           description="Keep products you may want to purchase later."
+          icon={<Heart size={20} strokeWidth={1.8} />}
         />
         {message && <p role="status" className={classNames.feedback}>{message}</p>}
         {error && <div role="alert" className={classNames.error}>
