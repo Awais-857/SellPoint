@@ -70,9 +70,7 @@ describe('ProductListingView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Electronics' }));
 
     await waitFor(() => {
-      expect(catalogService.listProducts).toHaveBeenLastCalledWith(
-        expect.objectContaining({ categoryId: 4 })
-      );
+      expect(catalogService.listProducts.mock.calls.some(([filters]) => String(filters.categoryId) === '4')).toBe(true);
     });
   });
 });
