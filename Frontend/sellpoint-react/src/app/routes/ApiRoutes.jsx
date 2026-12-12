@@ -10,7 +10,7 @@ import AdminDashboard from '../../components/AdminDashboard';
 import VendorDashboard from '../../components/VendorDashboard';
 import CustomerDashboard from '../../components/CustomerDashboard';
 import ProductListing from '../../components/ProductListing';
-import MarketplaceHome from '../../components/MarketplaceHome';
+import ApiMarketplaceHome from '../../features/marketplace/adapters/api/ApiMarketplaceHome';
 import ProductDetail from '../../components/ProductDetail';
 import Cart from '../../components/Cart';
 import Checkout from '../../components/Checkout';
@@ -48,7 +48,7 @@ export default function ApiRoutes() {
         <Route path="/order-tracking/:id" element={<ProtectedRoute allowedRoles={['Customer']}><OrderTracking /></ProtectedRoute>} />
 
         {/* Public marketplace */}
-        <Route path="/" element={<MarketplaceHome />} />
+        <Route path="/" element={<ApiMarketplaceHome />} />
         <Route path="/products" element={<ProductListing />} />
         <Route path="/stores" element={<ApiStoresPage />} />
         <Route path="/store/:vendorId" element={<ApiStorePage />} />
