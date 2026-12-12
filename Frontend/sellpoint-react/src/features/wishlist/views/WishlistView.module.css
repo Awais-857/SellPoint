@@ -1,5 +1,5 @@
-.content.sp-public-content,
-.content.demo-shop-content {
+:global(.sp-public-content).content,
+:global(.demo-shop-content).content {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
