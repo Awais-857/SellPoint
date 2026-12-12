@@ -20,6 +20,7 @@ describe('WishlistView', () => {
     expect(screen.getByRole('heading', { name: 'My wishlist' })).toBeInTheDocument();
     expect(screen.getByText('YOUR SHOPPING')).toBeInTheDocument();
     expect(screen.getByText('Keep products you may want to purchase later.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'My wishlist' }).closest('header').querySelector('svg')).toBeInTheDocument();
     expect(screen.getByText('Home Store')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(onRemove).toHaveBeenCalledWith(4);
