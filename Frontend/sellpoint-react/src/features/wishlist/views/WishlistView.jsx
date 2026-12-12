@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heart } from 'lucide-react';
 import CustomerPageLayout from '../../../components/CustomerPageLayout';
+import CustomerPageHeading from '../../../components/CustomerPageHeading';
 import styles from './WishlistView.module.css';
 
 export default function WishlistView({
@@ -10,9 +11,11 @@ export default function WishlistView({
   return (
     <CustomerPageLayout header={header} footer={footer}>
       <section className={classNames.content + ' ' + styles.content}>
-        <p className={classNames.eyebrow}>CUSTOMER ACCOUNT</p>
-        <h1>My wishlist</h1>
-        <p className={classNames.intro}>Keep products you may want to purchase later.</p>
+        <CustomerPageHeading
+          eyebrow="YOUR SHOPPING"
+          title="My wishlist"
+          description="Keep products you may want to purchase later."
+        />
         {message && <p role="status" className={classNames.feedback}>{message}</p>}
         {error && <div role="alert" className={classNames.error}>
           <p>{error}</p>
