@@ -414,7 +414,7 @@
   font-size: 17px;
 }
 
-.cart-container .summary-row {
+.cart-main .summary-row {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -429,7 +429,7 @@
   white-space: nowrap;
 }
 
-.cart-container .summary-row.total {
+.cart-main .summary-row.total {
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--sp-border);
@@ -438,7 +438,7 @@
   font-weight: 750;
 }
 
-.cart-container .summary-row.total span:last-child {
+.cart-main .summary-row.total span:last-child {
   color: var(--sp-color-primary);
   font-size: 18px;
 }
