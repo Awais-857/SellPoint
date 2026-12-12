@@ -18,6 +18,8 @@ describe('WishlistView', () => {
       items={[{ productId: 4, productName: 'Desk Lamp', businessName: 'Home Store', price: 25, isVisible: true, isAvailable: true, primaryActionLabel: 'Move to cart' }]}
       onRemove={onRemove} classNames={classNames} />);
     expect(screen.getByRole('heading', { name: 'My wishlist' })).toBeInTheDocument();
+    expect(screen.getByText('YOUR SHOPPING')).toBeInTheDocument();
+    expect(screen.getByText('Keep products you may want to purchase later.')).toBeInTheDocument();
     expect(screen.getByText('Home Store')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(onRemove).toHaveBeenCalledWith(4);
