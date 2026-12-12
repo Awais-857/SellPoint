@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CustomerHeader from '../../../../components/CustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
-import ProductCard from '../../../../components/ProductCard';
 import { apiStoreService } from '../../../../services/storeService';
 import { apiCatalogService } from '../../../../services/catalogService';
 import { addToCart } from '../../../../services/cartHelper';
