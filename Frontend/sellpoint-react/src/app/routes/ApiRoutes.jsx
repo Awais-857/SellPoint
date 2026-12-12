@@ -17,6 +17,8 @@ import ApiCheckout from '../../features/cart-checkout/adapters/api/ApiCheckout';
 import OrderConfirmation from '../../components/OrderConfirmation';
 import ApiOrderHistory from '../../features/orders/adapters/api/ApiOrderHistory';
 import ApiOrderDetail from '../../features/orders/adapters/api/ApiOrderDetail';
+import ApiStoreListing from '../../features/stores/adapters/api/ApiStoreListing';
+import ApiStoreDetail from '../../features/stores/adapters/api/ApiStoreDetail';
 import VendorProducts from '../../components/VendorProducts';
 import VendorOrders from '../../components/VendorOrders';
 import VendorRevenue from '../../components/VendorRevenue';
@@ -29,7 +31,7 @@ import ReviewForm from '../../components/ReviewForm';
 import AdminReviews from '../../components/AdminReviews';
 import OrderTracking from '../../components/OrderTracking';
 import CustomerInfoPage from '../../components/CustomerInfoPage';
-import { ApiStoresPage, ApiStorePage, ApiWishlistPage } from '../../components/CustomerMarketplacePages';
+import { ApiWishlistPage } from '../../components/CustomerMarketplacePages';
 import { PublicRoute, ProtectedRoute } from '../guards/RouteGuards';
 
 export default function ApiRoutes() {
@@ -37,21 +39,16 @@ export default function ApiRoutes() {
     <>
       <ServerWakeUpBanner />
       <Routes>
-        {/* Public authentication routes */}
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
         <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
         <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
         <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
-
-        {/* Existing API Mode routes */}
         <Route path="/admin/reviews" element={<ProtectedRoute allowedRoles={['Admin']}><AdminReviews /></ProtectedRoute>} />
         <Route path="/order-tracking/:id" element={<ProtectedRoute allowedRoles={['Customer']}><OrderTracking /></ProtectedRoute>} />
-
-        {/* Public marketplace */}
         <Route path="/" element={<ApiMarketplaceHome />} />
         <Route path="/products" element={<ApiProductListing />} />
-        <Route path="/stores" element={<ApiStoresPage />} />
-        <Route path="/store/:vendorId" element={<ApiStorePage />} />
+        <Route path="/stores" element={<ApiStoreListing />} />
+        <Route path="/store/:vendorId" element={<ApiStoreDetail />} />
         <Route path="/about" element={<CustomerInfoPage />} />
         <Route path="/support" element={<CustomerInfoPage />} />
         <Route path="/contact" element={<CustomerInfoPage />} />
@@ -59,34 +56,24 @@ export default function ApiRoutes() {
         <Route path="/terms" element={<CustomerInfoPage />} />
         <Route path="/product/:id" element={<ApiProductDetail />} />
         <Route path="/wishlist" element={<ProtectedRoute allowedRoles={['Customer']}><ApiWishlistPage /></ProtectedRoute>} />
-
-        {/* Customer routes */}
         <Route path="/cart" element={<ApiCart />} />
         <Route path="/checkout" element={<ProtectedRoute allowedRoles={['Customer']}><ApiCheckout /></ProtectedRoute>} />
         <Route path="/order-confirmation/:id" element={<ProtectedRoute allowedRoles={['Customer']}><OrderConfirmation /></ProtectedRoute>} />
         <Route path="/order-history" element={<ProtectedRoute allowedRoles={['Customer']}><ApiOrderHistory /></ProtectedRoute>} />
         <Route path="/product/:id/review" element={<ProtectedRoute allowedRoles={['Customer']}><ReviewForm /></ProtectedRoute>} />
         <Route path="/order-detail/:id" element={<ProtectedRoute allowedRoles={['Customer']}><ApiOrderDetail /></ProtectedRoute>} />
-
-        {/* Vendor routes */}
         <Route path="/vendor/products" element={<ProtectedRoute allowedRoles={['Vendor']}><VendorProducts /></ProtectedRoute>} />
         <Route path="/vendor/orders" element={<ProtectedRoute allowedRoles={['Vendor']}><VendorOrders /></ProtectedRoute>} />
         <Route path="/vendor/revenue" element={<ProtectedRoute allowedRoles={['Vendor']}><VendorRevenue /></ProtectedRoute>} />
-
-        {/* Admin routes */}
         <Route path="/admin/vendors" element={<ProtectedRoute allowedRoles={['Admin']}><AdminVendors /></ProtectedRoute>} />
         <Route path="/admin/categories" element={<ProtectedRoute allowedRoles={['Admin']}><AdminCategories /></ProtectedRoute>} />
         <Route path="/admin/reports" element={<ProtectedRoute allowedRoles={['Admin']}><AdminReports /></ProtectedRoute>} />
         <Route path="/admin/orders" element={<ProtectedRoute allowedRoles={['Admin']}><AdminOrders /></ProtectedRoute>} />
         <Route path="/admin/disputes" element={<ProtectedRoute allowedRoles={['Admin']}><AdminDisputes /></ProtectedRoute>} />
-
-        {/* Dashboard routes */}
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/admin-dashboard" element={<ProtectedRoute allowedRoles={['Admin']}><AdminDashboard /></ProtectedRoute>} />
         <Route path="/vendor-dashboard" element={<ProtectedRoute allowedRoles={['Vendor']}><VendorDashboard /></ProtectedRoute>} />
         <Route path="/customer-dashboard" element={<ProtectedRoute allowedRoles={['Customer']}><CustomerDashboard /></ProtectedRoute>} />
-
-        {/* Keep the existing API Mode fallback */}
         <Route path="*" element={<Navigate to="/products" replace />} />
       </Routes>
     </>
