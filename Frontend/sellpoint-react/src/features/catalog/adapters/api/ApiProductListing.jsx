@@ -3,8 +3,10 @@ import { apiCatalogService } from '../../../../services/catalogService';
 import { addToCart } from '../../../../services/cartHelper';
 import CustomerHeader from '../../../../components/CustomerHeader';
 import ProductListingView from '../../views/ProductListingView';
+import useProductListingController from '../../hooks/useProductListingController';
 
 export default function ApiProductListing() {
+  const controller = useProductListingController({ catalogService: apiCatalogService, isDemoMode: false });
   const handleAddToCart = useCallback(async (product) => {
     try {
       await addToCart(product, 1);
@@ -17,7 +19,7 @@ export default function ApiProductListing() {
 
   return (
     <ProductListingView
-      catalogService={apiCatalogService}
+      controller={controller}
       isDemoMode={false}
       Header={CustomerHeader}
       onAddToCart={handleAddToCart}
