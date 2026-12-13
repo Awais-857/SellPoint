@@ -1,6 +1,6 @@
 .sp-customer-header{position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:22px;min-height:70px;padding:10px max(24px,calc((100vw - 1240px)/2));box-sizing:border-box;background:var(--sp-surface,#fff);border-bottom:1px solid var(--sp-border,#e5e7eb);color:var(--sp-text,#1f2937);font-family:var(--sp-font-sans,Arial,sans-serif)}
 .sp-customer-brand{display:inline-flex;align-items:center;flex:0 0 auto;padding:6px 0;border:0;background:none;cursor:pointer}
-.sp-customer-brand span{padding:3px 6px;border-radius:5px;background:var(--sp-color-primary-soft,#dbeafe);color:var(--sp-color-primary,#2563eb);font-size:9px;letter-spacing:.5px}
+
 .sp-customer-nav{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:1;min-width:0}
 .sp-customer-links,.sp-customer-actions{display:flex;align-items:center;gap:4px}
 .sp-customer-links>button,.sp-customer-actions>button,.sp-customer-account-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--sp-text-muted,#64748b);font:600 12px var(--sp-font-sans,Arial,sans-serif);white-space:nowrap;cursor:pointer}
