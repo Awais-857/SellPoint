@@ -805,15 +805,17 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
         public async Task<bool> CancelOrder(int orderId, int userId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
-            using (SqlCommand cmd = new SqlCommand("sp_UpdateOrderStatus", conn))
+            using (SqlCommand cmd = new SqlCommand("sp_CancelCustomerOrder", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@OrderID", orderId);
-                cmd.Parameters.AddWithValue("@NewStatus", "Cancelled");
-                cmd.Parameters.AddWithValue("@ChangedBy", userId);
-                cmd.Parameters.AddWithValue("@Notes", "Order cancelled by user");
+                cmd.Parameters.AddWithValue("@CustomerID", userId);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync() > 0;
+
+                // The procedure returns an explicit 1/0 result. ExecuteNonQuery is
+                // unsuitable here because the procedure uses SET NOCOUNT ON.
+                var result = await cmd.ExecuteScalarAsync();
+                return result != null && result != DBNull.Value && Convert.ToInt32(result) == 1;
             }
         }
 
