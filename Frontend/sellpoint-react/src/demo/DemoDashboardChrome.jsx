@@ -10,6 +10,7 @@ export function DemoDashboardChrome({ role, active }) {
     role={role}
     active={active}
     displayName={session?.displayName || (role === 'admin' ? 'Marketplace admin' : 'Vendor workspace')}
+    accountEmail={session?.email || ''}
     isDemo
     tools={<DemoNotificationCenter />}
     accountTools={<DemoControls />}
