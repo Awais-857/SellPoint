@@ -11,6 +11,7 @@ describe('Demo marketplace image assets', () => {
 
   test('maps every seeded demo product to a relevant image', () => {
     expect(Object.keys(DEMO_PRODUCT_IMAGES)).toHaveLength(38);
+    expect(new Set(Object.values(DEMO_PRODUCT_IMAGES)).size).toBe(32);
     Object.keys(DEMO_PRODUCT_IMAGES).forEach(name => {
       expect(getDemoProductImage(name)).toMatch(/^https:\/\/images\.unsplash\.com\//);
     });
