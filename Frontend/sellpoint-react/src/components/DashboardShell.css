@@ -86,6 +86,7 @@
  .demo-dashboard-logo{gap:7px}
  .demo-dashboard-role-badge{display:none}
  .demo-dashboard-account-name,.demo-dashboard-account>svg{display:none}
+ .demo-dashboard-avatar svg{display:block}
  .demo-dashboard-account{display:flex;min-width:40px;min-height:40px;padding:4px;justify-content:center}
 }
 @media(max-width:420px){
