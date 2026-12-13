@@ -136,6 +136,6 @@ export function DemoAdminReturns() {
       <div className="demo-return-actions"><button className="demo-return-primary" onClick={()=>decide(request,'Approved')}>Approve & record refund</button><button className="demo-return-danger" onClick={()=>decide(request,'Rejected')}>Reject escalation</button></div>
     </article>)}</div> : <p className="demo-return-empty">There are no escalated return requests awaiting an admin decision.</p>}
     <h2>All return requests</h2>
-    <div className="demo-return-list">{requests.filter(request=>request.status!=='Escalated').map(request=><article key={request.returnId}><div className="demo-return-card-heading"><strong>{request.productName} · #{request.returnId}</strong><Status value={request.status}/></div><p>{request.customerName} · {request.vendorName} · {money(request.refundAmount)}</p></article>)}</div>
+    {requests.some(request=>request.status!=='Escalated') ? <div className="demo-return-list">{requests.filter(request=>request.status!=='Escalated').map(request=><article key={request.returnId}><div className="demo-return-card-heading"><strong>{request.productName} · #{request.returnId}</strong><Status value={request.status}/></div><p>{request.customerName} · {request.vendorName} · {money(request.refundAmount)}</p></article>)}</div> : <p className="demo-return-empty">There are no other return requests to show.</p>}
   </ReturnPage>;
 }
