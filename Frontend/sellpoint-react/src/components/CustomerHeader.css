@@ -1,5 +1,5 @@
 .sp-customer-header{position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:22px;min-height:70px;padding:10px max(24px,calc((100vw - 1240px)/2));box-sizing:border-box;background:var(--sp-surface,#fff);border-bottom:1px solid var(--sp-border,#e5e7eb);color:var(--sp-text,#1f2937);font-family:var(--sp-font-sans,Arial,sans-serif)}
-.sp-customer-brand{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:6px 0;border:0;background:none;color:var(--sp-color-primary,#2563eb);font:800 21px var(--sp-font-sans,Arial,sans-serif);cursor:pointer}
+.sp-customer-brand{display:inline-flex;align-items:center;flex:0 0 auto;padding:6px 0;border:0;background:none;cursor:pointer}
 .sp-customer-brand span{padding:3px 6px;border-radius:5px;background:var(--sp-color-primary-soft,#dbeafe);color:var(--sp-color-primary,#2563eb);font-size:9px;letter-spacing:.5px}
 .sp-customer-nav{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:1;min-width:0}
 .sp-customer-links,.sp-customer-actions{display:flex;align-items:center;gap:4px}
@@ -47,3 +47,10 @@
   .sp-customer-account-menu{position:absolute;top:calc(100% + 6px);right:0;width:220px;max-width:calc(100vw - 28px);max-height:min(60dvh,420px);margin-top:0;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 12px 30px rgba(15,23,42,.14)}
 }
 .sp-customer-account-menu>button:focus-visible{outline:2px solid var(--sp-color-primary,#2563eb);outline-offset:1px}
+
+.sp-customer-brand .sp-brand-wordmark{color:var(--sp-color-primary,#2563eb)}
+.sp-customer-account-trigger .sp-customer-account-avatar,.sp-customer-account-summary .sp-customer-account-avatar{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:50%;background:var(--sp-color-primary-soft,#dbeafe);color:var(--sp-color-primary,#2563eb);font-size:11px;font-weight:800;letter-spacing:.2px}
+.sp-customer-account-summary{display:flex;align-items:center;gap:10px;padding:8px 9px 11px;margin-bottom:4px;border-bottom:1px solid var(--sp-border,#e5e7eb)}
+.sp-customer-account-summary>span:last-child{display:grid;gap:3px;min-width:0}
+.sp-customer-account-summary strong{overflow:hidden;color:var(--sp-text,#1f2937);font-size:13px;text-overflow:ellipsis}
+.sp-customer-account-summary small{overflow:hidden;color:var(--sp-text-muted,#64748b);font-size:11px;text-overflow:ellipsis}
