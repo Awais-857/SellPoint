@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { Ticket, TicketCheck, ShoppingBag, Percent } from 'lucide-react';
 import { useDemo } from '../../../../../demo/DemoProvider';
 import { saveDemoCoupon, toggleDemoCouponActive } from '../../../../../demo/demoCouponService';
 import DemoAdminPage from '../../../components/DemoAdminPage';
 import { Card } from '../../../../../components/common/ui';
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
-function StatCards({ items }) { return <div className="demo-admin-stats demo-dashboard-stat-grid">{items.map(([label,value,detail]) => <Card className="demo-dashboard-stat" key={label}><div className="demo-admin-stat-content"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></Card>)}</div>; }
+function StatCards({ items }) { return <div className="demo-admin-stats demo-dashboard-stat-grid">{items.map(([label,value,detail,Icon]) => <Card className="demo-dashboard-stat demo-admin-stat-with-icon" key={label}><span className="demo-admin-stat-icon" aria-hidden="true"><Icon size={19} /></span><div className="demo-admin-stat-content"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></Card>)}</div>; }
 export default function DemoAdminCoupons() {
   const { demoState, updateDemoState } = useDemo();
   const blank = { code: '', discountType: 'percentage', discountValue: '10', minimumSubtotal: '0', startsAt: '', expiresAt: '', usageLimit: '', perCustomerLimit: '' };
@@ -52,7 +53,7 @@ export default function DemoAdminCoupons() {
         <div className="demo-admin-coupon-actions"><button className="demo-admin-primary" type="submit">{editingId ? 'Save changes' : 'Create coupon'}</button>{editingId && <button type="button" onClick={()=>{setValues(blank);setEditingId(null);setMessage('Editing cancelled.');}}>Cancel</button>}</div>
       </form>
     </section>
-    <StatCards items={[['Coupons',coupons.length,'Created promotion codes'],['Active coupons',coupons.filter(c=>c.isActive).length,'Available subject to rules'],['Total redemptions',coupons.reduce((sum,c)=>sum+Number(c.usageCount||0),0),'Orders using coupons'],['Discount types',new Set(coupons.map(c=>c.discountType)).size,'Percentage and fixed']]}/>
+    <StatCards items={[['Coupons',coupons.length,'Created promotion codes',Ticket],['Active coupons',coupons.filter(c=>c.isActive).length,'Available subject to rules',TicketCheck],['Total redemptions',coupons.reduce((sum,c)=>sum+Number(c.usageCount||0),0),'Orders using coupons',ShoppingBag],['Discount types',new Set(coupons.map(c=>c.discountType)).size,'Percentage and fixed',Percent]]}/>
     {coupons.length ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Minimum</th><th>Usage</th><th>Per customer</th><th>Validity</th><th>Redemptions</th><th>Status</th><th>Actions</th></tr></thead><tbody>
       {coupons.map(coupon=><tr key={coupon.couponId}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType==='percentage'?`${coupon.discountValue}%`:money(coupon.discountValue)}</td><td>{money(coupon.minimumSubtotal)}</td><td>{coupon.usageCount||0}{coupon.usageLimit==null?'':` / ${coupon.usageLimit}`}</td><td>{coupon.perCustomerLimit??'Unlimited'}</td><td>{dateLabel(coupon.startsAt)} – {dateLabel(coupon.expiresAt)}</td><td><div className="demo-coupon-redemptions">{(coupon.redemptions || []).length ? (coupon.redemptions || []).map(redemption => <span key={redemption.orderId}>Order #{redemption.orderId}<small>{demoState.customers.find(customer => Number(customer.userId) === Number(redemption.customerId))?.name || `Customer #${redemption.customerId}`}</small></span>) : <span className="demo-coupon-no-redemptions">No uses yet</span>}</div></td><td><span className={`demo-admin-pill ${coupon.isActive?'approved':'inactive'}`}>{coupon.isActive?'Active':'Inactive'}</span></td><td><button onClick={()=>edit(coupon)}>Edit</button> <button onClick={()=>toggle(coupon)}>{coupon.isActive?'Deactivate':'Activate'}</button></td></tr>)}
     </tbody></table></div> : <p className="demo-admin-empty">No coupons have been created yet. Use the form above to add your first promotion.</p>}
