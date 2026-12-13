@@ -28,7 +28,7 @@ import AdminReports from '../../components/AdminReports';
 import AdminOrders from '../../components/AdminOrders';
 import AdminDisputes from '../../components/AdminDisputes';
 import ReviewForm from '../../components/ReviewForm';
-import AdminReviews from '../../components/AdminReviews';
+import AdminReviews from '../../features/admin/reviews/adapters/api/AdminReviews';
 import OrderTracking from '../../components/OrderTracking';
 import CustomerInfoPage from '../../components/CustomerInfoPage';
 import ApiWishlist from '../../features/wishlist/adapters/api/ApiWishlist';

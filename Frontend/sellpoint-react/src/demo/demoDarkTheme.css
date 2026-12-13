@@ -80,7 +80,7 @@
   .demo-store-page,
   .demo-return-page,
   .demo-shell
-) :is(p, small, label, .demo-shop-muted, .demo-store-muted, .demo-return-intro) {
+) :is(p:not(.sp-page-eyebrow), small:not(.demo-dashboard-logo small), label, .demo-shop-muted, .demo-store-muted, .demo-return-intro) {
   color: var(--sp-text-muted);
 }
 
