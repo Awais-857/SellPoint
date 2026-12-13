@@ -1,3 +1,9 @@
 .sp-admin-page{min-height:100vh;background:var(--sp-bg);color:var(--sp-text)}
+.sp-admin-page.demo-admin-page{box-sizing:border-box;padding-top:72px;padding-left:var(--sp-sidebar-expanded-width);transition:padding-left var(--sp-transition-normal)}
+.sp-admin-page.demo-admin-page:has(.demo-dashboard-chrome.is-collapsed){padding-left:var(--sp-sidebar-collapsed-width)}
 .sp-admin-content{width:min(100% - 40px,1200px);margin:0 auto;padding:38px 0 70px}
+@media(max-width:760px){
+  .sp-admin-page.demo-admin-page,
+  .sp-admin-page.demo-admin-page:has(.demo-dashboard-chrome.is-collapsed){padding-left:0;padding-top:72px}
+}
 @media(max-width:700px){.sp-admin-content{width:calc(100% - 26px);padding-top:25px}}
