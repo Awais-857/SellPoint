@@ -95,6 +95,26 @@ describe('demoAdminService', () => {
     expect(getAdminTopVendors(state).length).toBeGreaterThan(0);
   });
 
+  test('seeds representative Admin statuses and linked demo records', () => {
+    expect(state.orders.some(order => order.orderStatus === 'Pending')).toBe(true);
+    expect(state.orders.some(order => order.paymentStatus === 'Failed')).toBe(true);
+    expect(state.disputes.some(dispute => dispute.status === 'Rejected')).toBe(true);
+    expect(state.reviews.some(review => review.status === 'Rejected')).toBe(true);
+    expect(state.reviews.some(review => review.status === 'Removed')).toBe(true);
+    expect(state.returnRequests.map(request => request.status)).toEqual(
+      expect.arrayContaining(['Pending Vendor Review', 'Rejected', 'Escalated'])
+    );
+    expect(state.coupons.reduce((sum, coupon) => sum + coupon.usageCount, 0)).toBeGreaterThan(0);
+    expect(state.payments.some(payment => payment.method === 'Demo Card (no charge)')).toBe(true);
+    expect(state.payments.some(payment => payment.refunds.length > 0)).toBe(true);
+  });
+
+  test('provides yearly report data across the historical demo years', () => {
+    const report = getAdminReport(state, '2024-01-01', '2026-12-31', 'yearly');
+    expect(report.map(row => row.period)).toEqual(expect.arrayContaining(['2024', '2025', '2026']));
+    expect(report.every(row => row.totalOrders > 0)).toBe(true);
+  });
+
   test('cancels eligible orders while reconciling stock, payment and coupon usage', () => {
     const order = state.orders.find(item => item.orderId === 5002);
     const product = state.products.find(item => item.productId === order.items[0].productId);
