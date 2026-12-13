@@ -7,7 +7,7 @@ const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
 function StatCards({ items }) { return <div className="demo-admin-stats demo-dashboard-stat-grid">{items.map(([label,value,detail]) => <Card className="demo-dashboard-stat" key={label}><div className="demo-admin-stat-content"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></Card>)}</div>; }
 export default function DemoAdminCoupons() {
-  const { demoState, updateDemoState } = useAdminState();
+  const { demoState, updateDemoState } = useDemo();
   const blank = { code: '', discountType: 'percentage', discountValue: '10', minimumSubtotal: '0', startsAt: '', expiresAt: '', usageLimit: '', perCustomerLimit: '' };
   const [values, setValues] = useState(blank);
   const [editingId, setEditingId] = useState(null);

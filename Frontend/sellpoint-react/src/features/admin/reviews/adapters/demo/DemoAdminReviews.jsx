@@ -4,7 +4,7 @@ import { moderateAdminReview } from '../../../../../demo/demoAdminService';
 import DemoAdminPage from '../../../components/DemoAdminPage';
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
 export default function DemoAdminReviews() {
-  const {demoState,updateDemoState}=useAdminState();
+  const {demoState,updateDemoState}=useDemo();
   const [filter,setFilter]=useState('Pending');
   const [message,setMessage]=useState('');
   const reviews=demoState.reviews.filter(r=>filter==='All'||r.status===filter);

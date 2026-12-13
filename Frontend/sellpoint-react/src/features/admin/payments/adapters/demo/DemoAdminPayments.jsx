@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useDemo } from '../../../../../demo/DemoProvider';
+import { useDemo } from '../../../../../demo/DemoProvider';
 import { recordDemoCashCollection } from '../../../../../demo/demoPaymentService';
 import DemoAdminPage from '../../../components/DemoAdminPage';
 import { Card } from '../../../../../components/common/ui';
@@ -12,7 +13,7 @@ function StatCards({ items }) {
 }
 
 export default function DemoAdminPayments() {
-  const { demoState, updateDemoState } = useAdminState();
+  const { demoState, updateDemoState } = useDemo();
   const [message, setMessage] = useState('');
   const [filter, setFilter] = useState('All');
   const collectCash = orderId => {
@@ -26,7 +27,7 @@ export default function DemoAdminPayments() {
   const failed = payments.filter(item => item.status === 'Failed').length;
   const paymentFilters = ['All', 'Pending', 'Paid', 'Partially Refunded', 'Refunded', 'Failed'];
   const visiblePayments = payments.filter(item => filter === 'All' || item.status === filter);
-  return <AdminPage active="payments" eyebrow="PAYMENT OPERATIONS" title="Payments & refunds" description="Review order-linked payment records and simulated refunds. No payment gateway or real money transfers are connected.">
+  return <DemoAdminPage active="payments" eyebrow="PAYMENT OPERATIONS" title="Payments & refunds" description="Review order-linked payment records and simulated refunds. No payment gateway or real money transfers are connected.">
     <StatCards items={[
       ['Payment records', payments.length, 'One record per order'],
       ['Captured payments', captured, 'Successful demo payments'],
@@ -56,6 +57,6 @@ export default function DemoAdminPayments() {
       </tbody></table></div> : <p>No simulated refunds have been recorded yet.</p>}
     </section>
     <p className="demo-shop-muted">Cash-on-delivery records remain Pending until an administrator records the simulated collection here. This demo does not connect to a courier, bank, card processor or payment gateway.</p>
-  </AdminPage>;
+  </DemoAdminPage>;
 }
 
