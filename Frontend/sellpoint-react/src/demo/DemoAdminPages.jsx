@@ -31,7 +31,7 @@ export function AdminPage({ active, eyebrow, title, description, children, class
 }
 
 function StatCards({ items }) {
-  return <div className="demo-admin-stats demo-dashboard-stat-grid">{items.map(([label,value,detail]) => <Card className="demo-dashboard-stat" key={label}><span>{label}</span><strong>{value}</strong><small>{detail}</small></Card>)}</div>;
+  return <div className="demo-admin-stats demo-dashboard-stat-grid">{items.map(([label,value,detail]) => <Card className="demo-dashboard-stat" key={label}><div className="demo-admin-stat-content"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></Card>)}</div>;
 }
 
 export function DemoAdminDashboard() {
