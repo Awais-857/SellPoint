@@ -64,3 +64,14 @@ export const DEMO_STORE_BANNERS = {
   102: photo('photo-1556911220-bff31c812dba', 1500),
   103: photo('photo-1517836357463-d25dfeac3438', 1500)
 };
+
+const logoSvg = (initials, background, foreground) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="34" fill="${background}"/><path d="M36 42h88v18H36zm0 29h58v18H36zm0 29h72v18H36z" fill="${foreground}" opacity=".18"/><text x="80" y="99" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="700" fill="${foreground}">${initials}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+};
+
+export const DEMO_STORE_LOGOS = {
+  101: logoSvg('N', '#e7f0ff', '#2458a6'),
+  102: logoSvg('UH', '#eaf5ed', '#276744'),
+  103: logoSvg('P', '#fff0e5', '#a54d20')
+};
