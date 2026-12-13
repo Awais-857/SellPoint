@@ -8,8 +8,8 @@
 
 
 /* Admin return management is rendered inside AdminPage; keep it on Admin surfaces. */
-.demo-admin-page .demo-return-content,
-.demo-admin-page .demo-return-content h2 {
+.demo-admin-page .demo-admin-content,
+.demo-admin-page .demo-admin-content h2 {
   color: var(--sp-text);
 }
 .demo-admin-page .demo-return-notice,
@@ -142,18 +142,18 @@
 }
 
 /* Admin return page content rhythm: consistent spacing between sections and form controls. */
-.demo-admin-page .demo-return-content > .demo-return-notice {
+.demo-admin-page .demo-admin-content > .demo-return-notice {
   margin: 0 0 18px;
 }
-.demo-admin-page .demo-return-content > .demo-return-message,
-.demo-admin-page .demo-return-content > .demo-return-error {
+.demo-admin-page .demo-admin-content > .demo-return-message,
+.demo-admin-page .demo-admin-content > .demo-return-error {
   margin: 0 0 16px;
 }
-.demo-admin-page .demo-return-content > h2 {
+.demo-admin-page .demo-admin-content > h2 {
   margin: 26px 0 14px;
   line-height: 1.3;
 }
-.demo-admin-page .demo-return-content > h2:first-of-type {
+.demo-admin-page .demo-admin-content > h2:first-of-type {
   margin-top: 24px;
 }
 .demo-admin-page .demo-return-list article {
