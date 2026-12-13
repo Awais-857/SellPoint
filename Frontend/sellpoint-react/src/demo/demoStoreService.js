@@ -1,3 +1,4 @@
+import { DEMO_STORE_BANNERS, DEMO_STORE_LOGOS } from './demoImageAssets';
 import { isPublicDemoProduct } from '../services/catalogService';
 
 const text = value => String(value ?? '').trim();
@@ -29,6 +30,8 @@ export const getPublicDemoStores = state => (state.vendors || [])
       : 0;
     return {
       ...vendor,
+      logoUrl: vendor.logoUrl || DEMO_STORE_LOGOS[vendor.vendorId] || '',
+      bannerUrl: vendor.bannerUrl || DEMO_STORE_BANNERS[vendor.vendorId] || '',
       publicProductCount: products.length,
       publicReviewCount: reviews.length,
       averageRating
