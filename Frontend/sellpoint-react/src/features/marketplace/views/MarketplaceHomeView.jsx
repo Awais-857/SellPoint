@@ -41,7 +41,7 @@ function StoreSection({ stores, onNavigate }) {
       <div className="market-stores">
         {stores.map(store => (
           <article key={store.id}>
-            <span className="market-store-icon">{store.logoUrl ? <img src={store.logoUrl} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <Store />}</span>
+            <span className="market-store-icon"><Store className="market-store-fallback" />{store.logoUrl && <img src={store.logoUrl} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />}</span>
             <div>
               <strong>{store.name}</strong>
               <p>{store.description || 'SellPoint seller'}</p>
