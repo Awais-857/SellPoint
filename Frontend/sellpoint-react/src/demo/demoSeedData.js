@@ -190,7 +190,8 @@ orders.push({
 // Two additional recent delivered purchases give review and return workflows more than one example.
 const additionalDeliveredPurchases = [
   { orderId: 5018, orderItemId: 8202, productId: 1007, orderDate: '2026-11-23T10:00:00.000Z', deliveredAt: '2026-11-25T10:00:00.000Z', unitPrice: 65, quantity: 1 },
-  { orderId: 5019, orderItemId: 8203, productId: 1008, orderDate: '2026-11-28T10:00:00.000Z', deliveredAt: '2026-12-01T10:00:00.000Z', unitPrice: 48, quantity: 1 }
+  { orderId: 5019, orderItemId: 8203, productId: 1008, orderDate: '2026-11-28T10:00:00.000Z', deliveredAt: '2026-12-01T10:00:00.000Z', unitPrice: 48, quantity: 1 },
+  { orderId: 5024, orderItemId: 8204, productId: 1009, orderDate: '2026-12-02T10:00:00.000Z', deliveredAt: '2026-12-04T10:00:00.000Z', unitPrice: 18.99, quantity: 1 }
 ];
 additionalDeliveredPurchases.forEach(sample => {
   const product = products.find(item => item.productId === sample.productId);
