@@ -31,11 +31,34 @@ export function DemoCustomerReviewsPage() {
     <CustomerAccountLayout active="reviews">
       <div className={customerStyles.content}>
         <section className={customerStyles.panel}><h2>Purchases waiting for your review</h2>
-          {eligible.length ? <div className={customerStyles.list}>{eligible.map(item => <article className={customerStyles.card} key={item.orderItemId}>
-            <div><strong>{item.productName}{item.variantName ? ` — ${item.variantName}` : ''}</strong><small>Order #{item.orderId} · Delivered {dateLabel(item.deliveredAt)}</small></div>
-            <button className={customerStyles.primary} onClick={() => navigate(`/product/${item.productId}/review?orderItemId=${item.orderItemId}`, { state: { orderItemId: item.orderItemId } })}>Write a review</button>
+          {eligible.length ? <div className={customerStyles.list}>{eligible.map(item => <article className={`${customerStyles.card} ${customerStyles.purchaseCard}`} key={item.orderItemId}>
+            <div className={customerStyles.purchaseDetails}>
+              <strong className={customerStyles.productName}>{item.productName}{item.variantName ? ` — ${item.variantName}` : ''}</strong>
+              <small className={customerStyles.purchaseMeta}>Order #{item.orderId} <span aria-hidden="true">·</span> Delivered {dateLabel(item.deliveredAt)}</small>
+            </div>
+            <div className={customerStyles.purchaseActions}>
+              <button className={customerStyles.primary} onClick={() => navigate(`/product/${item.productId}/review?orderItemId=${item.orderItemId}`, { state: { orderItemId: item.orderItemId } })}>Write a review</button>
+            </div>
           </article>)}</div> : <div className={customerStyles.empty}><h3>No purchases waiting for a review</h3><p>Once an order item is marked delivered, you can share your experience here.</p><button className={customerStyles.secondary} onClick={() => navigate('/order-history')}>View my orders</button></div>}
-        </section>
+        <section className={customerStyles.panel}><h2>Your submitted reviews</h2>
+          {existing.length ? <div className={customerStyles.list}>{existing.map(review => <article className={`${customerStyles.card} ${customerStyles.reviewCard}`} key={review.reviewId}>
+            <div className={customerStyles.reviewHeading}>
+              <strong className={customerStyles.productName}>{review.productName}</strong>
+              <span className={customerStyles.stars} aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</span>
+            </div>
+            <p className={customerStyles.reviewComment}>{review.comment || 'No written comment.'}</p>
+            <div className={customerStyles.meta}>
+              <span>{dateLabel(review.createdAt)}</span>
+              <span className={`${customerStyles.status} ${customerStyles[`status_${String(review.status || '').toLowerCase()}`] || ''}`}>{review.status}</span>
+              {review.verifiedPurchase && <span className={customerStyles.verified}>Verified purchase</span>}
+            </div>
+            {review.moderationReason && <p className={customerStyles.moderation}>{review.moderationReason}</p>}
+            {review.vendorResponse && <div className={customerStyles.response}>
+              <strong>Response from {review.vendorResponse.vendorName}</strong>
+              <p>{review.vendorResponse.comment}</p>
+              <small>{dateLabel(review.vendorResponse.respondedAt)}</small>
+            </div>}
+          </article>)}</div> : <div className={customerStyles.empty}><h3>You haven't submitted any reviews yet</h3><p>Your reviews will appear here after you share feedback on a delivered purchase.</p></div>}
         <section className={customerStyles.panel}><h2>Your submitted reviews</h2>
           {existing.length ? <div className={customerStyles.list}>{existing.map(review => <article className={customerStyles.card} key={review.reviewId}>
             <div className={customerStyles.reviewHeading}><strong>{review.productName}</strong><span className={customerStyles.stars}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</span></div>
