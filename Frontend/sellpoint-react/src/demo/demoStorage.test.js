@@ -41,11 +41,11 @@ describe('demoStorage', () => {
 
 
 
-  test('replaces stale version 9 sample data with the latest seed dataset', () => {
+  test('replaces stale version 10 sample data with the latest seed dataset', () => {
     const existing = getDemoState();
     const originalProductName = existing.products[0].productName;
     existing.products[0].productName = 'Old visitor-specific data';
-    window.localStorage.setItem(DEMO_STATE_STORAGE_KEY, JSON.stringify({ version: 9, data: existing }));
+    window.localStorage.setItem(DEMO_STATE_STORAGE_KEY, JSON.stringify({ version: 10, data: existing }));
 
     const refreshed = getDemoState();
     const stored = JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY));
