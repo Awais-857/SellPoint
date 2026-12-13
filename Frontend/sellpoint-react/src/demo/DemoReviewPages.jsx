@@ -12,7 +12,10 @@ import './demoVendor.css';
 import { VendorPage } from './DemoVendorPages';
 import DemoCustomerHeader from './DemoCustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
-import DemoCustomerAccountNav from './DemoCustomerAccountNav';
+import CustomerPageLayout from '../components/CustomerPageLayout';
+import CustomerPageHeading from '../components/CustomerPageHeading';
+import CustomerAccountLayout from '../components/CustomerAccountLayout';
+import customerStyles from './DemoCustomerReviews.module.css';
 
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : 'date unavailable';
 
@@ -22,29 +25,29 @@ export function DemoCustomerReviewsPage() {
   const navigate = useNavigate();
   const { session, demoState } = useDemo();
   const eligible = getEligibleDemoReviewItems(demoState, session.userId);
-  const existing = demoState.reviews.filter(review => review.customerId === session.userId)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  return <main className="demo-shop-page"><ReviewHeader /><section className="demo-shop-content">
-    <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>My product reviews</h1>
-    <div className="demo-account-layout"><DemoCustomerAccountNav active="reviews" /><div className="demo-account-main">
-    <p className="demo-shop-muted">Reviews can be submitted for delivered purchases. Each purchased item can be reviewed once.</p>
-    <section className="demo-review-panel"><h2>Purchases waiting for your review</h2>
-      {eligible.length ? <div className="demo-review-purchase-list">{eligible.map(item => <article className="demo-shop-card demo-review-purchase" key={item.orderItemId}>
-        <div><strong>{item.productName}{item.variantName ? ` — ${item.variantName}` : ''}</strong><small>Order #{item.orderId} · Delivered {dateLabel(item.deliveredAt)}</small></div>
-        <button className="demo-primary-button" onClick={() => navigate(`/product/${item.productId}/review?orderItemId=${item.orderItemId}`, { state: { orderItemId: item.orderItemId } })}>Write a review</button>
-      </article>)}</div> : <div className="demo-shop-card demo-empty-state"><h3>No purchases waiting for a review</h3><p>Once an order item is marked delivered, you can share your experience here.</p><button className="demo-outline-button" onClick={() => navigate('/order-history')}>View my orders</button></div>}
-    </section>
-    <section className="demo-review-panel"><h2>Your submitted reviews</h2>
-      {existing.length ? <div className="demo-review-history">{existing.map(review => <article className="demo-shop-card" key={review.reviewId}>
-        <div className="demo-review-history-heading"><strong>{review.productName}</strong><span className="demo-review-stars">{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</span></div>
-        <p>{review.comment || 'No written comment.'}</p>
-        <div className="demo-review-meta"><span>{dateLabel(review.createdAt)}</span><span className={`demo-review-status ${review.status.toLowerCase()}`}>{review.status}</span>{review.verifiedPurchase && <span>Verified purchase</span>}</div>
-        {review.moderationReason && <p className="demo-shop-error">{review.moderationReason}</p>}
-        {review.vendorResponse && <div className="demo-vendor-review-response"><strong>Response from {review.vendorResponse.vendorName}</strong><p>{review.vendorResponse.comment}</p><small>{dateLabel(review.vendorResponse.respondedAt)}</small></div>}
-      </article>)}</div> : <p className="demo-shop-muted">You haven't submitted any reviews yet.</p>}
-    </section>
-    </div></div>
-  </section><CustomerFooter /></main>;
+  const existing = demoState.reviews.filter(review => review.customerId === session.userId).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return <CustomerPageLayout header={<DemoCustomerHeader />} footer={<CustomerFooter />}>
+    <CustomerPageHeading eyebrow="CUSTOMER ACCOUNT" title="My product reviews" description="Reviews can be submitted for delivered purchases. Each purchased item can be reviewed once." />
+    <CustomerAccountLayout active="reviews">
+      <div className={customerStyles.content}>
+        <section className={customerStyles.panel}><h2>Purchases waiting for your review</h2>
+          {eligible.length ? <div className={customerStyles.list}>{eligible.map(item => <article className={customerStyles.card} key={item.orderItemId}>
+            <div><strong>{item.productName}{item.variantName ? ` — ${item.variantName}` : ''}</strong><small>Order #{item.orderId} · Delivered {dateLabel(item.deliveredAt)}</small></div>
+            <button className={customerStyles.primary} onClick={() => navigate(`/product/${item.productId}/review?orderItemId=${item.orderItemId}`, { state: { orderItemId: item.orderItemId } })}>Write a review</button>
+          </article>)}</div> : <div className={customerStyles.empty}><h3>No purchases waiting for a review</h3><p>Once an order item is marked delivered, you can share your experience here.</p><button className={customerStyles.secondary} onClick={() => navigate('/order-history')}>View my orders</button></div>}
+        </section>
+        <section className={customerStyles.panel}><h2>Your submitted reviews</h2>
+          {existing.length ? <div className={customerStyles.list}>{existing.map(review => <article className={customerStyles.card} key={review.reviewId}>
+            <div className={customerStyles.reviewHeading}><strong>{review.productName}</strong><span className={customerStyles.stars}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</span></div>
+            <p>{review.comment || 'No written comment.'}</p>
+            <div className={customerStyles.meta}><span>{dateLabel(review.createdAt)}</span><span className={customerStyles.status}>{review.status}</span>{review.verifiedPurchase && <span>Verified purchase</span>}</div>
+            {review.moderationReason && <p className={customerStyles.moderation}>{review.moderationReason}</p>}
+            {review.vendorResponse && <div className={customerStyles.response}><strong>Response from {review.vendorResponse.vendorName}</strong><p>{review.vendorResponse.comment}</p><small>{dateLabel(review.vendorResponse.respondedAt)}</small></div>}
+          </article>)}</div> : <div className={customerStyles.empty}><h3>You haven't submitted any reviews yet</h3><p>Your reviews will appear here after you share feedback on a delivered purchase.</p></div>}
+        </section>
+      </div>
+    </CustomerAccountLayout>
+  </CustomerPageLayout>;
 }
 
 export function DemoReviewForm() {

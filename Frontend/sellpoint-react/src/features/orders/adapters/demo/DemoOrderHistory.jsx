@@ -7,6 +7,7 @@ import DemoCustomerHeader from '../../../../demo/DemoCustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
 import CustomerAccountLayout from '../../../../components/CustomerAccountLayout';
 import CustomerPageLayout from '../../../../components/CustomerPageLayout';
+import CustomerPageHeading from '../../../../components/CustomerPageHeading';
 import CustomerOrderHistoryView from '../../views/CustomerOrderHistoryView';
 function DemoHeader() { return <DemoCustomerHeader />; }
 export function DemoOrderHistory() {
@@ -41,6 +42,7 @@ export function DemoOrderHistory() {
   };
 
   return <CustomerPageLayout header={<DemoHeader />} footer={<CustomerFooter />}>
+      <CustomerPageHeading eyebrow="CUSTOMER ACCOUNT" title="My orders" description="Review your purchases, check their status, or open an order for more information." />
       <CustomerAccountLayout active="orders">
         <CustomerOrderHistoryView
           orders={orders}

@@ -11,7 +11,10 @@ import {
 import './demoCustomer.css';
 import DemoCustomerHeader from './DemoCustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
-import DemoCustomerAccountNav from './DemoCustomerAccountNav';
+import CustomerPageLayout from '../components/CustomerPageLayout';
+import CustomerPageHeading from '../components/CustomerPageHeading';
+import CustomerAccountLayout from '../components/CustomerAccountLayout';
+import accountStyles from './DemoCustomerAccountPages.module.css';
 
 const emptyAddress = { label: 'Home', recipientName: '', phone: '', addressLine1: '', addressLine2: '', city: '', state: '', zipCode: '', country: 'Pakistan', isDefault: false };
 
@@ -32,11 +35,9 @@ export function DemoCustomerProfilePage() {
       setError('');
     } catch (err) { setError(err.message); setFeedback(''); }
   };
-  return <main className="demo-shop-page"><AccountHeader /><section className="demo-shop-content">
-    <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>My profile</h1>
-    <p className="demo-shop-muted">Manage the contact details used in your SellPoint demo account.</p>
-    <div className="demo-account-layout">
-      <DemoCustomerAccountNav active="profile" />
+  return <CustomerPageLayout header={<AccountHeader />} footer={<CustomerFooter />}>
+    <CustomerPageHeading eyebrow="CUSTOMER ACCOUNT" title="My profile" description="Manage the contact details used in your SellPoint demo account." />
+    <CustomerAccountLayout active="profile" className={accountStyles.account}>
       <form className="demo-shop-card demo-account-form" onSubmit={save}>
         <h2>Personal information</h2>
         <label>Full name<input value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))} required maxLength="100" /></label>
@@ -47,7 +48,8 @@ export function DemoCustomerProfilePage() {
         <button className="demo-primary-button" type="submit">Save profile</button>
       </form>
     </div>
-  </section><CustomerFooter /></main>;
+    </CustomerAccountLayout>
+  </CustomerPageLayout>;
 }
 
 export function DemoCustomerAddressesPage() {
@@ -74,11 +76,9 @@ export function DemoCustomerAddressesPage() {
     try { updateDemoState(currentState => setDemoDefaultAddress(currentState, session.userId, addressId)); setFeedback('Default address updated.'); setError(''); }
     catch (err) { setError(err.message); }
   };
-  return <main className="demo-shop-page"><AccountHeader /><section className="demo-shop-content">
-    <p className="demo-shop-eyebrow">CUSTOMER ACCOUNT</p><h1>Saved addresses</h1>
-    <p className="demo-shop-muted">Keep delivery addresses ready for your next order.</p>
-    <div className="demo-account-layout">
-      <DemoCustomerAccountNav active="addresses" />
+  return <CustomerPageLayout header={<AccountHeader />} footer={<CustomerFooter />}>
+    <CustomerPageHeading eyebrow="CUSTOMER ACCOUNT" title="Saved addresses" description="Keep delivery addresses ready for your next order." />
+    <CustomerAccountLayout active="addresses" className={accountStyles.account}>
       <section className="demo-account-main">
         {error && <p className="demo-shop-error" role="alert">{error}</p>}
         {feedback && <p className="demo-shop-feedback" role="status">{feedback}</p>}
@@ -108,6 +108,6 @@ export function DemoCustomerAddressesPage() {
           <div className="demo-shop-actions"><button className="demo-primary-button" type="submit">Save address</button><button className="demo-outline-button" type="button" onClick={() => { setEditingId(null); setForm(emptyAddress); setError(''); }}>Cancel</button></div>
         </form>}
       </section>
-    </div>
-  </section><CustomerFooter /></main>;
+    </CustomerAccountLayout>
+  </CustomerPageLayout>;
 }
