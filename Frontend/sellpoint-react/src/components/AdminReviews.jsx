@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import DashboardShell from './DashboardShell';
+import { PageHeading } from './common/ui';
 import styles from './AdminReviews.module.css';
 
 function AdminReviews() {
@@ -69,14 +70,12 @@ function AdminReviews() {
             />
 
             <main className={styles['admin-reviews-main']}>
-                <header className={styles['page-heading']}>
-                    <div>
-                        <p className={styles.eyebrow}>CONTENT MODERATION</p>
-                        <h1>Pending reviews</h1>
-                        <p className={styles.description}>Review customer feedback before it is published on the marketplace.</p>
-                    </div>
-                    <span className={styles.count}>{reviews.length} pending</span>
-                </header>
+                <PageHeading
+                    eyebrow="CONTENT MODERATION"
+                    title="Pending reviews"
+                    description="Review customer feedback before it is published on the marketplace."
+                    action={<span className={styles.count}>{reviews.length} pending</span>}
+                />
 
                 {error && (
                     <div className={styles.error} role="alert">
