@@ -238,13 +238,13 @@ export default function CustomerHeader({
                 <div className="sp-customer-actions">
                     <button className="sp-customer-icon-action" type="button" onClick={() => go('/wishlist')} aria-label={`Wishlist, ${wishlistCount} saved items`} title="Wishlist">
                         <span className="sp-customer-action-icon">
-                            <Heart size={18} />
+                            <Heart size={18} strokeWidth={1.8} />
                             {wishlistCount > 0 && <small>{wishlistCount > 99 ? '99+' : wishlistCount}</small>}
                         </span>
                     </button>
                     <button className="sp-customer-icon-action" type="button" onClick={() => go('/cart')} aria-label={`Shopping cart, ${cartCount} items`} title="Cart">
                         <span className="sp-customer-action-icon">
-                            <ShoppingCart size={18} />
+                            <ShoppingCart size={18} strokeWidth={1.8} />
                             {cartCount > 0 && <small>{cartCount > 99 ? '99+' : cartCount}</small>}
                         </span>
                     </button>
@@ -255,7 +255,7 @@ export default function CustomerHeader({
                         aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
                         title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
                     >
-                        {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+                        {theme === 'light' ? <Moon size={18} strokeWidth={1.8} /> : <Sun size={18} strokeWidth={1.8} />}
                     </button>
                     {headerTools}
                     <div className="sp-customer-account" ref={accountRef}>
