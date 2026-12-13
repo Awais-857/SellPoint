@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import DemoCustomerHeader from '../../../../demo/DemoCustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
 import { useDemo } from '../../../../demo/DemoProvider';
+import { DEMO_CATEGORY_IMAGES } from '../../../../demo/demoImageAssets';
 import { getPublicDemoStores } from '../../../../demo/demoStoreService';
 import { demoCatalogService } from '../../../../services/catalogService';
 import { addToCart } from '../../../../services/cartHelper';
@@ -39,14 +40,15 @@ export default function DemoMarketplaceHome() {
           demoCatalogService.listProducts({ sortBy: 'CreatedDate', sortOrder: 'DESC', pageNumber: 1, pageSize: 4 })
         ]);
         if (active) setData({
-          categories: (categories || []).filter(item => item.isActive !== false).slice(0, 8),
+          categories: (categories || []).filter(item => item.isActive !== false).slice(0, 8).map(item => ({ ...item, imageUrl: DEMO_CATEGORY_IMAGES[item.categoryName] || '' })),
           featuredProducts: featured?.products || [],
           latestProducts: latest?.products || [],
           stores: getPublicDemoStores(demoState).slice(0, 3).map(store => ({
             id: store.vendorId,
             name: store.businessName,
             description: store.tagline || store.city || 'SellPoint seller',
-            productCount: store.publicProductCount
+            productCount: store.publicProductCount,
+            logoUrl: store.logoUrl
           })),
           promotions: getAvailablePromotions(demoState.coupons)
         });
