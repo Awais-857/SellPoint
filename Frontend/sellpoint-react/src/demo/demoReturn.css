@@ -58,6 +58,16 @@
   border-color: var(--sp-border-strong);
   color: var(--sp-text);
 }
+.sp-admin-page .demo-return-primary {
+  border-color: var(--sp-color-primary);
+  background: var(--sp-color-primary);
+  color: var(--sp-color-primary-foreground);
+}
+.sp-admin-page .demo-return-primary:hover {
+  border-color: var(--sp-color-primary-hover);
+  background: var(--sp-color-primary-hover);
+  filter: none;
+}
 .sp-admin-page .demo-return-secondary,
 .sp-admin-page .demo-return-danger {
   background: var(--sp-surface);
@@ -95,7 +105,7 @@
   gap: 12px;
 }
 .sp-admin-page .demo-return-list article {
-  box-shadow: 0 4px 16px rgba(20, 42, 70, .035);
+  box-shadow: var(--sp-shadow-sm);
 }
 .sp-admin-page .demo-return-list article > p {
   line-height: 1.6;
