@@ -133,8 +133,8 @@
   color: var(--sp-color-danger);
 }
 .sp-admin-page .demo-admin-message {
-  background: var(--sp-color-success-soft, #edf8f1);
-  color: var(--sp-color-success, #1b7449);
+  background: var(--sp-color-success-soft);
+  color: var(--sp-color-success);
 }
 .sp-admin-page .demo-admin-error {
   background: var(--sp-color-danger-soft);
