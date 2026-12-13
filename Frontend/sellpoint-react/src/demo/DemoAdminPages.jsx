@@ -1,17 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import {
   getAdminOverview, getAdminReport, getAdminTopProducts, getAdminTopVendors,
-  moderateAdminProduct, moderateAdminReview, saveAdminCategory, toggleCategoryActive, toggleVendorActive,
+  moderateAdminProduct, saveAdminCategory, toggleCategoryActive, toggleVendorActive,
   updateAdminDispute, updateAdminOrderStatus, updateVendorApproval
 } from './demoAdminService';
 import './demoAdmin.css';
 import { DemoDashboardChrome } from './DemoDashboardChrome';
 import DemoAdminPage from '../features/admin/components/DemoAdminPage';
-import { PageHeading, Card } from '../components/common/ui';
+import { Card } from '../components/common/ui';
 import AdminDashboardView from '../components/AdminDashboardView';
-import { Store, Package, Tags, ClipboardList, CreditCard, Scale, Star, ChartLine, RotateCcw } from 'lucide-react';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useDemo } from './DemoProvider';
 import {
-  createDemoReturnRequest, decideDemoReturnAsVendor, decideDemoReturnAsAdmin,
+  createDemoReturnRequest, decideDemoReturnAsVendor,
   escalateDemoReturn, getCustomerDemoReturns, getVendorDemoReturns, getReturnEligibility
 } from './demoReturnService';
 import './demoReturn.css';
