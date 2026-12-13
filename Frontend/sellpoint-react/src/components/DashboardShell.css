@@ -96,3 +96,21 @@
  .demo-dashboard-logo .sp-brand-mark{width:32px;height:32px}
  .demo-dashboard-mode-badge{display:none}
 }
+
+@media(max-width:1100px) and (min-width:761px){
+ .demo-dashboard-topbar{gap:9px;padding-right:14px;padding-left:14px}
+ .demo-dashboard-greeting{display:none}
+ .demo-dashboard-account-name,.demo-dashboard-account>svg{display:none}
+ .demo-dashboard-account{min-width:40px;min-height:40px;padding:4px;justify-content:center}
+ .demo-dashboard-topbar .demo-notification-trigger{gap:0;padding:8px;font-size:0}
+ .demo-dashboard-topbar .demo-notification-trigger svg{flex:0 0 auto}
+ .demo-dashboard-topbar .demo-controls-trigger{width:38px;justify-content:center;padding:8px}
+ .demo-dashboard-topbar .demo-controls-trigger span{display:none}
+}
+@media(max-width:420px){
+ .demo-dashboard-topbar{gap:4px;padding-right:8px;padding-left:8px}
+ .demo-dashboard-menu,.demo-dashboard-icon-button,.demo-dashboard-account{width:34px;min-width:34px;height:34px;min-height:34px;padding:2px;flex:0 0 34px}
+ .demo-dashboard-avatar{width:30px;height:30px;flex-basis:30px}
+ .demo-dashboard-topbar .demo-notification-trigger{width:34px;height:34px;min-height:34px;padding:6px}
+ .demo-dashboard-topbar .demo-controls-trigger{width:34px;height:34px;min-height:34px;padding:6px}
+}
