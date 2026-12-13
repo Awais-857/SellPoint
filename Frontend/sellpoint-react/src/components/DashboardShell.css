@@ -1,8 +1,6 @@
 .demo-dashboard-chrome{--dashboard-sidebar-width:var(--sp-sidebar-expanded-width);position:relative;z-index:30}
 .demo-dashboard-topbar{position:fixed;z-index:32;top:0;left:var(--dashboard-sidebar-width);right:0;height:72px;display:flex;align-items:center;gap:14px;padding:0 24px;background:var(--sp-surface);border-bottom:1px solid var(--sp-border);color:var(--sp-text);transition:left var(--sp-transition-normal);box-sizing:border-box}
 .demo-dashboard-logo{display:flex;align-items:center;gap:9px;border:0;background:none;color:var(--sp-text);font-size:18px;font-weight:800;cursor:pointer}
-.demo-dashboard-logo-mark{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--sp-color-primary);color:#fff;font-weight:800}
-.demo-dashboard-logo small{margin-left:3px;padding:4px 7px;border-radius:5px;background:var(--sp-color-primary-soft);color:var(--sp-color-primary);font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
 .demo-dashboard-topbar-spacer{flex:1}
 .demo-dashboard-greeting{color:var(--sp-text-muted);font-size:13px}
 .demo-dashboard-icon-button,.demo-dashboard-account,.demo-dashboard-logout,.demo-dashboard-menu{min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border:1px solid var(--sp-border);border-radius:9px;background:var(--sp-surface);color:var(--sp-text);cursor:pointer}
@@ -35,7 +33,6 @@
  .demo-dashboard-topbar{left:0!important;padding:0 13px;gap:9px}
  .demo-dashboard-menu{display:flex;flex:0 0 auto}
  .demo-dashboard-logo{font-size:16px;gap:7px}
- .demo-dashboard-logo small{display:none}
  .demo-dashboard-greeting{display:none}
  .demo-dashboard-account span:not(.demo-dashboard-avatar),.demo-dashboard-account svg{display:none}
  .demo-dashboard-account{padding:6px}
@@ -58,13 +55,6 @@
  .demo-admin-report-toolbar>label{min-width:0;flex-wrap:wrap}
  .demo-admin-report-toolbar input{box-sizing:border-box;max-width:100%;min-width:0}
 }
-@media(max-width:420px){
- .demo-dashboard-topbar{gap:6px;padding:0 10px}
- .demo-dashboard-account{display:none}
- .demo-dashboard-logo{gap:6px;font-size:15px}
- .demo-dashboard-logo-mark{width:29px;height:29px}
-}
-
 /* Shared brand lockup and role identity. */
 .demo-dashboard-logo{gap:10px;padding:0;min-width:0}
 .demo-dashboard-logo .sp-brand-wordmark{color:var(--sp-color-primary)}
@@ -90,10 +80,9 @@
  .demo-dashboard-account{display:flex;min-width:40px;min-height:40px;padding:4px;justify-content:center}
 }
 @media(max-width:420px){
- .demo-dashboard-account{display:flex!important}
  .demo-dashboard-logo{gap:6px}
- .demo-dashboard-logo .sp-brand-wordmark{font-size:16px}
- .demo-dashboard-logo .sp-brand-mark{width:32px;height:32px}
+ .demo-dashboard-logo .sp-brand-wordmark{font-size:15px}
+ .demo-dashboard-logo .sp-brand-mark{width:29px;height:29px}
  .demo-dashboard-mode-badge{display:none}
 }
 
@@ -114,3 +103,16 @@
  .demo-dashboard-topbar .demo-notification-trigger{width:34px;height:34px;min-height:34px;padding:6px}
  .demo-dashboard-topbar .demo-controls-trigger{width:34px;height:34px;min-height:34px;padding:6px}
 }
+
+/* Header interaction states match the Customer storefront controls. */
+.demo-dashboard-icon-button:hover,.demo-dashboard-account:hover{
+  background:var(--sp-color-primary-soft);
+  border-color:var(--sp-color-primary-soft);
+  color:var(--sp-color-primary);
+}
+.demo-dashboard-icon-button:focus-visible,.demo-dashboard-account:focus-visible{
+  outline:2px solid var(--sp-color-primary);
+  outline-offset:2px;
+}
+.demo-dashboard-role-badge{font-size:10px;font-weight:700;letter-spacing:.25px}
+.demo-dashboard-mode-badge{font-size:9px;font-weight:650;letter-spacing:.25px}
