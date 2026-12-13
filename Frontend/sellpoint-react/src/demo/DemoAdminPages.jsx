@@ -157,7 +157,7 @@ export function DemoAdminOrders() {
   return <AdminPage active="orders" eyebrow="MARKETPLACE FULFILMENT" title="Order management" description="View all marketplace orders and update their overall status.">
     <div className="demo-admin-filter">{['All','Pending','Processing','Shipped','Delivered','Cancelled'].map(x=><button key={x} className={filter===x?'active':''} onClick={()=>setFilter(x)}>{x}</button>)}</div>
     {message&&<p className="demo-admin-message" role="status">{message}</p>}
-    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Action</th></tr></thead><tbody>{orders.map(o=><tr key={o.orderId}><td>#{o.orderId}</td><td>{o.customerName}</td><td>{dateLabel(o.orderDate)}</td><td>{o.items?.length||0}</td><td>{money(o.totalAmount)}</td><td><span className="demo-admin-pill">{o.orderStatus}</span></td><td>{o.paymentStatus}</td><td><button onClick={()=>setSelected(o)}>Manage</button></td></tr>)}</tbody></table></div>
+    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Action</th></tr></thead><tbody>{orders.map(o=><tr key={o.orderId}><td>#{o.orderId}</td><td>{o.customerName}</td><td>{dateLabel(o.orderDate)}</td><td>{o.items?.length||0}</td><td>{money(o.totalAmount)}</td><td><span className="demo-admin-pill">{o.orderStatus}</span></td><td>{o.paymentStatus}</td><td><button onClick={()=>setSelected(o)}>Manage</button></td></tr>)}</tbody></table></div> : <p className="demo-admin-empty">No disputes match this filter.</p>}
     {selected&&<div className="demo-admin-modal-backdrop" onClick={()=>setSelected(null)}><section className="demo-admin-modal" onClick={e=>e.stopPropagation()}><div className="demo-admin-form-heading"><h2>Order #{selected.orderId}</h2><button onClick={()=>setSelected(null)}>×</button></div><p><strong>Customer:</strong> {selected.customerName}</p><p><strong>Date:</strong> {dateLabel(selected.orderDate)}</p><h3>Items</h3>{selected.items?.map(item=><p key={item.orderItemId}>{item.productName} · {item.quantity} × {money(item.unitPrice)} · {money(item.itemTotal)}</p>)}<p><strong>Order total:</strong> {money(selected.totalAmount)}</p><label>Update order status<select defaultValue={selected.orderStatus} onChange={e=>setSelected({...selected,nextStatus:e.target.value})}>{['Pending','Processing','Shipped','Delivered','Cancelled'].map(x=><option key={x}>{x}</option>)}</select></label><div className="demo-admin-form-actions"><button className="demo-admin-primary" onClick={()=>change(selected.orderId,selected.nextStatus||selected.orderStatus)}>Save status</button><button onClick={()=>setSelected(null)}>Close</button></div></section></div>}
   </AdminPage>;
 }
@@ -166,6 +166,7 @@ export function DemoAdminOrders() {
 export function DemoAdminPayments() {
   const { demoState, updateDemoState } = useAdminState();
   const [message, setMessage] = useState('');
+  const [filter, setFilter] = useState('All');
   const collectCash = orderId => {
     try { updateDemoState(currentState => recordDemoCashCollection(currentState, orderId)); setMessage(`Cash collection recorded for order #${orderId}.`); }
     catch (error) { setMessage(error.message); }
@@ -175,6 +176,8 @@ export function DemoAdminPayments() {
   const totalRefunded = payments.reduce((sum,item) => sum + Number(item.refundedAmount || 0), 0);
   const captured = payments.filter(item => ['Paid','Partially Refunded','Refunded'].includes(item.status)).length;
   const failed = payments.filter(item => item.status === 'Failed').length;
+  const paymentFilters = ['All', 'Pending', 'Paid', 'Partially Refunded', 'Refunded', 'Failed'];
+  const visiblePayments = payments.filter(item => filter === 'All' || item.status === filter);
   return <AdminPage active="payments" eyebrow="PAYMENT OPERATIONS" title="Payments & refunds" description="Review order-linked payment records and simulated refunds. No payment gateway or real money transfers are connected.">
     <StatCards items={[
       ['Payment records', payments.length, 'One record per order'],
@@ -183,8 +186,9 @@ export function DemoAdminPayments() {
       ['Refunds recorded', money(totalRefunded), `Of ${money(totalOrderVolume)} in order payments`]
     ]}/>
     {message && <p className="demo-admin-message" role="status">{message}</p>}
-    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Payment</th><th>Order</th><th>Customer</th><th>Method</th><th>Amount</th><th>Refunded</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>
-      {payments.map(payment => {
+    <div className="demo-admin-filter" aria-label="Filter payments">{paymentFilters.map(value => <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} <span>({value === 'All' ? payments.length : payments.filter(item => item.status === value).length})</span></button>)}</div>
+    {visiblePayments.length ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Payment</th><th>Order</th><th>Customer</th><th>Method</th><th>Amount</th><th>Refunded</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>
+      {visiblePayments.map(payment => {
         const order = demoState.orders.find(item => Number(item.orderId) === Number(payment.orderId));
         return <tr key={payment.paymentId}>
           <td><strong>#{payment.paymentId}</strong></td><td>#{payment.orderId}</td><td>{order?.customerName || `Customer #${payment.customerId}`}</td>
@@ -197,7 +201,7 @@ export function DemoAdminPayments() {
             : ['CashOnDelivery', 'Cash on delivery'].includes(payment.method) && payment.status === 'Pending' ? 'After delivery' : '—'}</td>
         </tr>;
       })}
-    </tbody></table></div>
+    </tbody></table></div> : <p className="demo-admin-empty">No payments match this status.</p>}
     <section className="demo-admin-report-card"><h2>Refund history</h2>
       {payments.some(payment => (payment.refunds || []).length) ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Refund reference</th><th>Payment</th><th>Order</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
         {payments.flatMap(payment => (payment.refunds || []).map(refund => <tr key={refund.refundId}><td>{refund.reference}</td><td>#{payment.paymentId}</td><td>#{payment.orderId}</td><td>{money(refund.amount)}</td><td>{refund.status}</td><td>{dateLabel(refund.createdAt)}</td></tr>))}
@@ -218,9 +222,9 @@ export function DemoAdminDisputes() {
   const open=d=>{setSelected(d);setNotes(d.adminNotes||'');setStatus(d.status==='Open'?'Under Review':d.status);setError('');};
   const save=()=>{try{updateDemoState(currentState => updateAdminDispute(currentState,selected.disputeId,status,notes));setSelected(null);setError('');}catch(e){setError(e.message);}};
   return <AdminPage active="disputes" eyebrow="CUSTOMER & SELLER SUPPORT" title="Dispute management" description="Review reported order issues and record an administrative decision.">
-    <div className="demo-admin-filter">{['All','Open','Under Review','Resolved','Rejected'].map(x=><button key={x} className={filter===x?'active':''} onClick={()=>setFilter(x)}>{x}</button>)}</div>
+    <div className="demo-admin-filter">{['All','Open','Under Review','Resolved','Rejected'].map(x=><button key={x} type="button" className={filter===x?'active':''} aria-pressed={filter===x} onClick={()=>setFilter(x)}>{x} <span>({x==='All'?demoState.disputes.length:demoState.disputes.filter(item=>item.status===x).length})</span></button>)}</div>
     {error&&<p className="demo-admin-error">{error}</p>}
-    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Dispute</th><th>Order</th><th>Customer</th><th>Reason</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>{disputes.map(d=>{const customer=demoState.customers.find(c=>c.userId===d.customerId);return <tr key={d.disputeId}><td>#{d.disputeId}</td><td>#{d.orderId}</td><td>{customer?.name||'Demo user'}</td><td>{d.reason}</td><td><span className="demo-admin-pill">{d.status}</span></td><td>{dateLabel(d.createdAt)}</td><td><button onClick={()=>open(d)}>Review</button></td></tr>;})}</tbody></table></div>
+    {disputes.length ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Dispute</th><th>Order</th><th>Customer</th><th>Reason</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>{disputes.map(d=>{const customer=demoState.customers.find(c=>c.userId===d.customerId);return <tr key={d.disputeId}><td>#{d.disputeId}</td><td>#{d.orderId}</td><td>{customer?.name||'Demo user'}</td><td>{d.reason}</td><td><span className="demo-admin-pill">{d.status}</span></td><td>{dateLabel(d.createdAt)}</td><td><button onClick={()=>open(d)}>Review</button></td></tr>;})}</tbody></table></div>
     {selected&&<div className="demo-admin-modal-backdrop" onClick={()=>setSelected(null)}><section className="demo-admin-modal" onClick={e=>e.stopPropagation()}><div className="demo-admin-form-heading"><h2>Dispute #{selected.disputeId}</h2><button onClick={()=>setSelected(null)}>×</button></div><p><strong>Order:</strong> #{selected.orderId}</p><p><strong>Reason:</strong> {selected.reason}</p><label>Decision<select value={status} onChange={e=>setStatus(e.target.value)}><option>Under Review</option><option>Resolved</option><option>Rejected</option></select></label><label>Admin notes<textarea rows="4" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Record the decision and reasoning."/></label><div className="demo-admin-form-actions"><button className="demo-admin-primary" onClick={save}>Save decision</button><button onClick={()=>setSelected(null)}>Cancel</button></div></section></div>}
   </AdminPage>;
 }
@@ -241,15 +245,15 @@ export function DemoAdminReviews() {
     }catch(e){setMessage(e.message);}
   };
   return <AdminPage active="reviews" eyebrow="CONTENT MODERATION" title="Review moderation" description="Approve or reject customer-submitted reviews, or remove previously moderated content.">
-    <div className="demo-admin-filter">{['Pending','Approved','Rejected','Removed','All'].map(x=><button key={x} className={filter===x?'active':''} onClick={()=>setFilter(x)}>{x}</button>)}</div>
+    <div className="demo-admin-filter">{['Pending','Approved','Rejected','Removed','All'].map(x=><button key={x} type="button" className={filter===x?'active':''} aria-pressed={filter===x} onClick={()=>setFilter(x)}>{x} <span>({x==='All'?demoState.reviews.length:demoState.reviews.filter(item=>item.status===x).length})</span></button>)}</div>
     {message&&<p className="demo-admin-message" role="status">{message}</p>}
-    <div className="demo-admin-review-list">{reviews.map(r=><article key={r.reviewId}>
+    {reviews.length ? <div className="demo-admin-review-list">{reviews.map(r=><article key={r.reviewId}>
       <div><strong>{r.productName}</strong><span>{'★'.repeat(r.rating)}{'☆'.repeat(5-r.rating)}</span><small>{r.customerName} · {dateLabel(r.createdAt)} · {r.verifiedPurchase?'Verified purchase':'Seeded sample review'}</small></div>
       <p>{r.comment||'No comment provided.'}</p>
       {r.vendorResponse&&<div className="demo-vendor-review-response"><strong>Vendor response · {r.vendorResponse.vendorName}</strong><p>{r.vendorResponse.comment}</p></div>}
       {r.moderationReason&&<small>{r.moderationReason}</small>}
       <div className="demo-admin-review-actions"><span className="demo-admin-pill">{r.status}</span>{r.status==='Pending'&&<><button onClick={()=>decide(r.reviewId,'Approved')}>Approve</button><button className="danger" onClick={()=>decide(r.reviewId,'Rejected')}>Reject</button></>}{['Approved','Rejected'].includes(r.status)&&<button className="danger" onClick={()=>decide(r.reviewId,'Removed')}>Remove</button>}</div>
-    </article>)}</div>
+    </article>)}</div> : <p className="demo-admin-empty">There are no {filter === 'All' ? '' : filter.toLowerCase() + ' '}reviews to display.</p>}
   </AdminPage>;
 }
 
@@ -301,8 +305,8 @@ export function DemoAdminCoupons() {
       </form>
     </section>
     <StatCards items={[['Coupons',coupons.length,'Created promotion codes'],['Active coupons',coupons.filter(c=>c.isActive).length,'Available subject to rules'],['Total redemptions',coupons.reduce((sum,c)=>sum+Number(c.usageCount||0),0),'Orders using coupons'],['Discount types',new Set(coupons.map(c=>c.discountType)).size,'Percentage and fixed']]}/>
-    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Minimum</th><th>Usage</th><th>Per customer</th><th>Validity</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-      {coupons.map(coupon=><tr key={coupon.couponId}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType==='percentage'?`${coupon.discountValue}%`:money(coupon.discountValue)}</td><td>{money(coupon.minimumSubtotal)}</td><td>{coupon.usageCount||0}{coupon.usageLimit==null?'':` / ${coupon.usageLimit}`}</td><td>{coupon.perCustomerLimit??'Unlimited'}</td><td>{dateLabel(coupon.startsAt)} – {dateLabel(coupon.expiresAt)}</td><td><span className={`demo-admin-pill ${coupon.isActive?'approved':'rejected'}`}>{coupon.isActive?'Active':'Inactive'}</span></td><td><button onClick={()=>edit(coupon)}>Edit</button> <button onClick={()=>toggle(coupon)}>{coupon.isActive?'Deactivate':'Activate'}</button></td></tr>)}
+    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Minimum</th><th>Usage</th><th>Per customer</th><th>Validity</th><th>Redemptions</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      {coupons.map(coupon=><tr key={coupon.couponId}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType==='percentage'?`${coupon.discountValue}%`:money(coupon.discountValue)}</td><td>{money(coupon.minimumSubtotal)}</td><td>{coupon.usageCount||0}{coupon.usageLimit==null?'':` / ${coupon.usageLimit}`}</td><td>{coupon.perCustomerLimit??'Unlimited'}</td><td>{dateLabel(coupon.startsAt)} – {dateLabel(coupon.expiresAt)}</td><td>{(coupon.redemptions || []).length ? (coupon.redemptions || []).map(redemption => <small key={redemption.orderId}>Order #{redemption.orderId} · {demoState.customers.find(customer => Number(customer.userId) === Number(redemption.customerId))?.name || `Customer #${redemption.customerId}`}</small>) : 'No uses yet'}</td><td><span className={`demo-admin-pill ${coupon.isActive?'approved':'rejected'}`}>{coupon.isActive?'Active':'Inactive'}</span></td><td><button onClick={()=>edit(coupon)}>Edit</button> <button onClick={()=>toggle(coupon)}>{coupon.isActive?'Deactivate':'Activate'}</button></td></tr>)}
     </tbody></table></div>
     <p className="demo-shop-muted">Used coupons are retained for order history and cannot be deleted. Deactivate a coupon to stop new redemptions. Failed card payments and eligible cancellations release the reserved usage.</p>
   </AdminPage>;
@@ -310,9 +314,13 @@ export function DemoAdminCoupons() {
 
 export function DemoAdminReports() {
   const {demoState}=useAdminState();
+  const dateBounds = useMemo(() => {
+    const dates = (demoState.orders || []).map(order => String(order.orderDate || '').slice(0, 10)).filter(value => /^\d{4}-\d{2}-\d{2}$/.test(value)).sort();
+    return { from: dates[0] || '2026-01-01', to: dates[dates.length - 1] || '2026-12-31' };
+n  }, [demoState.orders]);
   const [grouping,setGrouping]=useState('monthly');
-  const [fromDate,setFromDate]=useState('2026-01-01');
-  const [toDate,setToDate]=useState('2026-12-31');
+  const [fromDate,setFromDate]=useState(dateBounds.from);
+  const [toDate,setToDate]=useState(dateBounds.to);
   const report=useMemo(()=>getAdminReport(demoState,fromDate,toDate,grouping),[demoState,fromDate,toDate,grouping]);
   const topProducts=getAdminTopProducts(demoState);
   const topVendors=getAdminTopVendors(demoState);
@@ -326,10 +334,10 @@ export function DemoAdminReports() {
   };
   return <AdminPage active="reports" eyebrow="MARKETPLACE PERFORMANCE" title="Reports & analytics" description="Explore sales activity and marketplace performance using the current demo dataset.">
     <StatCards items={[['Total sales',money(overview.totalRevenue),'Excludes cancelled and refunded orders'],['Total orders',overview.totalOrders,'All demo orders'],['Active vendors',demoState.vendors.filter(v=>v.status==='Approved'&&v.isActive).length,'Approved and active'],['Active products',overview.activeProducts,'Visible catalogue products']]}/>
-    <div className="demo-admin-report-toolbar"><div className="demo-admin-filter">{[['daily','Daily'],['monthly','Monthly'],['yearly','Yearly']].map(([key,label])=><button key={key} className={grouping===key?'active':''} onClick={()=>setGrouping(key)}>{label}</button>)}</div><label>From <input type="date" value={fromDate} onChange={e=>setFromDate(e.target.value)}/></label><label>To <input type="date" value={toDate} onChange={e=>setToDate(e.target.value)}/></label><button onClick={exportCsv}>Export CSV</button><button onClick={()=>window.print()}>Print</button></div>
+    <div className="demo-admin-report-toolbar"><div className="demo-admin-filter">{[['daily','Daily'],['monthly','Monthly'],['yearly','Yearly']].map(([key,label])=><button key={key} className={grouping===key?'active':''} onClick={()=>setGrouping(key)}>{label}</button>)}</div><label>From <input type="date" value={fromDate} onChange={e=>setFromDate(e.target.value)}/></label><label>To <input type="date" value={toDate} onChange={e=>setToDate(e.target.value)}/></label><button onClick={exportCsv} disabled={fromDate>toDate || report.length===0}>Export CSV</button><button onClick={()=>window.print()}>Print</button></div>
     {fromDate>toDate&&<p className="demo-admin-error">The start date must be earlier than or equal to the end date.</p>}
     <section className="demo-admin-report-card"><h2>Sales by {grouping === 'daily'?'day':grouping==='yearly'?'year':'month'}</h2>{report.length===0||fromDate>toDate?<p>No sales records for this date range.</p>:<div className="demo-admin-chart">{report.map(row=><div key={row.period}><strong>{money(row.totalRevenue)}</strong><span style={{height:`${Math.max(8,row.totalRevenue/max*170)}px`}}/><small>{row.period}</small></div>)}</div>}</section>
-    <div className="demo-admin-report-columns"><section className="demo-admin-report-card"><h2>Top products</h2>{topProducts.map(p=><p key={p.productId}><strong>{p.productName}</strong><span>{p.unitsSold} sold · {money(p.revenue)}</span></p>)}</section><section className="demo-admin-report-card"><h2>Top vendors</h2>{topVendors.map(v=><p key={v.vendorId}><strong>{v.businessName}</strong><span>{v.unitsSold} sold · {money(v.revenue)}</span></p>)}</section></div>
+    <div className="demo-admin-report-columns"><section className="demo-admin-report-card"><h2>Top products</h2>{topProducts.length ? topProducts.map(p=><p key={p.productId}><strong>{p.productName}</strong><span>{p.unitsSold} sold · {money(p.revenue)}</span></p>) : <p className="demo-admin-empty">No product sales in the demo data.</p>}</section><section className="demo-admin-report-card"><h2>Top vendors</h2>{topVendors.length ? topVendors.map(v=><p key={v.vendorId}><strong>{v.businessName}</strong><span>{v.unitsSold} sold · {money(v.revenue)}</span></p>) : <p className="demo-admin-empty">No vendor sales in the demo data.</p>}</section></div>
     <section className="demo-admin-report-card"><h2>Sales report details</h2><div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Period</th><th>Orders</th><th>Revenue</th><th>Subtotal</th><th>Shipping</th><th>Average order</th></tr></thead><tbody>{report.map(r=><tr key={r.period}><td>{r.period}</td><td>{r.totalOrders}</td><td>{money(r.totalRevenue)}</td><td>{money(r.totalSubTotal)}</td><td>{money(r.totalShipping)}</td><td>{money(r.averageOrderValue)}</td></tr>)}</tbody></table></div></section>
   </AdminPage>;
 }
