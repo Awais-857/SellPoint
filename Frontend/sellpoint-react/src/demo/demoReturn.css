@@ -8,8 +8,8 @@
 
 
 /* Admin return management is rendered inside AdminPage; keep it on Admin surfaces. */
-.demo-admin-page .demo-return-content,
-.demo-admin-page .demo-return-content h2 {
+.demo-admin-page .demo-admin-content,
+.demo-admin-page .demo-admin-content h2 {
   color: var(--sp-text);
 }
 .demo-admin-page .demo-return-notice,
@@ -78,4 +78,101 @@
   .demo-admin-page .demo-return-card-heading {
     flex-wrap: wrap;
   }
+}
+
+
+
+/* Admin return escalation hierarchy and responsive refinements */
+.demo-admin-page .demo-return-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+.demo-admin-page .demo-return-list {
+  gap: 12px;
+}
+.demo-admin-page .demo-return-list article {
+  box-shadow: 0 4px 16px rgba(20, 42, 70, .035);
+}
+.demo-admin-page .demo-return-list article > p {
+  line-height: 1.6;
+}
+.demo-admin-page .demo-return-reason {
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+}
+.demo-admin-page .demo-return-label {
+  margin-top: 16px;
+}
+.demo-admin-page .demo-return-label textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.demo-admin-page .demo-return-check {
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.demo-admin-page .demo-return-primary,
+.demo-admin-page .demo-return-secondary,
+.demo-admin-page .demo-return-danger {
+  min-height: 38px;
+  transition: border-color var(--sp-transition-fast), background var(--sp-transition-fast);
+}
+.demo-admin-page .demo-return-primary:hover {
+  filter: brightness(.96);
+}
+.demo-admin-page .demo-return-empty {
+  margin: 0;
+  line-height: 1.6;
+}
+@media (max-width: 640px) {
+  .demo-admin-page .demo-return-notice {
+    padding: 12px;
+  }
+  .demo-admin-page .demo-return-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .demo-admin-page .demo-return-actions button {
+    width: 100%;
+  }
+}
+
+/* Admin return page content rhythm: consistent spacing between sections and form controls. */
+.demo-admin-page .demo-admin-content > .demo-return-notice {
+  margin: 0 0 18px;
+}
+.demo-admin-page .demo-admin-content > .demo-return-message,
+.demo-admin-page .demo-admin-content > .demo-return-error {
+  margin: 0 0 16px;
+}
+.demo-admin-page .demo-admin-content > h2 {
+  margin: 26px 0 14px;
+  line-height: 1.3;
+}
+.demo-admin-page .demo-admin-content > h2:first-of-type {
+  margin-top: 24px;
+}
+.demo-admin-page .demo-return-list article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.demo-admin-page .demo-return-list article > p {
+  margin: 0;
+}
+.demo-admin-page .demo-return-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.demo-admin-page .demo-return-check {
+  margin: 2px 0 0;
+}
+.demo-admin-page .demo-return-actions {
+  margin-top: 4px;
 }

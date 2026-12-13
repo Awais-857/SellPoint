@@ -1,9 +1,9 @@
 .page{min-height:100vh;display:flex;flex-direction:column;background:var(--sp-bg,#f4f7fb);color:var(--sp-text,#17243a);font-family:var(--sp-font-sans,Arial,sans-serif)}
 .main{width:min(100% - 40px,1180px);margin:0 auto;padding:42px 0 64px;flex:1;min-width:0}
 .welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:25px}
-.eyebrow{margin:0 0 9px;color:var(--sp-color-primary,#1769c2);font-size:11px;font-weight:800;letter-spacing:1.4px}
-.welcome h1{margin:0;color:var(--sp-text,#17243a);font-size:clamp(27px,4vw,36px);letter-spacing:-.8px}
-.subtitle{margin:9px 0 0;color:var(--sp-text-muted,#68788e);line-height:1.6}
+.eyebrow{margin:0 0 7px;color:var(--sp-color-primary,#1769c2);font-size:10px;font-weight:800;letter-spacing:1.2px}
+.welcome h1{margin:0;color:var(--sp-text,#17243a);font-size:clamp(24px,2.5vw,30px);font-weight:650;letter-spacing:-.5px}
+.subtitle{margin:8px 0 0;color:var(--sp-text-muted,#68788e);font-size:14px;line-height:1.6}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
 .statCard,.panel{min-width:0;border:1px solid var(--sp-border,#e2e9f2);border-radius:12px;background:var(--sp-surface,#fff);box-shadow:0 5px 18px rgba(27,52,86,.035)}
 .statCard{display:flex;align-items:center;gap:14px;padding:20px}

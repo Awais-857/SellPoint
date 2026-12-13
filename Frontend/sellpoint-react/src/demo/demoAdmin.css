@@ -192,3 +192,155 @@
     overflow-wrap: anywhere;
   }
 }
+
+
+
+/* Payments and coupon management refinements */
+.demo-admin-page .demo-admin-pill.refunded {
+  background: var(--sp-color-info-soft, #eaf1ff);
+  color: var(--sp-color-info, #315d9b);
+}
+.demo-admin-page .demo-admin-pill.partially-refunded {
+  background: var(--sp-color-warning-soft, #fff4df);
+  color: var(--sp-color-warning, #93651d);
+}
+.demo-payment-refund-history {
+  margin-top: 22px;
+}
+.demo-payment-refund-history h2 {
+  margin-bottom: 16px;
+}
+.demo-payment-refund-history .demo-admin-table td strong {
+  color: var(--sp-text);
+}
+.demo-coupon-admin-form {
+  padding: 24px;
+}
+.demo-coupon-form-intro {
+  margin-bottom: 18px;
+}
+.demo-coupon-form-intro h2 {
+  margin: 0 0 6px;
+  color: var(--sp-text);
+  font-size: 19px;
+}
+.demo-coupon-form-intro p {
+  margin: 0;
+  color: var(--sp-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.demo-coupon-admin-form form {
+  gap: 18px;
+}
+.demo-coupon-admin-form label {
+  color: var(--sp-text-muted);
+  font-size: 12px;
+}
+.demo-coupon-admin-form input,
+.demo-coupon-admin-form select {
+  min-height: 40px;
+}
+.demo-coupon-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  padding: 16px;
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+  background: var(--sp-surface-muted);
+}
+.demo-coupon-redemptions {
+  display: grid;
+  gap: 7px;
+  min-width: 150px;
+}
+.demo-coupon-redemptions > span:not(.demo-coupon-no-redemptions) {
+  display: block;
+  padding: 7px 8px;
+  border: 1px solid var(--sp-border);
+  border-radius: 7px;
+  background: var(--sp-surface-muted);
+  color: var(--sp-text);
+  line-height: 1.35;
+}
+.demo-coupon-redemptions small {
+  display: block;
+  margin-top: 3px;
+  color: var(--sp-text-muted);
+  font-size: 10px;
+}
+.demo-coupon-no-redemptions {
+  color: var(--sp-text-muted);
+  font-size: 11px;
+}
+.demo-admin-page .demo-coupon-admin-form .demo-admin-coupon-actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo-admin-page .demo-coupon-admin-form .demo-admin-coupon-actions button:not(.demo-admin-primary) {
+  min-height: 38px;
+}
+.demo-admin-page .demo-admin-review-list article > div:first-child span {
+  color: #d99a1d;
+  letter-spacing: 1px;
+}
+.demo-admin-page .demo-admin-review-list article > p {
+  line-height: 1.6;
+}
+.demo-admin-page .demo-admin-review-actions .demo-admin-pill {
+  margin-right: auto;
+}
+.demo-admin-page .demo-admin-table td {
+  vertical-align: middle;
+}
+@media (max-width: 760px) {
+  .demo-coupon-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo-coupon-admin-form {
+    padding: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .demo-coupon-form-grid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .demo-admin-page .demo-admin-review-actions .demo-admin-pill {
+    margin-right: 0;
+  }
+}
+
+/* Keep management-page statistic content stacked like the Admin Overview cards. */
+.demo-admin-page .demo-admin-stats .demo-dashboard-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.demo-admin-page .demo-admin-stat-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.demo-admin-page .demo-admin-stat-content > span,
+.demo-admin-page .demo-admin-stat-content > small {
+  display: block;
+  line-height: 1.45;
+}
+.demo-admin-page .demo-admin-stat-content > strong {
+  display: block;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.demo-admin-page .demo-shop-muted {
+  margin: 18px 0 0;
+  color: var(--sp-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
