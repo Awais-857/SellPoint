@@ -131,7 +131,6 @@ export default function DashboardShell({
             aria-label={displayName ? `Account menu for ${displayName}` : 'Open account menu'}
             aria-expanded={accountOpen}
             aria-haspopup="true"
-            aria-controls="demo-dashboard-account-menu"
             onClick={() => setAccountOpen(value => !value)}
           >
             <span className="demo-dashboard-avatar">{initials || <UserRound size={17} aria-hidden="true" />}</span>
