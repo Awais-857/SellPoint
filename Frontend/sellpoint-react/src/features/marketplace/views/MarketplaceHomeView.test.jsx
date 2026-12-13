@@ -10,8 +10,8 @@ describe('MarketplaceHomeView', () => {
       <MarketplaceHomeView
         header={<div>Customer header</div>}
         footer={<div>Customer footer</div>}
-        categories={[{ categoryId: 7, categoryName: 'Electronics' }]}
-        stores={[{ id: 11, name: 'Sample Store', description: 'Useful gadgets', productCount: 4 }]}
+        categories={[{ categoryId: 7, categoryName: 'Electronics', imageUrl: 'https://images.unsplash.com/category.jpg' }]}
+        stores={[{ id: 11, name: 'Sample Store', description: 'Useful gadgets', productCount: 4, logoUrl: 'https://images.unsplash.com/store-logo.jpg' }]}
         promotions={[{ couponId: 3, discountType: 'percentage', discountValue: 10, code: 'SAVE10', minimumSubtotal: 0 }]}
         onNavigate={onNavigate}
         onAddToCart={vi.fn()}
@@ -19,6 +19,8 @@ describe('MarketplaceHomeView', () => {
     );
 
     expect(screen.getByText('Customer header')).toBeInTheDocument();
+    expect(document.querySelector('.market-category-image img')).toHaveAttribute('src', 'https://images.unsplash.com/category.jpg');
+    expect(document.querySelector('.market-store-icon img')).toHaveAttribute('src', 'https://images.unsplash.com/store-logo.jpg');
     expect(screen.getByRole('heading', { name: 'Discover products.Support great stores.' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Electronics/ }));
     expect(onNavigate).toHaveBeenCalledWith('/products?category=7');
