@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useDemo } from '../../../../../demo/DemoProvider';
-import { useDemo } from '../../../../../demo/DemoProvider';
 import { recordDemoCashCollection } from '../../../../../demo/demoPaymentService';
 import DemoAdminPage from '../../../components/DemoAdminPage';
 import { Card } from '../../../../../components/common/ui';
