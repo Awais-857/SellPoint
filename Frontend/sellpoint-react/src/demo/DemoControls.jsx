@@ -70,6 +70,7 @@ export default function DemoControls() {
         ref={triggerRef}
         type="button"
         className="demo-controls-trigger"
+        aria-label="Demo controls"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls="demo-controls-menu"

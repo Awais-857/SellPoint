@@ -1,14 +1,9 @@
 .demo-dashboard-chrome{--dashboard-sidebar-width:var(--sp-sidebar-expanded-width);position:relative;z-index:30}
 .demo-dashboard-topbar{position:fixed;z-index:32;top:0;left:var(--dashboard-sidebar-width);right:0;height:72px;display:flex;align-items:center;gap:14px;padding:0 24px;background:var(--sp-surface);border-bottom:1px solid var(--sp-border);color:var(--sp-text);transition:left var(--sp-transition-normal);box-sizing:border-box}
 .demo-dashboard-logo{display:flex;align-items:center;gap:9px;border:0;background:none;color:var(--sp-text);font-size:18px;font-weight:800;cursor:pointer}
-.demo-dashboard-logo-mark{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--sp-color-primary);color:#fff;font-weight:800}
-.demo-dashboard-logo small{margin-left:3px;padding:4px 7px;border-radius:5px;background:var(--sp-color-primary-soft);color:var(--sp-color-primary);font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
 .demo-dashboard-topbar-spacer{flex:1}
 .demo-dashboard-greeting{color:var(--sp-text-muted);font-size:13px}
-.demo-dashboard-icon-button,.demo-dashboard-account,.demo-dashboard-logout,.demo-dashboard-menu{min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border:1px solid var(--sp-border);border-radius:9px;background:var(--sp-surface);color:var(--sp-text);cursor:pointer}
-.demo-dashboard-account{font-size:12px;font-weight:650}
-.demo-dashboard-avatar{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:var(--sp-color-primary-soft);color:var(--sp-color-primary);font-weight:800}
-.demo-dashboard-logout{border-color:transparent;color:var(--sp-text-muted);font-size:12px}
+.demo-dashboard-icon-button,.demo-dashboard-account,.demo-dashboard-menu{min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border:1px solid var(--sp-border);border-radius:9px;background:var(--sp-surface);color:var(--sp-text);cursor:pointer}
 .demo-dashboard-sidebar{position:fixed;z-index:33;top:72px;bottom:0;left:0;width:var(--dashboard-sidebar-width);display:flex;flex-direction:column;padding:18px 12px;background:var(--sp-surface);border-right:1px solid var(--sp-border);box-sizing:border-box;transition:width var(--sp-transition-normal);overflow-y:auto}
 .demo-dashboard-sidebar-heading{padding:5px 11px 15px;color:var(--sp-text-muted);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
 .demo-dashboard-sidebar nav{display:grid;gap:5px}
@@ -35,12 +30,9 @@
  .demo-dashboard-topbar{left:0!important;padding:0 13px;gap:9px}
  .demo-dashboard-menu{display:flex;flex:0 0 auto}
  .demo-dashboard-logo{font-size:16px;gap:7px}
- .demo-dashboard-logo small{display:none}
  .demo-dashboard-greeting{display:none}
  .demo-dashboard-account span:not(.demo-dashboard-avatar),.demo-dashboard-account svg{display:none}
  .demo-dashboard-account{padding:6px}
- .demo-dashboard-logout{display:none}
- .demo-dashboard-logout.api-dashboard-logout{display:flex}
  .demo-dashboard-topbar .demo-notification-trigger{gap:0;padding:8px;font-size:0}
  .demo-dashboard-topbar .demo-notification-trigger svg{flex:0 0 auto}
  .demo-dashboard-topbar .demo-controls-trigger{width:38px;justify-content:center;padding:8px}
@@ -58,9 +50,64 @@
  .demo-admin-report-toolbar>label{min-width:0;flex-wrap:wrap}
  .demo-admin-report-toolbar input{box-sizing:border-box;max-width:100%;min-width:0}
 }
-@media(max-width:420px){
- .demo-dashboard-topbar{gap:6px;padding:0 10px}
- .demo-dashboard-account{display:none}
- .demo-dashboard-logo{gap:6px;font-size:15px}
- .demo-dashboard-logo-mark{width:29px;height:29px}
+/* Shared brand lockup and role identity. */
+.demo-dashboard-logo{gap:10px;padding:0;min-width:0}
+.demo-dashboard-logo .sp-brand-wordmark{color:var(--sp-color-primary)}
+.demo-dashboard-role-badge,.demo-dashboard-mode-badge{display:inline-flex;align-items:center;min-height:23px;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:750;letter-spacing:.35px;line-height:1;text-transform:uppercase;white-space:nowrap}
+.demo-dashboard-role-badge{margin-left:2px;background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.demo-dashboard-mode-badge{background:var(--sp-surface-muted);color:var(--sp-text-muted)}
+.demo-dashboard-account-wrap{position:relative;flex:0 0 auto}
+.demo-dashboard-account{min-height:40px;gap:9px;padding:4px 9px;font-size:12px;font-weight:650}
+.demo-dashboard-avatar{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:50%;background:var(--sp-color-primary-soft);color:var(--sp-color-primary);font-size:11px;font-weight:800;letter-spacing:.2px}
+.demo-dashboard-account-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:110;width:230px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:3px;padding:9px;border:1px solid var(--sp-border);border-radius:12px;background:var(--sp-surface);box-shadow:0 12px 30px rgba(15,23,42,.16);box-sizing:border-box}
+.demo-dashboard-account-summary{display:flex;align-items:center;gap:10px;padding:7px 8px 11px;margin-bottom:4px;border-bottom:1px solid var(--sp-border)}
+.demo-dashboard-account-summary>span:last-child{display:grid;gap:3px;min-width:0}
+.demo-dashboard-account-summary strong{overflow:hidden;color:var(--sp-text);font-size:13px;text-overflow:ellipsis}
+.demo-dashboard-account-summary small{overflow:hidden;color:var(--sp-text-muted);font-size:11px;text-overflow:ellipsis}
+.demo-dashboard-account-menu>button{width:100%;min-height:38px;display:flex;align-items:center;gap:9px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--sp-text);font:500 13px var(--sp-font-sans);text-align:left;cursor:pointer}
+.demo-dashboard-account-menu>button:hover{background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.demo-dashboard-account-menu>button:focus-visible,.demo-dashboard-account:focus-visible,.demo-dashboard-logo:focus-visible{outline:2px solid var(--sp-color-primary);outline-offset:2px}
+@media(max-width:760px){
+ .demo-dashboard-logo{gap:7px}
+ .demo-dashboard-role-badge{display:none}
+ .demo-dashboard-account-name,.demo-dashboard-account>svg{display:none}
+ .demo-dashboard-avatar svg{display:block}
+ .demo-dashboard-account{display:flex;min-width:40px;min-height:40px;padding:4px;justify-content:center}
 }
+@media(max-width:420px){
+ .demo-dashboard-logo{gap:6px}
+ .demo-dashboard-logo .sp-brand-wordmark{font-size:15px}
+ .demo-dashboard-logo .sp-brand-mark{width:29px;height:29px}
+ .demo-dashboard-mode-badge{display:none}
+}
+
+@media(max-width:1100px) and (min-width:761px){
+ .demo-dashboard-topbar{gap:9px;padding-right:14px;padding-left:14px}
+ .demo-dashboard-greeting{display:none}
+ .demo-dashboard-account-name,.demo-dashboard-account>svg{display:none}
+ .demo-dashboard-account{min-width:40px;min-height:40px;padding:4px;justify-content:center}
+ .demo-dashboard-topbar .demo-notification-trigger{gap:0;padding:8px;font-size:0}
+ .demo-dashboard-topbar .demo-notification-trigger svg{flex:0 0 auto}
+ .demo-dashboard-topbar .demo-controls-trigger{width:38px;justify-content:center;padding:8px}
+ .demo-dashboard-topbar .demo-controls-trigger span{display:none}
+}
+@media(max-width:420px){
+ .demo-dashboard-topbar{gap:4px;padding-right:8px;padding-left:8px}
+ .demo-dashboard-menu,.demo-dashboard-icon-button,.demo-dashboard-account{width:34px;min-width:34px;height:34px;min-height:34px;padding:2px;flex:0 0 34px}
+ .demo-dashboard-avatar{width:30px;height:30px;flex-basis:30px}
+ .demo-dashboard-topbar .demo-notification-trigger{width:34px;height:34px;min-height:34px;padding:6px}
+ .demo-dashboard-topbar .demo-controls-trigger{width:34px;height:34px;min-height:34px;padding:6px}
+}
+
+/* Header interaction states match the Customer storefront controls. */
+.demo-dashboard-icon-button:hover,.demo-dashboard-account:hover{
+  background:var(--sp-color-primary-soft);
+  border-color:var(--sp-color-primary-soft);
+  color:var(--sp-color-primary);
+}
+.demo-dashboard-icon-button:focus-visible,.demo-dashboard-account:focus-visible{
+  outline:2px solid var(--sp-color-primary);
+  outline-offset:2px;
+}
+.demo-dashboard-role-badge{font-size:10px;font-weight:700;letter-spacing:.25px}
+.demo-dashboard-mode-badge{font-size:9px;font-weight:650;letter-spacing:.25px}

@@ -79,6 +79,7 @@ function AdminDashboard() {
         role="admin"
         active="dashboard"
         displayName={localStorage.getItem('username') || 'Admin'}
+        accountEmail={localStorage.getItem('userEmail') || ''}
         navigationItems={[
           { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
           { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
@@ -88,7 +89,7 @@ function AdminDashboard() {
           { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
           { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
         ]}
-        accountTools={<button type="button" className="demo-dashboard-logout api-dashboard-logout" onClick={signOut}>Sign out</button>}
+        onSignOut={signOut}
       />}
     />
   );

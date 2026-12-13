@@ -4,6 +4,7 @@ import { Menu, Search, ShoppingCart, UserRound, X, Heart, Moon, Sun } from 'luci
 import { getCart } from '../services/cartHelper';
 import { wishlistService, WISHLIST_UPDATED_EVENT, DEMO_WISHLIST_UPDATED_EVENT } from '../services/wishlistService';
 import { useTheme } from '../theme/ThemeProvider';
+import SellPointBrand from './SellPointBrand';
 import './CustomerHeader.css';
 
 const defaultAccountLinks = [
@@ -15,7 +16,9 @@ export default function CustomerHeader({
     demo = false,
     accountLinks = defaultAccountLinks,
     accountTools = null,
-    headerTools = null
+    headerTools = null,
+    displayName = '',
+    accountEmail = ''
 }) {
     const navigate = useNavigate();
     const { theme, toggleTheme } = useTheme();
@@ -28,6 +31,9 @@ export default function CustomerHeader({
     const [cartCount, setCartCount] = useState(0);
     const [wishlistCount, setWishlistCount] = useState(0);
     const signedIn = demo || Boolean(localStorage.getItem('token'));
+    const accountName = displayName || (demo ? '' : localStorage.getItem('username') || '');
+    const resolvedAccountEmail = accountEmail || (demo ? '' : localStorage.getItem('userEmail') || '');
+    const accountInitials = accountName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
 
     useEffect(() => {
         setSearchTerm(new URLSearchParams(location.search).get('search') || '');
@@ -141,6 +147,12 @@ export default function CustomerHeader({
         setAccountOpen(false);
     };
 
+    const signOut = () => {
+        localStorage.clear();
+        navigate('/login', { replace: true });
+        closeMenus();
+    };
+
     const go = path => {
         navigate(path);
         closeMenus();
@@ -184,7 +196,7 @@ export default function CustomerHeader({
     return (
         <header className="sp-customer-header" ref={headerRef}>
             <button className="sp-customer-brand" type="button" onClick={() => go('/')} aria-label="SellPoint home">
-                SellPoint
+                <SellPointBrand />
             </button>
 
             <button
@@ -226,13 +238,13 @@ export default function CustomerHeader({
                 <div className="sp-customer-actions">
                     <button className="sp-customer-icon-action" type="button" onClick={() => go('/wishlist')} aria-label={`Wishlist, ${wishlistCount} saved items`} title="Wishlist">
                         <span className="sp-customer-action-icon">
-                            <Heart size={18} />
+                            <Heart size={18} strokeWidth={1.8} />
                             {wishlistCount > 0 && <small>{wishlistCount > 99 ? '99+' : wishlistCount}</small>}
                         </span>
                     </button>
                     <button className="sp-customer-icon-action" type="button" onClick={() => go('/cart')} aria-label={`Shopping cart, ${cartCount} items`} title="Cart">
                         <span className="sp-customer-action-icon">
-                            <ShoppingCart size={18} />
+                            <ShoppingCart size={18} strokeWidth={1.8} />
                             {cartCount > 0 && <small>{cartCount > 99 ? '99+' : cartCount}</small>}
                         </span>
                     </button>
@@ -243,7 +255,7 @@ export default function CustomerHeader({
                         aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
                         title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
                     >
-                        {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+                        {theme === 'light' ? <Moon size={18} strokeWidth={1.8} /> : <Sun size={18} strokeWidth={1.8} />}
                     </button>
                     {headerTools}
                     <div className="sp-customer-account" ref={accountRef}>
@@ -252,14 +264,25 @@ export default function CustomerHeader({
                             className="sp-customer-account-trigger"
                             aria-expanded={accountOpen}
                             aria-haspopup="true"
+                            aria-label={accountName ? `Account menu for ${accountName}` : 'Open account menu'}
                             onClick={() => setAccountOpen(value => !value)}
                         >
-                            <UserRound size={17} /><span>Account</span>
+                            <span className="sp-customer-account-avatar">{accountInitials || <UserRound size={17} aria-hidden="true" />}</span>
+                            <span>Account</span>
                         </button>
                         {accountOpen && (
                             <div className="sp-customer-account-menu" aria-label="Customer account menu">
+                                {signedIn && (
+                                    <div className="sp-customer-account-summary">
+                                        <span className="sp-customer-account-avatar">{accountInitials || <UserRound size={17} aria-hidden="true" />}</span>
+                                        <span><strong>{accountName || 'Your account'}</strong>{resolvedAccountEmail && <small>{resolvedAccountEmail}</small>}</span>
+                                    </div>
+                                )}
                                 {signedIn
-                                    ? accountLinks.map(link => <button type="button" key={link.path} onClick={() => go(link.path)}>{link.label}</button>)
+                                    ? <>
+                                        {accountLinks.map(link => <button type="button" key={link.path} onClick={() => go(link.path)}>{link.label}</button>)}
+                                        {!demo && <button type="button" onClick={signOut}>Sign out</button>}
+                                    </>
                                     : <>
                                         <button type="button" onClick={() => go('/login')}>Sign in</button>
                                         <button type="button" onClick={() => go('/register')}>Create account</button>
