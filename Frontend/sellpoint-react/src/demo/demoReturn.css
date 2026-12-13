@@ -140,3 +140,39 @@
     width: 100%;
   }
 }
+
+/* Admin return page content rhythm: consistent spacing between sections and form controls. */
+.demo-admin-page .demo-return-content > .demo-return-notice {
+  margin: 0 0 18px;
+}
+.demo-admin-page .demo-return-content > .demo-return-message,
+.demo-admin-page .demo-return-content > .demo-return-error {
+  margin: 0 0 16px;
+}
+.demo-admin-page .demo-return-content > h2 {
+  margin: 26px 0 14px;
+  line-height: 1.3;
+}
+.demo-admin-page .demo-return-content > h2:first-of-type {
+  margin-top: 24px;
+}
+.demo-admin-page .demo-return-list article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.demo-admin-page .demo-return-list article > p {
+  margin: 0;
+}
+.demo-admin-page .demo-return-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.demo-admin-page .demo-return-check {
+  margin: 2px 0 0;
+}
+.demo-admin-page .demo-return-actions {
+  margin-top: 4px;
+}
