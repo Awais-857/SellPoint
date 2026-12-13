@@ -26,13 +26,13 @@ export default function StoreDetailView({
         ) : isDemo ? (
           <>
             <div className="demo-store-hero">
-              {store.bannerUrl && <img className="demo-store-banner" src={store.bannerUrl} alt="" />}
+              {store.bannerUrl && <img className="demo-store-banner" src={store.bannerUrl} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />}
               <div className="demo-store-identity">
                 <div className="demo-store-logo large">
-                  {store.logoUrl ? <img src={store.logoUrl} alt={store.businessName + ' logo'} /> : '🏬'}
+                  {store.logoUrl ? <img src={store.logoUrl} alt={store.businessName + ' logo'} onError={event => { event.currentTarget.style.display = 'none'; }} /> : '🏬'}
                 </div>
                 <div>
-                  <p className="demo-store-eyebrow">VERIFIED SELLPOINT STORE</p>
+                  <p className="demo-store-eyebrow">APPROVED SELLPOINT STORE</p>
                   <h1>{store.businessName}</h1>
                   <p>{store.tagline || 'Welcome to our store'}</p>
                   <div className="demo-store-card-stats">
