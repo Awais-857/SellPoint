@@ -3,10 +3,7 @@
 .demo-dashboard-logo{display:flex;align-items:center;gap:9px;border:0;background:none;color:var(--sp-text);font-size:18px;font-weight:800;cursor:pointer}
 .demo-dashboard-topbar-spacer{flex:1}
 .demo-dashboard-greeting{color:var(--sp-text-muted);font-size:13px}
-.demo-dashboard-icon-button,.demo-dashboard-account,.demo-dashboard-logout,.demo-dashboard-menu{min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border:1px solid var(--sp-border);border-radius:9px;background:var(--sp-surface);color:var(--sp-text);cursor:pointer}
-.demo-dashboard-account{font-size:12px;font-weight:650}
-.demo-dashboard-avatar{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:var(--sp-color-primary-soft);color:var(--sp-color-primary);font-weight:800}
-.demo-dashboard-logout{border-color:transparent;color:var(--sp-text-muted);font-size:12px}
+.demo-dashboard-icon-button,.demo-dashboard-account,.demo-dashboard-menu{min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border:1px solid var(--sp-border);border-radius:9px;background:var(--sp-surface);color:var(--sp-text);cursor:pointer}
 .demo-dashboard-sidebar{position:fixed;z-index:33;top:72px;bottom:0;left:0;width:var(--dashboard-sidebar-width);display:flex;flex-direction:column;padding:18px 12px;background:var(--sp-surface);border-right:1px solid var(--sp-border);box-sizing:border-box;transition:width var(--sp-transition-normal);overflow-y:auto}
 .demo-dashboard-sidebar-heading{padding:5px 11px 15px;color:var(--sp-text-muted);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
 .demo-dashboard-sidebar nav{display:grid;gap:5px}
@@ -36,8 +33,6 @@
  .demo-dashboard-greeting{display:none}
  .demo-dashboard-account span:not(.demo-dashboard-avatar),.demo-dashboard-account svg{display:none}
  .demo-dashboard-account{padding:6px}
- .demo-dashboard-logout{display:none}
- .demo-dashboard-logout.api-dashboard-logout{display:flex}
  .demo-dashboard-topbar .demo-notification-trigger{gap:0;padding:8px;font-size:0}
  .demo-dashboard-topbar .demo-notification-trigger svg{flex:0 0 auto}
  .demo-dashboard-topbar .demo-controls-trigger{width:38px;justify-content:center;padding:8px}
