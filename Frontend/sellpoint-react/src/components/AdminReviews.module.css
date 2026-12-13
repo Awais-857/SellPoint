@@ -23,35 +23,6 @@
     padding-left: var(--sp-sidebar-collapsed-width);
 }
 
-.page-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 24px;
-}
-
-.eyebrow {
-    margin: 0 0 8px;
-    color: var(--sp-color-primary, #1769c2);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.3px;
-}
-
-.page-heading h1 {
-    margin: 0;
-    color: var(--sp-text, #17243a);
-    font-size: clamp(26px, 4vw, 34px);
-    letter-spacing: -.6px;
-}
-
-.description {
-    margin: 8px 0 0;
-    color: var(--sp-text-muted, #68788e);
-    line-height: 1.6;
-    font-size: 14px;
-}
 
 .count, .pending {
     display: inline-flex;
@@ -210,12 +181,6 @@
 }
 
 @media (max-width: 520px) {
-    .page-heading {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 12px;
-    }
-
     .review-card {
         padding: 16px;
     }
