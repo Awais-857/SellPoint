@@ -344,3 +344,29 @@
   font-size: 13px;
   line-height: 1.6;
 }
+
+/* Management-page statistic icons mirror the Admin Overview cards. */
+.sp-admin-page .demo-admin-stats .demo-admin-stat-with-icon {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+.sp-admin-page .demo-admin-stat-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--sp-radius-md);
+  background: var(--sp-color-primary-soft);
+  color: var(--sp-color-primary);
+}
+.sp-admin-page .demo-admin-stat-with-icon .demo-admin-stat-content {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .sp-admin-page .demo-admin-stat-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
