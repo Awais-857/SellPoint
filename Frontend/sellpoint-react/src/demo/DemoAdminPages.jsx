@@ -317,7 +317,7 @@ export function DemoAdminReports() {
   const dateBounds = useMemo(() => {
     const dates = (demoState.orders || []).map(order => String(order.orderDate || '').slice(0, 10)).filter(value => /^\d{4}-\d{2}-\d{2}$/.test(value)).sort();
     return { from: dates[0] || '2026-01-01', to: dates[dates.length - 1] || '2026-12-31' };
-n  }, [demoState.orders]);
+  }, [demoState.orders]);
   const [grouping,setGrouping]=useState('monthly');
   const [fromDate,setFromDate]=useState(dateBounds.from);
   const [toDate,setToDate]=useState(dateBounds.to);
