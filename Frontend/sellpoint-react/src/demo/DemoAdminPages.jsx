@@ -194,7 +194,7 @@ export function DemoAdminPayments() {
           <td><strong>#{payment.paymentId}</strong></td><td>#{payment.orderId}</td><td>{order?.customerName || `Customer #${payment.customerId}`}</td>
           <td>{payment.method === 'Demo Card (no charge)' ? 'Simulated card' : 'Cash on delivery'}</td>
           <td>{money(payment.amount)}</td><td>{money(payment.refundedAmount)}</td>
-          <td><span className={`demo-admin-pill ${payment.status === 'Paid' ? 'approved' : payment.status === 'Failed' ? 'rejected' : 'pending'}`}>{payment.status}</span></td>
+          <td><span className={`demo-admin-pill ${payment.status === 'Paid' ? 'approved' : payment.status === 'Failed' ? 'rejected' : payment.status === 'Refunded' ? 'refunded' : payment.status === 'Partially Refunded' ? 'partially-refunded' : 'pending'}`}>{payment.status}</span></td>
           <td>{dateLabel(payment.createdAt)}</td>
           <td>{['CashOnDelivery', 'Cash on delivery'].includes(payment.method) && payment.status === 'Pending' && order?.orderStatus === 'Delivered'
             ? <button className="demo-admin-primary" onClick={() => collectCash(order.orderId)}>Mark collected</button>
@@ -202,9 +202,9 @@ export function DemoAdminPayments() {
         </tr>;
       })}
     </tbody></table></div> : <p className="demo-admin-empty">No payments match this status.</p>}
-    <section className="demo-admin-report-card"><h2>Refund history</h2>
+    <section className="demo-admin-report-card demo-payment-refund-history"><h2>Refund history</h2>
       {payments.some(payment => (payment.refunds || []).length) ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Refund reference</th><th>Payment</th><th>Order</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
-        {payments.flatMap(payment => (payment.refunds || []).map(refund => <tr key={refund.refundId}><td>{refund.reference}</td><td>#{payment.paymentId}</td><td>#{payment.orderId}</td><td>{money(refund.amount)}</td><td>{refund.status}</td><td>{dateLabel(refund.createdAt)}</td></tr>))}
+        {payments.flatMap(payment => (payment.refunds || []).map(refund => <tr key={refund.refundId}><td><strong>{refund.reference}</strong></td><td>#{payment.paymentId}</td><td>#{payment.orderId}</td><td>{money(refund.amount)}</td><td><span className={`demo-admin-pill ${refund.status === 'Completed' ? 'refunded' : 'pending'}`}>{refund.status}</span></td><td>{dateLabel(refund.createdAt)}</td></tr>))}
       </tbody></table></div> : <p>No simulated refunds have been recorded yet.</p>}
     </section>
     <p className="demo-shop-muted">Cash-on-delivery records remain Pending until an administrator records the simulated collection here. This demo does not connect to a courier, bank, card processor or payment gateway.</p>
@@ -288,8 +288,8 @@ export function DemoAdminCoupons() {
   const coupons = (demoState.coupons || []).slice().sort((a,b) => a.code.localeCompare(b.code));
   return <AdminPage active="coupons" eyebrow="SALES PROMOTIONS" title="Coupons & promotions" description="Create percentage or fixed discounts, set limits and track redemptions. One coupon is allowed per order; shipping is not discounted.">
     {message && <p className="demo-admin-message" role="status">{message}</p>}
-    <section className="demo-admin-report-card demo-coupon-admin-form">
-      <h2>{editingId ? 'Edit coupon' : 'Create coupon'}</h2>
+    <section className="demo-admin-report-card demo-coupon-admin-form" aria-labelledby="demo-coupon-form-title">
+      <div className="demo-coupon-form-intro"><h2 id="demo-coupon-form-title">{editingId ? 'Edit coupon' : 'Create coupon'}</h2><p>Set the discount, minimum order value and redemption limits for this promotion.</p></div>
       <form onSubmit={save}>
         <label>Coupon code<input required maxLength="24" value={values.code} onChange={e=>setValues(v=>({...v,code:e.target.value.toUpperCase()}))} placeholder="e.g. WELCOME10"/></label>
         <div className="demo-coupon-form-grid">
@@ -305,9 +305,9 @@ export function DemoAdminCoupons() {
       </form>
     </section>
     <StatCards items={[['Coupons',coupons.length,'Created promotion codes'],['Active coupons',coupons.filter(c=>c.isActive).length,'Available subject to rules'],['Total redemptions',coupons.reduce((sum,c)=>sum+Number(c.usageCount||0),0),'Orders using coupons'],['Discount types',new Set(coupons.map(c=>c.discountType)).size,'Percentage and fixed']]}/>
-    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Minimum</th><th>Usage</th><th>Per customer</th><th>Validity</th><th>Redemptions</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-      {coupons.map(coupon=><tr key={coupon.couponId}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType==='percentage'?`${coupon.discountValue}%`:money(coupon.discountValue)}</td><td>{money(coupon.minimumSubtotal)}</td><td>{coupon.usageCount||0}{coupon.usageLimit==null?'':` / ${coupon.usageLimit}`}</td><td>{coupon.perCustomerLimit??'Unlimited'}</td><td>{dateLabel(coupon.startsAt)} – {dateLabel(coupon.expiresAt)}</td><td>{(coupon.redemptions || []).length ? (coupon.redemptions || []).map(redemption => <small key={redemption.orderId}>Order #{redemption.orderId} · {demoState.customers.find(customer => Number(customer.userId) === Number(redemption.customerId))?.name || `Customer #${redemption.customerId}`}</small>) : 'No uses yet'}</td><td><span className={`demo-admin-pill ${coupon.isActive?'approved':'rejected'}`}>{coupon.isActive?'Active':'Inactive'}</span></td><td><button onClick={()=>edit(coupon)}>Edit</button> <button onClick={()=>toggle(coupon)}>{coupon.isActive?'Deactivate':'Activate'}</button></td></tr>)}
-    </tbody></table></div>
+    {coupons.length ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Minimum</th><th>Usage</th><th>Per customer</th><th>Validity</th><th>Redemptions</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      {coupons.map(coupon=><tr key={coupon.couponId}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType==='percentage'?`${coupon.discountValue}%`:money(coupon.discountValue)}</td><td>{money(coupon.minimumSubtotal)}</td><td>{coupon.usageCount||0}{coupon.usageLimit==null?'':` / ${coupon.usageLimit}`}</td><td>{coupon.perCustomerLimit??'Unlimited'}</td><td>{dateLabel(coupon.startsAt)} – {dateLabel(coupon.expiresAt)}</td><td><div className="demo-coupon-redemptions">{(coupon.redemptions || []).length ? (coupon.redemptions || []).map(redemption => <span key={redemption.orderId}>Order #{redemption.orderId}<small>{demoState.customers.find(customer => Number(customer.userId) === Number(redemption.customerId))?.name || `Customer #${redemption.customerId}`}</small></span>) : <span className="demo-coupon-no-redemptions">No uses yet</span>}</div></td><td><span className={`demo-admin-pill ${coupon.isActive?'approved':'rejected'}`}>{coupon.isActive?'Active':'Inactive'}</span></td><td><button onClick={()=>edit(coupon)}>Edit</button> <button onClick={()=>toggle(coupon)}>{coupon.isActive?'Deactivate':'Activate'}</button></td></tr>)}
+    </tbody></table></div> : <p className="demo-admin-empty">No coupons have been created yet. Use the form above to add your first promotion.</p>}
     <p className="demo-shop-muted">Used coupons are retained for order history and cannot be deleted. Deactivate a coupon to stop new redemptions. Failed card payments and eligible cancellations release the reserved usage.</p>
   </AdminPage>;
 }
