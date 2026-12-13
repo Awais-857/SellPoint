@@ -51,7 +51,7 @@ export const DEMO_PRODUCT_IMAGES = {
   'Creative Writing Journal': 'photo-1517842645767-c639042777db',
   'Study Notes Bundle': 'photo-1455390582262-044cdead277a',
   'Gaming Controller': 'photo-1592840496694-26d035b52b48',
-  'Extended Gaming Mouse Pad': 'photo-1612287230202-1db7aafd1c92'
+  'Extended Gaming Mouse Pad': 'photo-1593305841991-05c297ba4575'
 };
 
 export const getDemoProductImage = productName => {
