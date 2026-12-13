@@ -37,6 +37,7 @@ const { demoContext, eligibleItems } = vi.hoisted(() => ({
 }));
 
 vi.mock('./DemoProvider', () => ({ useDemo: () => demoContext }));
+vi.mock('./DemoCustomerHeader', () => ({ default: () => null }));
 vi.mock('./demoReviewService', () => ({
   getEligibleDemoReviewItems: () => eligibleItems,
   getVendorDemoReviews: () => [],
