@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CreditCard, CheckCircle2, CircleX, RotateCcw } from 'lucide-react';
 import { useDemo } from '../../../../../demo/DemoProvider';
 import { recordDemoCashCollection } from '../../../../../demo/demoPaymentService';
 import DemoAdminPage from '../../../components/DemoAdminPage';
@@ -8,7 +9,7 @@ const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
 
 function StatCards({ items }) {
-  return <div className="demo-admin-stats demo-dashboard-stat-grid">{items.map(([label,value,detail]) => <Card className="demo-dashboard-stat" key={label}><div className="demo-admin-stat-content"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></Card>)}</div>;
+  return <div className="demo-admin-stats demo-dashboard-stat-grid">{items.map(([label,value,detail,Icon]) => <Card className="demo-dashboard-stat demo-admin-stat-with-icon" key={label}><span className="demo-admin-stat-icon" aria-hidden="true"><Icon size={19} /></span><div className="demo-admin-stat-content"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></Card>)}</div>;
 }
 
 export default function DemoAdminPayments() {
@@ -28,10 +29,10 @@ export default function DemoAdminPayments() {
   const visiblePayments = payments.filter(item => filter === 'All' || item.status === filter);
   return <DemoAdminPage active="payments" eyebrow="PAYMENT OPERATIONS" title="Payments & refunds" description="Review order-linked payment records and simulated refunds. No payment gateway or real money transfers are connected.">
     <StatCards items={[
-      ['Payment records', payments.length, 'One record per order'],
-      ['Captured payments', captured, 'Successful demo payments'],
-      ['Failed payments', failed, 'Simulated failures'],
-      ['Refunds recorded', money(totalRefunded), `Of ${money(totalOrderVolume)} in order payments`]
+      ['Payment records', payments.length, 'One record per order', CreditCard],
+      ['Captured payments', captured, 'Successful demo payments', CheckCircle2],
+      ['Failed payments', failed, 'Simulated failures', CircleX],
+      ['Refunds recorded', money(totalRefunded), `Of ${money(totalOrderVolume)} in order payments`, RotateCcw]
     ]}/>
     {message && <p className="demo-admin-message" role="status">{message}</p>}
     <div className="demo-admin-filter" aria-label="Filter payments">{paymentFilters.map(value => <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} <span>({value === 'All' ? payments.length : payments.filter(item => item.status === value).length})</span></button>)}</div>
