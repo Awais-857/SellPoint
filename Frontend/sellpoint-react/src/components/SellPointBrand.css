@@ -1,0 +1,4 @@
+.sp-brand-lockup{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;white-space:nowrap}
+.sp-brand-mark{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--sp-color-primary,#2563eb);color:#fff;font-size:17px;font-weight:800;line-height:1}
+.sp-brand-wordmark{color:var(--sp-text,#1f2937);font-size:18px;font-weight:800;letter-spacing:-.35px;line-height:1}
+@media(max-width:420px){.sp-brand-lockup{gap:7px}.sp-brand-wordmark{font-size:16px}}
