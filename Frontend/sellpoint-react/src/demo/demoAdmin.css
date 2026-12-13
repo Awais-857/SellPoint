@@ -345,7 +345,7 @@
   line-height: 1.6;
 }
 
-/* Management-page statistic icons mirror the Admin Overview cards. */
+/* Management-page statistic cards mirror the Admin Overview layout. */
 .sp-admin-page .demo-admin-stats .demo-admin-stat-with-icon {
   flex-direction: row;
   align-items: center;
@@ -358,15 +358,44 @@
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--sp-radius-md);
-  background: var(--sp-color-primary-soft);
+  background: var(--sp-surface-muted);
   color: var(--sp-color-primary);
 }
 .sp-admin-page .demo-admin-stat-with-icon .demo-admin-stat-content {
   min-width: 0;
 }
+.sp-admin-page:not(.demo-admin-dashboard) .demo-admin-stats.demo-dashboard-stat-grid {
+  gap: 15px;
+  margin: 10px 0 30px;
+}
+.sp-admin-page:not(.demo-admin-dashboard) .demo-admin-stats.demo-dashboard-stat-grid > article {
+  padding: 20px;
+}
+.sp-admin-page:not(.demo-admin-dashboard) .demo-admin-stats.demo-dashboard-stat-grid > article span {
+  font-size: 12px;
+}
+.sp-admin-page:not(.demo-admin-dashboard) .demo-admin-stats.demo-dashboard-stat-grid > article strong {
+  font-size: 22px;
+  font-weight: 800;
+}
+.sp-admin-page:not(.demo-admin-dashboard) .demo-admin-stats.demo-dashboard-stat-grid > article small {
+  font-size: 11px;
+  line-height: 1.4;
+}
 @media (max-width: 600px) {
   .sp-admin-page .demo-admin-stat-icon {
     width: 34px;
     height: 34px;
+  }
+  .sp-admin-page:not(.demo-admin-dashboard) .demo-admin-stats.demo-dashboard-stat-grid {
+    gap: 10px;
+  }
+  .sp-admin-page:not(.demo-admin-dashboard) .demo-admin-stats.demo-dashboard-stat-grid > article {
+    padding: 14px;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .sp-admin-page:not(.demo-admin-dashboard) .demo-admin-stats.demo-dashboard-stat-grid > article strong {
+    font-size: 19px;
   }
 }
