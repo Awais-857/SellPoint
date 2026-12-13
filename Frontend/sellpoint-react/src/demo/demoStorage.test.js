@@ -1,5 +1,6 @@
 import {
   DEMO_SESSION_STORAGE_KEY,
+  DEMO_STATE_VERSION,
   DEMO_CART_STORAGE_KEY,
   clearDemoStorage,
   DEMO_STATE_STORAGE_KEY,
@@ -22,7 +23,7 @@ describe('demoStorage', () => {
     const stored = JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY));
 
     expect(state.products.length).toBeGreaterThan(0);
-    expect(stored.version).toBe(9);
+    expect(stored.version).toBe(DEMO_STATE_VERSION);
     expect(stored.data.products).toHaveLength(state.products.length);
   });
 
@@ -31,13 +32,28 @@ describe('demoStorage', () => {
     const recovered = getDemoState();
 
     expect(recovered.products.length).toBeGreaterThan(0);
-    expect(JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY)).version).toBe(9);
+    expect(JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY)).version).toBe(DEMO_STATE_VERSION);
 
     saveDemoState({ products: [] });
     const unsupported = getDemoState();
     expect(unsupported.products.length).toBeGreaterThan(0);
   });
 
+
+
+  test('replaces stale version 9 sample data with the latest seed dataset', () => {
+    const existing = getDemoState();
+    const originalProductName = existing.products[0].productName;
+    existing.products[0].productName = 'Old visitor-specific data';
+    window.localStorage.setItem(DEMO_STATE_STORAGE_KEY, JSON.stringify({ version: 9, data: existing }));
+
+    const refreshed = getDemoState();
+    const stored = JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY));
+
+    expect(refreshed.products[0].productName).toBe(originalProductName);
+    expect(refreshed.orders.find(order => order.orderId === 5022)).toMatchObject({ orderStatus: 'Pending' });
+    expect(stored.version).toBe(DEMO_STATE_VERSION);
+  });
 
   test('migrates existing version 6 demo data without discarding visitor changes', () => {
     const existing = getDemoState();
@@ -49,7 +65,7 @@ describe('demoStorage', () => {
     expect(migrated.products[0].productName).toBe('Visitor custom product name');
     expect(migrated.notifications).toEqual(existing.notifications);
     expect(migrated.payments.length).toBe(migrated.orders.length);
-    expect(stored.version).toBe(9);
+    expect(stored.version).toBe(DEMO_STATE_VERSION);
   });
 
   test('migrates existing v7 notifications and visitor changes while adding payment records', () => {
@@ -64,7 +80,7 @@ describe('demoStorage', () => {
     expect(migrated.notifications).toEqual(existing.notifications);
     expect(migrated.payments.length).toBe(migrated.orders.length);
     expect(migrated.payments.find(payment => payment.orderId === 5017)).toMatchObject({ status: 'Partially Refunded', refundedAmount: 10 });
-    expect(JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY)).version).toBe(9);
+    expect(JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY)).version).toBe(DEMO_STATE_VERSION);
   });
 
   test('migrates version 8 visitor data and adds the coupon collection', () => {
@@ -75,7 +91,7 @@ describe('demoStorage', () => {
     const migrated = getDemoState();
     expect(migrated.products[0].productName).toBe('Saved before coupon update');
     expect(migrated.coupons.length).toBeGreaterThan(0);
-    expect(JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY)).version).toBe(9);
+    expect(JSON.parse(window.localStorage.getItem(DEMO_STATE_STORAGE_KEY)).version).toBe(DEMO_STATE_VERSION);
   });
 
   test('seed data includes payment records for existing orders', () => {
