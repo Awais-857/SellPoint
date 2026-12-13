@@ -47,7 +47,6 @@ export function DemoCustomerProfilePage() {
         {feedback && <p className="demo-shop-feedback" role="status">{feedback}</p>}
         <button className="demo-primary-button" type="submit">Save profile</button>
       </form>
-    </div>
     </CustomerAccountLayout>
   </CustomerPageLayout>;
 }
