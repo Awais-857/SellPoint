@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest';
 import { DEMO_CATEGORY_IMAGES, DEMO_PRODUCT_IMAGES, DEMO_STORE_BANNERS, DEMO_STORE_LOGOS, getDemoProductImage } from './demoImageAssets';
 
 describe('Demo marketplace image assets', () => {
