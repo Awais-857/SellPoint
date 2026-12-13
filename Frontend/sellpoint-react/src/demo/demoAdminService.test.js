@@ -105,6 +105,8 @@ describe('demoAdminService', () => {
       expect.arrayContaining(['Pending Vendor Review', 'Rejected', 'Escalated'])
     );
     expect(state.coupons.reduce((sum, coupon) => sum + coupon.usageCount, 0)).toBeGreaterThan(0);
+    expect(state.orders.find(order => order.orderId === 5017)).toMatchObject({ couponCode: 'WELCOME10', couponUsageReleased: false, couponDiscount: 16.2 });
+    expect(state.orders.find(order => order.orderId === 5018)).toMatchObject({ couponCode: 'SAVE5', couponDiscount: 5 });
     expect(state.payments.some(payment => payment.method === 'Demo Card (no charge)')).toBe(true);
     expect(state.payments.some(payment => payment.refunds.length > 0)).toBe(true);
   });
@@ -141,7 +143,7 @@ describe('demoAdminService', () => {
   test('includes stored order tax in admin report totals', () => {
     const report = getAdminReport(state, '2026-11-01', '2026-11-30', 'monthly');
     expect(report).toHaveLength(1);
-    expect(report[0].totalTax).toBe(27.5);
+    expect(report[0].totalTax).toBe(25.38);
   });
 
   test('cancels pending COD orders and restores the exact purchased variants', () => {
