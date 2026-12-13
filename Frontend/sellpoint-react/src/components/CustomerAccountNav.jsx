@@ -10,12 +10,12 @@ const links = [
   { id: 'returns', label: 'Returns', path: '/customer/returns' }
 ];
 
-export default function CustomerAccountNav({ active }) {
+export default function CustomerAccountNav({ active, items = links }) {
   const navigate = useNavigate();
 
   return (
     <aside className={styles.nav} aria-label="Customer account navigation">
-      {links.map(link => (
+      {items.map(link => (
         <button
           key={link.id}
           type="button"

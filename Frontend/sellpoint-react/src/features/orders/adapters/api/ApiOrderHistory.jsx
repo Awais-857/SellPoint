@@ -5,6 +5,7 @@ import CustomerHeader from '../../../../components/CustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
 import CustomerAccountLayout from '../../../../components/CustomerAccountLayout';
 import CustomerPageLayout from '../../../../components/CustomerPageLayout';
+import CustomerPageHeading from '../../../../components/CustomerPageHeading';
 import CustomerOrderHistoryView from '../../views/CustomerOrderHistoryView';
 
 export default function OrderHistory() {
@@ -59,7 +60,8 @@ export default function OrderHistory() {
   };
 
   return <CustomerPageLayout header={<CustomerHeader />} footer={<CustomerFooter />}>
-    <CustomerAccountLayout active="orders">
+    <CustomerPageHeading eyebrow="CUSTOMER ACCOUNT" title="My orders" description="Review your purchases, check their status, or open an order for more information." />
+    <CustomerAccountLayout active="orders" navItems={[{ id: 'orders', label: 'Orders', path: '/order-history' }]}>
         <CustomerOrderHistoryView
           orders={orders}
           loading={loading}

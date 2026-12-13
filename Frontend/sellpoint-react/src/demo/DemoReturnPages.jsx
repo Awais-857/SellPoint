@@ -9,7 +9,10 @@ import { AdminPage } from './DemoAdminPages';
 import { VendorPage } from './DemoVendorPages';
 import DemoCustomerHeader from './DemoCustomerHeader';
 import CustomerFooter from '../components/CustomerFooter';
-import DemoCustomerAccountNav from './DemoCustomerAccountNav';
+import CustomerPageLayout from '../components/CustomerPageLayout';
+import CustomerPageHeading from '../components/CustomerPageHeading';
+import CustomerAccountLayout from '../components/CustomerAccountLayout';
+import customerStyles from './DemoCustomerReturns.module.css';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -23,7 +26,12 @@ function ReturnPage({ role, title, description, children }) {
   if (role === 'Vendor') {
     return <VendorPage active="returns" eyebrow="RETURNS & REFUNDS" title={title} description={description}>{children}</VendorPage>;
   }
-  return <main className="demo-return-page"><ReturnHeader /><section className="demo-return-content"><p className="demo-return-eyebrow">RETURNS & REFUNDS</p><h1>{title}</h1><p className="demo-return-intro">{description}</p><div className="demo-account-layout"><DemoCustomerAccountNav active="returns" /><div className="demo-account-main">{children}</div></div></section><CustomerFooter /></main>;
+  return <CustomerPageLayout header={<ReturnHeader />} footer={<CustomerFooter />}>
+    <CustomerPageHeading eyebrow="RETURNS & REFUNDS" title={title} description={description} />
+    <CustomerAccountLayout active="returns" className={customerStyles.customerReturns}>
+      <section className={customerStyles.content}>{children}</section>
+    </CustomerAccountLayout>
+  </CustomerPageLayout>;
 }
 
 function Status({ value }) {

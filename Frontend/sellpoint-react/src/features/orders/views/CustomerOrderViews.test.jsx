@@ -34,6 +34,7 @@ describe('CustomerOrderHistoryView', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading your orders');
     rerender(<CustomerOrderHistoryView orders={[]} error="Could not load" onRetry={vi.fn()} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load');
+    expect(screen.queryByRole('heading', { name: 'No orders found' })).not.toBeInTheDocument();
     rerender(<CustomerOrderHistoryView orders={[]} filterStatus="all" onShop={vi.fn()} />);
     expect(screen.getByRole('heading', { name: 'No orders found' })).toBeInTheDocument();
   });

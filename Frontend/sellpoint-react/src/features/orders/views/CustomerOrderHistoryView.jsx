@@ -12,12 +12,11 @@ export default function CustomerOrderHistoryView({
 }) {
   const filtered = filterStatus === 'all' ? orders : orders.filter(order => normalize(order.orderStatus) === filterStatus);
   if (loading) return <div className={styles.state} role="status" aria-live="polite"><span className={styles.spinner} aria-hidden="true" />Loading your orders…</div>;
+  if (error) return <section className={styles.page}><div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Try again</button></div></section>;
   return <section className={styles.page}>
-    <header className={styles.heading}><p className={styles.eyebrow}>CUSTOMER ACCOUNT</p><h1>My orders</h1><p>Review your purchases, check their status, or open an order for more information.</p></header>
     <p className={styles.results} role="status">Showing {filtered.length} of {orders.length} orders</p>
     <div className={styles.filters} aria-label="Filter orders">{FILTERS.map(value => <button key={value} type="button" aria-pressed={filterStatus === value} className={filterStatus === value ? styles.active : ''} onClick={() => onFilterChange(value)}>{value === 'all' ? 'All Orders' : value[0].toUpperCase() + value.slice(1)}</button>)}</div>
-    {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Try again</button></div>}
-    {!error && filtered.length === 0 ? <div className={styles.empty}><Package size={42} aria-hidden="true"/><h2>No orders found</h2><p>{emptyMessage || (filterStatus === 'all' ? "You haven't placed any orders yet." : 'There are no orders with this status.')}</p><button type="button" onClick={onShop}>Start shopping</button></div> :
+    {filtered.length === 0 ? <div className={styles.empty}><Package size={42} aria-hidden="true"/><h2>No orders found</h2><p>{emptyMessage || (filterStatus === 'all' ? "You haven't placed any orders yet." : 'There are no orders with this status.')}</p><button type="button" onClick={onShop}>Start shopping</button></div> :
       <div className={styles.list}>{filtered.map(order => {
         const status = normalize(order.orderStatus);
         const canCancel = ['pending','confirmed'].includes(status);

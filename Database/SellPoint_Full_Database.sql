@@ -1441,6 +1441,56 @@ BEGIN
 END;
 GO
 
+-- SP: Cancel an eligible customer order (ownership and status checked atomically)
+CREATE PROCEDURE sp_CancelCustomerOrder
+    @OrderID INT,
+    @CustomerID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @PreviousStatus NVARCHAR(20);
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @PreviousStatus = OrderStatus
+        FROM Orders WITH (UPDLOCK, HOLDLOCK)
+        WHERE OrderID = @OrderID AND CustomerID = @CustomerID;
+
+        IF @PreviousStatus IS NULL OR @PreviousStatus NOT IN ('Pending', 'Confirmed')
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+
+        UPDATE Orders
+        SET OrderStatus = 'Cancelled', ModifiedDate = GETDATE()
+        WHERE OrderID = @OrderID
+          AND CustomerID = @CustomerID
+          AND OrderStatus = @PreviousStatus;
+
+        IF @@ROWCOUNT <> 1
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+
+        INSERT INTO OrderStatusHistory (OrderID, PreviousStatus, NewStatus, ChangedBy, Notes)
+        VALUES (@OrderID, @PreviousStatus, 'Cancelled', @CustomerID, 'Order cancelled by customer');
+
+        COMMIT TRANSACTION;
+        SELECT 1 AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+GO
+
 -- SP: Update Order Status
 CREATE PROCEDURE sp_UpdateOrderStatus
     @OrderID INT,
