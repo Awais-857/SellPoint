@@ -95,6 +95,7 @@ function VendorDashboard() {
         { key: 'revenue', label: 'Revenue', path: '/vendor/revenue', icon: 'chart' }
       ]}
       displayName={localStorage.getItem('username') || 'Vendor'}
+      accountEmail={localStorage.getItem('userEmail') || ''}
       onSignOut={signOut}
     />}
   />;
