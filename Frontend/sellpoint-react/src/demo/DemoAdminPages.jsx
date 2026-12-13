@@ -9,7 +9,6 @@ import {
 import './demoAdmin.css';
 import { DemoDashboardChrome } from './DemoDashboardChrome';
 import DemoAdminPage from '../features/admin/components/DemoAdminPage';
-import DemoAdminPage from '../features/admin/components/DemoAdminPage';
 import { PageHeading, Card } from '../components/common/ui';
 import AdminDashboardView from '../components/AdminDashboardView';
 import { Store, Package, Tags, ClipboardList, CreditCard, Scale, Star, ChartLine, RotateCcw } from 'lucide-react';
