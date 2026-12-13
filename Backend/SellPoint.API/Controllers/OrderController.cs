@@ -171,9 +171,10 @@ public async Task<IActionResult> GetOrderTracking(int id)
             {
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
+                if (User.FindFirst("userType")?.Value != "Customer") return Forbid();
 
                 var result = await _databaseService.CancelOrder(id, userId);
-                return result ? Ok(new { message = "Order cancelled successfully" }) : BadRequest(new { message = "Cannot cancel order" });
+                return result ? Ok(new { message = "Order cancelled successfully" }) : BadRequest(new { message = "Order not found or is no longer eligible for cancellation" });
             }
             catch (Exception ex)
             {
