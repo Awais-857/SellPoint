@@ -234,6 +234,27 @@ historicalOrders.forEach(({ orderId, customer, product, orderDate, deliveredAt, 
   });
 });
 
+// Keep coupon redemption history linked to orders whose line totals and payment totals
+// reflect the same discounts used by the Demo checkout workflow.
+const seededCouponOrders = [
+  { orderId: 5017, code: 'WELCOME10', originalSubtotal: 161.98, discount: 16.20, subtotal: 145.78, tax: 14.58, totalAmount: 165.36, originalUnitPrice: 80.99, unitPrice: 72.89, itemTotal: 145.78 },
+  { orderId: 5018, code: 'SAVE5', originalSubtotal: 65, discount: 5, subtotal: 60, tax: 6, totalAmount: 71, originalUnitPrice: 65, unitPrice: 60, itemTotal: 60 },
+  { orderId: 5021, code: 'SAVE5', originalSubtotal: 32, discount: 5, subtotal: 27, tax: 2.7, totalAmount: 34.7, originalUnitPrice: 32, unitPrice: 27, itemTotal: 27 }
+];
+seededCouponOrders.forEach(seed => {
+  const order = orders.find(item => item.orderId === seed.orderId);
+  if (!order) return;
+  Object.assign(order, {
+    originalSubtotal: seed.originalSubtotal, couponCode: seed.code, couponDiscount: seed.discount,
+    subtotal: seed.subtotal, tax: seed.tax, totalAmount: seed.totalAmount, couponUsageReleased: false
+  });
+  const item = order.items[0];
+  if (item) Object.assign(item, {
+    originalUnitPrice: seed.originalUnitPrice, couponDiscount: seed.discount,
+    unitPrice: seed.unitPrice, itemTotal: seed.itemTotal
+  });
+});
+
 const reviews = Array.from({ length: 24 }, (_, index) => {
   const product = products[index % products.length];
   const customer = customers[index % customers.length];
@@ -289,8 +310,8 @@ export const DEMO_SEED_DATA = {
   reviews,
   disputes,
   returnRequests: [
-    { returnId: 10001, orderId: 5017, orderItemId: 8201, customerId: 301, customerName: 'Mariam Shah', vendorId: 101, vendorName: 'Nova Tech Store', productId: 1001, productName: 'Wireless Headphones', variantId: 10011, variantName: 'Black', purchasedQuantity: 2, quantity: 1, unitPrice: 80.99, refundAmount: 80.99, reason: 'The item arrived with a damaged ear cushion.', status: 'Pending Vendor Review', createdAt: '2026-12-03T10:00:00.000Z', vendorDecision: null, adminDecision: null, refundStatus: 'Not processed', restocked: false },
-    { returnId: 10002, orderId: 5018, orderItemId: 8202, customerId: 301, customerName: 'Mariam Shah', vendorId: 102, vendorName: 'Urban Home', productId: 1007, productName: 'Cotton Bedsheet Set', variantId: null, variantName: null, purchasedQuantity: 1, quantity: 1, unitPrice: 65, refundAmount: 65, reason: 'The colour differs from the product listing.', status: 'Rejected', createdAt: '2026-12-04T10:00:00.000Z', vendorDecision: { decision: 'Rejected', notes: 'The product matches the selected listing option.', decidedAt: '2026-12-05T10:00:00.000Z', restock: false }, adminDecision: null, refundStatus: 'Not processed', restocked: false },
+    { returnId: 10001, orderId: 5017, orderItemId: 8201, customerId: 301, customerName: 'Mariam Shah', vendorId: 101, vendorName: 'Nova Tech Store', productId: 1001, productName: 'Wireless Headphones', variantId: 10011, variantName: 'Black', purchasedQuantity: 2, quantity: 1, unitPrice: 72.89, refundAmount: 72.89, reason: 'The item arrived with a damaged ear cushion.', status: 'Pending Vendor Review', createdAt: '2026-12-03T10:00:00.000Z', vendorDecision: null, adminDecision: null, refundStatus: 'Not processed', restocked: false },
+    { returnId: 10002, orderId: 5018, orderItemId: 8202, customerId: 301, customerName: 'Mariam Shah', vendorId: 102, vendorName: 'Urban Home', productId: 1007, productName: 'Cotton Bedsheet Set', variantId: null, variantName: null, purchasedQuantity: 1, quantity: 1, unitPrice: 60, refundAmount: 60, reason: 'The colour differs from the product listing.', status: 'Rejected', createdAt: '2026-12-04T10:00:00.000Z', vendorDecision: { decision: 'Rejected', notes: 'The product matches the selected listing option.', decidedAt: '2026-12-05T10:00:00.000Z', restock: false }, adminDecision: null, refundStatus: 'Not processed', restocked: false },
     { returnId: 10003, orderId: 5019, orderItemId: 8203, customerId: 301, customerName: 'Mariam Shah', vendorId: 102, vendorName: 'Urban Home', productId: 1008, productName: 'Insulated Water Bottle', variantId: null, variantName: null, purchasedQuantity: 1, quantity: 1, unitPrice: 48, refundAmount: 48, reason: 'The lid does not seal properly.', status: 'Escalated', createdAt: '2026-12-06T10:00:00.000Z', vendorDecision: { decision: 'Rejected', notes: 'The vendor could not reproduce the reported issue.', decidedAt: '2026-12-07T10:00:00.000Z', restock: false }, adminDecision: null, escalation: { explanation: 'Please review the issue; I have included a photo in my request.', createdAt: '2026-12-08T10:00:00.000Z' }, refundStatus: 'Not processed', restocked: false }
   ],
   notifications: [],
