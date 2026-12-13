@@ -8,74 +8,74 @@
 
 
 /* Admin return management is rendered inside AdminPage; keep it on Admin surfaces. */
-.sp-admin-page .sp-admin-content,
-.sp-admin-page .sp-admin-content h2 {
+.demo-admin-page .demo-admin-content,
+.demo-admin-page .demo-admin-content h2 {
   color: var(--sp-text);
 }
-.sp-admin-page .demo-return-notice,
-.sp-admin-page .demo-return-reason {
+.demo-admin-page .demo-return-notice,
+.demo-admin-page .demo-return-reason {
   background: var(--sp-surface-muted);
   border-color: var(--sp-border);
   color: var(--sp-text-muted);
 }
-.sp-admin-page .demo-return-list article,
-.sp-admin-page .demo-return-empty {
+.demo-admin-page .demo-return-list article,
+.demo-admin-page .demo-return-empty {
   background: var(--sp-surface);
   border-color: var(--sp-border);
   color: var(--sp-text);
 }
-.sp-admin-page .demo-return-card-heading strong {
+.demo-admin-page .demo-return-card-heading strong {
   color: var(--sp-text);
 }
-.sp-admin-page .demo-return-card-heading small,
-.sp-admin-page .demo-return-list article > p,
-.sp-admin-page .demo-return-list article > small,
-.sp-admin-page .demo-return-label {
+.demo-admin-page .demo-return-card-heading small,
+.demo-admin-page .demo-return-list article > p,
+.demo-admin-page .demo-return-list article > small,
+.demo-admin-page .demo-return-label {
   color: var(--sp-text-muted);
 }
-.sp-admin-page .demo-return-status {
+.demo-admin-page .demo-return-status {
   background: var(--sp-surface-muted);
   color: var(--sp-text-muted);
 }
-.sp-admin-page .demo-return-status.approved,
-.sp-admin-page .demo-return-status.approved-by-admin {
+.demo-admin-page .demo-return-status.approved,
+.demo-admin-page .demo-return-status.approved-by-admin {
   background: var(--sp-color-success-soft, #e8f7ef);
   color: var(--sp-color-success, #18754a);
 }
-.sp-admin-page .demo-return-status.rejected,
-.sp-admin-page .demo-return-status.rejected-by-admin {
+.demo-admin-page .demo-return-status.rejected,
+.demo-admin-page .demo-return-status.rejected-by-admin {
   background: var(--sp-color-danger-soft, #fceeee);
   color: var(--sp-color-danger, #a14343);
 }
-.sp-admin-page .demo-return-status.escalated {
+.demo-admin-page .demo-return-status.escalated {
   background: var(--sp-color-warning-soft, #fff4df);
   color: var(--sp-color-warning, #93651d);
 }
-.sp-admin-page .demo-return-form-row input,
-.sp-admin-page .demo-return-form-row textarea,
-.sp-admin-page .demo-return-label textarea {
+.demo-admin-page .demo-return-form-row input,
+.demo-admin-page .demo-return-form-row textarea,
+.demo-admin-page .demo-return-label textarea {
   background: var(--sp-input-bg);
   border-color: var(--sp-border-strong);
   color: var(--sp-text);
 }
-.sp-admin-page .demo-return-secondary,
-.sp-admin-page .demo-return-danger {
+.demo-admin-page .demo-return-secondary,
+.demo-admin-page .demo-return-danger {
   background: var(--sp-surface);
   border-color: var(--sp-border-strong);
   color: var(--sp-text);
 }
-.sp-admin-page .demo-return-actions {
+.demo-admin-page .demo-return-actions {
   flex-wrap: wrap;
 }
-.sp-admin-page :is(button, input, textarea):focus-visible {
+.demo-admin-page :is(button, input, textarea):focus-visible {
   outline: 3px solid var(--sp-color-primary);
   outline-offset: 2px;
 }
 @media (max-width: 640px) {
-  .sp-admin-page .demo-return-list article {
+  .demo-admin-page .demo-return-list article {
     padding: 16px;
   }
-  .sp-admin-page .demo-return-card-heading {
+  .demo-admin-page .demo-return-card-heading {
     flex-wrap: wrap;
   }
 }
@@ -83,7 +83,7 @@
 
 
 /* Admin return escalation hierarchy and responsive refinements */
-.sp-admin-page .demo-return-notice {
+.demo-admin-page .demo-return-notice {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -91,88 +91,88 @@
   border-radius: 10px;
   line-height: 1.6;
 }
-.sp-admin-page .demo-return-list {
+.demo-admin-page .demo-return-list {
   gap: 12px;
 }
-.sp-admin-page .demo-return-list article {
+.demo-admin-page .demo-return-list article {
   box-shadow: 0 4px 16px rgba(20, 42, 70, .035);
 }
-.sp-admin-page .demo-return-list article > p {
+.demo-admin-page .demo-return-list article > p {
   line-height: 1.6;
 }
-.sp-admin-page .demo-return-reason {
+.demo-admin-page .demo-return-reason {
   border: 1px solid var(--sp-border);
   border-radius: 8px;
 }
-.sp-admin-page .demo-return-label {
+.demo-admin-page .demo-return-label {
   margin-top: 16px;
 }
-.sp-admin-page .demo-return-label textarea {
+.demo-admin-page .demo-return-label textarea {
   min-height: 84px;
   resize: vertical;
 }
-.sp-admin-page .demo-return-check {
+.demo-admin-page .demo-return-check {
   align-items: flex-start;
   line-height: 1.5;
 }
-.sp-admin-page .demo-return-primary,
-.sp-admin-page .demo-return-secondary,
-.sp-admin-page .demo-return-danger {
+.demo-admin-page .demo-return-primary,
+.demo-admin-page .demo-return-secondary,
+.demo-admin-page .demo-return-danger {
   min-height: 38px;
   transition: border-color var(--sp-transition-fast), background var(--sp-transition-fast);
 }
-.sp-admin-page .demo-return-primary:hover {
+.demo-admin-page .demo-return-primary:hover {
   filter: brightness(.96);
 }
-.sp-admin-page .demo-return-empty {
+.demo-admin-page .demo-return-empty {
   margin: 0;
   line-height: 1.6;
 }
 @media (max-width: 640px) {
-  .sp-admin-page .demo-return-notice {
+  .demo-admin-page .demo-return-notice {
     padding: 12px;
   }
-  .sp-admin-page .demo-return-actions {
+  .demo-admin-page .demo-return-actions {
     display: grid;
     grid-template-columns: 1fr;
   }
-  .sp-admin-page .demo-return-actions button {
+  .demo-admin-page .demo-return-actions button {
     width: 100%;
   }
 }
 
 /* Admin return page content rhythm: consistent spacing between sections and form controls. */
-.sp-admin-page .sp-admin-content > .demo-return-notice {
+.demo-admin-page .demo-admin-content > .demo-return-notice {
   margin: 0 0 18px;
 }
-.sp-admin-page .sp-admin-content > .demo-return-message,
-.sp-admin-page .sp-admin-content > .demo-return-error {
+.demo-admin-page .demo-admin-content > .demo-return-message,
+.demo-admin-page .demo-admin-content > .demo-return-error {
   margin: 0 0 16px;
 }
-.sp-admin-page .sp-admin-content > h2 {
+.demo-admin-page .demo-admin-content > h2 {
   margin: 26px 0 14px;
   line-height: 1.3;
 }
-.sp-admin-page .sp-admin-content > h2:first-of-type {
+.demo-admin-page .demo-admin-content > h2:first-of-type {
   margin-top: 24px;
 }
-.sp-admin-page .demo-return-list article {
+.demo-admin-page .demo-return-list article {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.sp-admin-page .demo-return-list article > p {
+.demo-admin-page .demo-return-list article > p {
   margin: 0;
 }
-.sp-admin-page .demo-return-label {
+.demo-admin-page .demo-return-label {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin: 4px 0 0;
 }
-.sp-admin-page .demo-return-check {
+.demo-admin-page .demo-return-check {
   margin: 2px 0 0;
 }
-.sp-admin-page .demo-return-actions {
+.demo-admin-page .demo-return-actions {
   margin-top: 4px;
 }

@@ -1,0 +1,196 @@
+.admin-reviews-page {
+    min-height: 100vh;
+    background: var(--sp-bg, #f4f7fb);
+    color: var(--sp-text, #17243a);
+    font-family: var(--sp-font-sans, Arial, sans-serif);
+}
+
+.admin-reviews-main {
+    box-sizing: border-box;
+    width: min(100% - 48px, 1120px);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 38px 0 64px;
+}
+
+:global(.admin-reviews-page:has(.demo-dashboard-chrome)) {
+    padding-top: 72px;
+    padding-left: var(--sp-sidebar-expanded-width);
+    transition: padding-left var(--sp-transition-normal);
+}
+
+:global(.admin-reviews-page:has(.demo-dashboard-chrome.is-collapsed)) {
+    padding-left: var(--sp-sidebar-collapsed-width);
+}
+
+
+.count, .pending {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border: 1px solid var(--sp-border, #e2e9f2);
+    border-radius: 999px;
+    background: var(--sp-surface-muted, #edf5fd);
+    color: var(--sp-text-muted, #68788e);
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.reviews-list {
+    display: grid;
+    gap: 14px;
+}
+
+.review-card, .message, .no-reviews, .error {
+    border: 1px solid var(--sp-border, #e2e9f2);
+    border-radius: 12px;
+    background: var(--sp-surface, #fff);
+    box-shadow: 0 5px 18px rgba(27, 52, 86, .035);
+}
+
+.review-card {
+    padding: 20px 22px;
+}
+
+.review-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.review-product {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-width: 0;
+}
+
+.review-product strong {
+    color: var(--sp-text, #17243a);
+    font-size: 15px;
+}
+
+.rating {
+    color: #d99a1d;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    color: var(--sp-text-muted, #68788e);
+    font-size: 12px;
+}
+
+.review-comment {
+    margin: 16px 0;
+    color: var(--sp-text, #34445c);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.review-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--sp-border, #e2e9f2);
+}
+
+.review-actions button, .error button {
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid var(--sp-color-primary, #1769c2);
+    border-radius: 8px;
+    background: var(--sp-color-primary, #1769c2);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.message, .no-reviews {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 150px;
+    padding: 28px;
+    color: var(--sp-text-muted, #68788e);
+    text-align: center;
+}
+
+.no-reviews strong {
+    color: var(--sp-text, #17243a);
+    font-size: 16px;
+}
+
+.no-reviews span {
+    font-size: 13px;
+}
+
+.error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-color: var(--sp-color-danger, #b91c1c);
+    color: var(--sp-text, #17243a);
+}
+
+.error p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.error button {
+    border-color: var(--sp-border-strong, #cbd5e1);
+    background: var(--sp-surface, #fff);
+    color: var(--sp-text, #17243a);
+}
+
+.admin-reviews-page :is(button):focus-visible {
+    outline: 3px solid var(--sp-color-primary, #1769c2);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    :global(.admin-reviews-page:has(.demo-dashboard-chrome)),
+    :global(.admin-reviews-page:has(.demo-dashboard-chrome.is-collapsed)) {
+        padding-left: 0;
+    }
+
+    .admin-reviews-main {
+        width: min(100% - 28px, 1120px);
+        padding-top: 26px;
+    }
+}
+
+@media (max-width: 520px) {
+    .review-card {
+        padding: 16px;
+    }
+
+    .review-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .review-actions button {
+        width: 100%;
+    }
+}
