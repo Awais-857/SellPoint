@@ -127,6 +127,7 @@ const orders = Array.from({ length: 15 }, (_, index) => {
     orderDate: `2026-0${(index % 3) + 1}-${String((index % 27) + 1).padStart(2, '0')}`,
     orderStatus: status,
     paymentStatus: paymentStatuses[index % paymentStatuses.length],
+    paymentMethod: index % 4 === 0 ? 'Demo Card (no charge)' : 'Cash on delivery',
     subtotal,
     shipping: 5,
     totalAmount: Number((subtotal + 5).toFixed(2)),
@@ -189,7 +190,8 @@ orders.push({
 // Two additional recent delivered purchases give review and return workflows more than one example.
 const additionalDeliveredPurchases = [
   { orderId: 5018, orderItemId: 8202, productId: 1007, orderDate: '2026-11-23T10:00:00.000Z', deliveredAt: '2026-11-25T10:00:00.000Z', unitPrice: 65, quantity: 1 },
-  { orderId: 5019, orderItemId: 8203, productId: 1008, orderDate: '2026-11-28T10:00:00.000Z', deliveredAt: '2026-12-01T10:00:00.000Z', unitPrice: 48, quantity: 1 }
+  { orderId: 5019, orderItemId: 8203, productId: 1008, orderDate: '2026-11-28T10:00:00.000Z', deliveredAt: '2026-12-01T10:00:00.000Z', unitPrice: 48, quantity: 1 },
+  { orderId: 5024, orderItemId: 8204, productId: 1009, orderDate: '2026-12-02T10:00:00.000Z', deliveredAt: '2026-12-04T10:00:00.000Z', unitPrice: 18.99, quantity: 1 }
 ];
 additionalDeliveredPurchases.forEach(sample => {
   const product = products.find(item => item.productId === sample.productId);
@@ -211,6 +213,48 @@ additionalDeliveredPurchases.forEach(sample => {
   });
 });
 
+// Historical and in-progress orders make reporting and payment states representative.
+const historicalOrders = [
+  { orderId: 5020, customer: customers[1], product: products[2], orderDate: '2024-06-10T10:00:00.000Z', deliveredAt: '2024-06-13T10:00:00.000Z', orderStatus: 'Delivered', paymentStatus: 'Paid', paymentMethod: 'Cash on delivery' },
+  { orderId: 5021, customer: customers[2], product: products[5], orderDate: '2025-08-14T10:00:00.000Z', deliveredAt: '2025-08-17T10:00:00.000Z', orderStatus: 'Delivered', paymentStatus: 'Paid', paymentMethod: 'Demo Card (no charge)' },
+  { orderId: 5022, customer: customers[3], product: products[1], orderDate: '2026-12-07T10:00:00.000Z', deliveredAt: null, orderStatus: 'Pending', paymentStatus: 'Pending', paymentMethod: 'Demo Card (no charge)' },
+  { orderId: 5023, customer: customers[1], product: products[3], orderDate: '2026-12-05T10:00:00.000Z', deliveredAt: null, orderStatus: 'Cancelled', paymentStatus: 'Failed', paymentMethod: 'Demo Card (no charge)' }
+];
+historicalOrders.forEach(({ orderId, customer, product, orderDate, deliveredAt, orderStatus, paymentStatus, paymentMethod }) => {
+  const unitPrice = Number((product.price * (1 - product.discountPercent / 100)).toFixed(2));
+  const subtotal = unitPrice;
+  orders.push({
+    orderId, customerId: customer.userId, customerName: customer.name, orderDate, deliveredAt,
+    orderStatus, paymentStatus, paymentMethod, subtotal, shipping: 5,
+    tax: Number((subtotal * 0.1).toFixed(2)),
+    totalAmount: Number((subtotal * 1.1 + 5).toFixed(2)),
+    items: [{ orderItemId: 8300 + (orderId - 5020), productId: product.productId, productName: product.productName,
+      vendorId: product.vendorId, vendorName: product.businessName, quantity: 1, unitPrice, itemTotal: subtotal,
+      itemStatus: orderStatus === 'Delivered' ? 'Delivered' : orderStatus }]
+  });
+});
+
+// Keep coupon redemption history linked to orders whose line totals and payment totals
+// reflect the same discounts used by the Demo checkout workflow.
+const seededCouponOrders = [
+  { orderId: 5017, code: 'WELCOME10', originalSubtotal: 161.98, discount: 16.20, subtotal: 145.78, tax: 14.58, totalAmount: 165.36, originalUnitPrice: 80.99, unitPrice: 72.89, itemTotal: 145.78 },
+  { orderId: 5018, code: 'SAVE5', originalSubtotal: 65, discount: 5, subtotal: 60, tax: 6, totalAmount: 71, originalUnitPrice: 65, unitPrice: 60, itemTotal: 60 },
+  { orderId: 5021, code: 'SAVE5', originalSubtotal: 32, discount: 5, subtotal: 27, tax: 2.7, totalAmount: 34.7, originalUnitPrice: 32, unitPrice: 27, itemTotal: 27 }
+];
+seededCouponOrders.forEach(seed => {
+  const order = orders.find(item => item.orderId === seed.orderId);
+  if (!order) return;
+  Object.assign(order, {
+    originalSubtotal: seed.originalSubtotal, couponCode: seed.code, couponDiscount: seed.discount,
+    subtotal: seed.subtotal, tax: seed.tax, totalAmount: seed.totalAmount, couponUsageReleased: false
+  });
+  const item = order.items[0];
+  if (item) Object.assign(item, {
+    originalUnitPrice: seed.originalUnitPrice, couponDiscount: seed.discount,
+    unitPrice: seed.unitPrice, itemTotal: seed.itemTotal
+  });
+});
+
 const reviews = Array.from({ length: 24 }, (_, index) => {
   const product = products[index % products.length];
   const customer = customers[index % customers.length];
@@ -222,7 +266,7 @@ const reviews = Array.from({ length: 24 }, (_, index) => {
     customerName: customer.name,
     rating: (index % 5) + 1,
     comment: ['Great quality and value.', 'Works exactly as expected.', 'Good product and quick delivery.', 'Decent quality; happy with the purchase.', 'Would recommend this item.'][index % 5],
-    status: index % 6 === 0 ? 'Pending' : 'Approved',
+    status: index === 1 ? 'Rejected' : index === 2 ? 'Removed' : index % 6 === 0 ? 'Pending' : 'Approved',
     vendorId: product.vendorId,
     vendorName: product.businessName,
     verifiedPurchase: false,
@@ -252,7 +296,8 @@ const disputes = [
   { disputeId: 9001, orderId: 5002, customerId: 303, reason: 'Item not as described', status: 'Open', createdAt: '2026-03-18' },
   { disputeId: 9002, orderId: 5004, customerId: 301, reason: 'Delivery issue', status: 'Under Review', createdAt: '2026-03-19' },
   { disputeId: 9003, orderId: 5007, customerId: 304, reason: 'Refund request', status: 'Resolved', createdAt: '2026-03-21' },
-  { disputeId: 9004, orderId: 5010, customerId: 302, reason: 'Missing item', status: 'Open', createdAt: '2026-03-22' }
+  { disputeId: 9004, orderId: 5010, customerId: 302, reason: 'Missing item', status: 'Open', createdAt: '2026-03-22' },
+  { disputeId: 9005, orderId: 5008, customerId: 301, reason: 'Refund request after delivery', status: 'Rejected', adminNotes: 'The evidence did not support the requested refund.', createdAt: '2026-04-02', resolvedAt: '2026-04-05' }
 ];
 
 export const DEMO_SEED_DATA = {
@@ -264,11 +309,15 @@ export const DEMO_SEED_DATA = {
   orders,
   reviews,
   disputes,
-  returnRequests: [],
+  returnRequests: [
+    { returnId: 10001, orderId: 5017, orderItemId: 8201, customerId: 301, customerName: 'Mariam Shah', vendorId: 101, vendorName: 'Nova Tech Store', productId: 1001, productName: 'Wireless Headphones', variantId: 10011, variantName: 'Black', purchasedQuantity: 2, quantity: 1, unitPrice: 72.89, refundAmount: 72.89, reason: 'The item arrived with a damaged ear cushion.', status: 'Pending Vendor Review', createdAt: '2026-12-03T10:00:00.000Z', vendorDecision: null, adminDecision: null, refundStatus: 'Not processed', restocked: false },
+    { returnId: 10002, orderId: 5018, orderItemId: 8202, customerId: 301, customerName: 'Mariam Shah', vendorId: 102, vendorName: 'Urban Home', productId: 1007, productName: 'Cotton Bedsheet Set', variantId: null, variantName: null, purchasedQuantity: 1, quantity: 1, unitPrice: 60, refundAmount: 60, reason: 'The colour differs from the product listing.', status: 'Rejected', createdAt: '2026-12-04T10:00:00.000Z', vendorDecision: { decision: 'Rejected', notes: 'The product matches the selected listing option.', decidedAt: '2026-12-05T10:00:00.000Z', restock: false }, adminDecision: null, refundStatus: 'Not processed', restocked: false },
+    { returnId: 10003, orderId: 5019, orderItemId: 8203, customerId: 301, customerName: 'Mariam Shah', vendorId: 102, vendorName: 'Urban Home', productId: 1008, productName: 'Insulated Water Bottle', variantId: null, variantName: null, purchasedQuantity: 1, quantity: 1, unitPrice: 48, refundAmount: 48, reason: 'The lid does not seal properly.', status: 'Escalated', createdAt: '2026-12-06T10:00:00.000Z', vendorDecision: { decision: 'Rejected', notes: 'The vendor could not reproduce the reported issue.', decidedAt: '2026-12-07T10:00:00.000Z', restock: false }, adminDecision: null, escalation: { explanation: 'Please review the issue; I have included a photo in my request.', createdAt: '2026-12-08T10:00:00.000Z' }, refundStatus: 'Not processed', restocked: false }
+  ],
   notifications: [],
   coupons: [
-    { couponId: 1, code: 'WELCOME10', discountType: 'percentage', discountValue: 10, minimumSubtotal: 50, startsAt: '2026-01-01', expiresAt: '2027-12-31', usageLimit: 100, perCustomerLimit: 1, isActive: true, usageCount: 0, redemptions: [] },
-    { couponId: 2, code: 'SAVE5', discountType: 'fixed', discountValue: 5, minimumSubtotal: 25, startsAt: '2026-01-01', expiresAt: '2027-12-31', usageLimit: null, perCustomerLimit: null, isActive: true, usageCount: 0, redemptions: [] }
+    { couponId: 1, code: 'WELCOME10', discountType: 'percentage', discountValue: 10, minimumSubtotal: 50, startsAt: '2026-01-01', expiresAt: '2027-12-31', usageLimit: 100, perCustomerLimit: 1, isActive: true, usageCount: 1, redemptions: [{ orderId: 5017, customerId: 301 }] },
+    { couponId: 2, code: 'SAVE5', discountType: 'fixed', discountValue: 5, minimumSubtotal: 25, startsAt: '2026-01-01', expiresAt: '2027-12-31', usageLimit: null, perCustomerLimit: null, isActive: true, usageCount: 2, redemptions: [{ orderId: 5018, customerId: 301 }, { orderId: 5021, customerId: 303 }] }
   ]
 };
 
@@ -284,8 +333,8 @@ export const createDemoState = () => {
     status: order.paymentStatus === 'Refunded' ? 'Refunded' : order.paymentStatus === 'Paid' ? 'Paid' : order.paymentStatus === 'Failed' ? 'Failed' : 'Pending',
     refundedAmount: order.paymentStatus === 'Refunded' ? Number(order.totalAmount || 0) : 0,
     refundStatus: order.paymentStatus === 'Refunded' ? 'Refunded' : 'Not refunded',
-    refunds: [],
-    transactions: [],
+    refunds: order.paymentStatus === 'Refunded' ? [{ refundId: 30001 + index, reference: `seed-refund-order-${order.orderId}`, amount: Number(order.totalAmount || 0), status: 'Simulated', createdAt: order.orderDate }] : [],
+    transactions: order.paymentStatus === 'Refunded' ? [{ type: 'Simulated refund', amount: Number(order.totalAmount || 0), createdAt: order.orderDate }] : [],
     createdAt: order.orderDate,
     paidAt: order.paymentStatus === 'Paid' || order.paymentStatus === 'Refunded' ? order.orderDate : null
   }));
