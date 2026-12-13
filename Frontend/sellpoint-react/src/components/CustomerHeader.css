@@ -54,3 +54,7 @@
 .sp-customer-account-summary>span:last-child{display:grid;gap:3px;min-width:0}
 .sp-customer-account-summary strong{overflow:hidden;color:var(--sp-text,#1f2937);font-size:13px;text-overflow:ellipsis}
 .sp-customer-account-summary small{overflow:hidden;color:var(--sp-text-muted,#64748b);font-size:11px;text-overflow:ellipsis}
+
+/* Keep equivalent header action icons visually consistent across roles. */
+.sp-customer-actions .sp-customer-icon-action svg,
+.sp-customer-actions .demo-notification-trigger svg{stroke-width:1.8}
