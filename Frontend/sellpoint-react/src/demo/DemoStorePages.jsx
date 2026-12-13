@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import { saveVendorStoreProfile } from './demoStoreService';
+import { DEMO_STORE_BANNERS, DEMO_STORE_LOGOS } from './demoImageAssets';
 import './demoStore.css';
 import { VendorPage } from './DemoVendorPages';
 
@@ -14,7 +15,7 @@ export function DemoVendorStoreProfile() {
   const { session, demoState, updateDemoState } = useDemo();
   const navigate = useNavigate();
   const vendor = demoState.vendors.find(item => item.vendorId === session?.vendorId);
-  const [form, setForm] = useState(() => ({ ...emptyProfile, ...(vendor || {}) }));
+  const [form, setForm] = useState(() => ({ ...emptyProfile, ...(vendor || {}), logoUrl: vendor?.logoUrl || DEMO_STORE_LOGOS[vendor?.vendorId] || '', bannerUrl: vendor?.bannerUrl || DEMO_STORE_BANNERS[vendor?.vendorId] || '' }));
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   if (!vendor) return <VendorPage active="store" eyebrow="VENDOR WORKSPACE" title="Vendor profile unavailable" description="The vendor profile for this demo session could not be found." />;
