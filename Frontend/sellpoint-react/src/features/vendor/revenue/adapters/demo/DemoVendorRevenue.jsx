@@ -19,7 +19,7 @@ export default function DemoVendorRevenue() {
     totalAmount: item.amount
   }));
 
-  return <>
+  return <div className="vendor-dashboard-page">
     <DemoDashboardChrome role="vendor" active="revenue" />
     <VendorRevenueView
       loading={false}
@@ -34,5 +34,5 @@ export default function DemoVendorRevenue() {
       onManageProducts={() => navigate('/vendor/products')}
       onPrint={() => window.print()}
     />
-  </>;
+  </div>;
 }
