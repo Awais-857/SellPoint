@@ -160,7 +160,7 @@ const deriveParentOrderStatus = (items, previousStatus) => {
   if (active.every(status => status === 'Delivered')) return 'Delivered';
   if (active.some(status => status === 'Shipped')) return 'Shipped';
   if (active.some(status => status === 'Pending')) return 'Pending';
-  if (active.every(status => status === 'Confirmed')) return 'Confirmed';
+  if (active.every(status => ['Confirmed', 'Delivered'].includes(status))) return 'Confirmed';
   return previousStatus;
 };
 
