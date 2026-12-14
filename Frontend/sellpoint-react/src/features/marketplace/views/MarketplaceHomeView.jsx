@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight, BookOpen, BriefcaseBusiness, Dumbbell, Gamepad2, Home as HomeIcon, Monitor, Package, Shirt, Sparkles, Store } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, BookOpen, BriefcaseBusiness, Dumbbell, Gamepad2, Home as HomeIcon, Monitor, Search, Shirt, Sparkles, Store } from 'lucide-react';
 import ProductCard from '../../../components/ProductCard';
 import './MarketplaceHomeView.css';
 
@@ -24,60 +24,6 @@ function CategoryImage({ imageUrl, Icon }) {
         ? <img src={imageUrl} alt="" onError={() => setImageFailed(true)} />
         : <Icon aria-hidden="true" />}
     </span>
-  );
-}
-
-function HeroProductTile({ product, onNavigate, featured = false }) {
-  const [imageFailed, setImageFailed] = React.useState(false);
-  const price = Number(product.price);
-
-  return (
-    <button
-      type="button"
-      className={`market-hero-product${featured ? ' market-hero-product-featured' : ' market-hero-product-secondary'}`}
-      onClick={() => onNavigate('/product/' + product.productId)}
-      aria-label={'View ' + product.productName}
-    >
-      <span className="market-hero-product-image">
-        {product.imageUrl && !imageFailed
-          ? <img src={product.imageUrl} alt="" onError={() => setImageFailed(true)} />
-          : <Package aria-hidden="true" />}
-      </span>
-      <span className="market-hero-product-info">
-        <strong>{product.productName}</strong>
-        {Number.isFinite(price) && <small>${price.toFixed(2)}</small>}
-      </span>
-      <ArrowRight className="market-hero-product-arrow" size={16} aria-hidden="true" />
-    </button>
-  );
-}
-
-function HeroSellerSpotlight({ store, onNavigate }) {
-  if (!store) return null;
-  const productCount = Number(store.productCount);
-  const hasProductCount = store.productCount !== null && store.productCount !== undefined && Number.isFinite(productCount);
-
-  return (
-    <button
-      type="button"
-      className="market-hero-seller"
-      onClick={() => onNavigate('/store/' + store.id)}
-      aria-label={'Discover ' + store.name}
-    >
-      <span className="market-hero-seller-icon">
-        <Store aria-hidden="true" />
-        {store.logoUrl && (
-          <img src={store.logoUrl} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />
-        )}
-      </span>
-      <span className="market-hero-seller-copy">
-        <small>SELLER SPOTLIGHT</small>
-        <strong>{store.name}</strong>
-        {store.description && <span>{store.description}</span>}
-        {hasProductCount && <span>{productCount} available {productCount === 1 ? 'product' : 'products'}</span>}
-      </span>
-      <ArrowRight className="market-hero-seller-arrow" size={18} aria-hidden="true" />
-    </button>
   );
 }
 
@@ -166,41 +112,37 @@ export default function MarketplaceHomeView({
   onAddToCart,
   showDiscoverStores = false
 }) {
-  const heroProducts = featuredProducts.slice(0, 3);
-  const featuredSeller = stores[0] || null;
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const submitSearch = event => {
+    event.preventDefault();
+    const term = searchTerm.trim();
+    onNavigate(term ? '/products?search=' + encodeURIComponent(term) : '/products');
+  };
 
   return (
     <main className="market-home">
       {header}
-      <section className="market-hero">
+      <section className="market-hero" aria-labelledby="market-hero-title">
         <div className="market-hero-copy">
           <small>ONE MARKETPLACE. MANY GREAT FINDS.</small>
-          <h1>Discover more.<br /><span>Shop from independent stores.</span></h1>
+          <h1 id="market-hero-title">Discover more.<br /><span>Shop from independent stores.</span></h1>
           <p>Explore products across categories and discover the sellers behind them.</p>
+          <form className="market-hero-search" role="search" onSubmit={submitSearch}>
+            <Search size={20} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search marketplace products"
+              placeholder="What are you looking for?"
+              value={searchTerm}
+              onChange={event => setSearchTerm(event.target.value)}
+            />
+            <button type="submit">Search</button>
+          </form>
           <div className="market-hero-actions">
             <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
             {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
           </div>
-        </div>
-        <div className="market-hero-showcase" role="group" aria-label="Featured marketplace products and seller">
-          <div className="market-hero-showcase-heading">
-            <span>POPULAR PICKS</span>
-            <small>Discover something worth sharing</small>
-          </div>
-          {heroProducts.length > 0 ? (
-            <div className="market-hero-products">
-              {heroProducts.map((product, index) => (
-                <HeroProductTile key={product.productId} product={product} onNavigate={onNavigate} featured={index === 0} />
-              ))}
-            </div>
-          ) : (
-            <div className="market-hero-showcase-empty">
-              <span><Store size={38} aria-hidden="true" /></span>
-              <strong>Explore the marketplace</strong>
-              <small>Discover products from independent stores.</small>
-            </div>
-          )}
-          <HeroSellerSpotlight store={featuredSeller} onNavigate={onNavigate} />
         </div>
       </section>
 
