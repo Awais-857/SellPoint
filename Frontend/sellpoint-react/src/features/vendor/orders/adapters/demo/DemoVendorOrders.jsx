@@ -17,7 +17,7 @@ export default function DemoVendorOrders() {
     items: order.vendorItems.map(item => ({
       ...item,
       totalPrice: item.itemTotal,
-      itemStatus: item.itemStatus || 'Pending'
+      itemStatus: item.itemStatus || order.orderStatus || 'Pending'
     }))
   })), [demoState, session?.vendorId]);
 
