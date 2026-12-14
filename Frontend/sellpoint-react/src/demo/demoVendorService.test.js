@@ -87,6 +87,19 @@ describe('demoVendorService', () => {
     expect(() => updateVendorOrderItemStatus(state, 102, 8001, 'Delivered')).toThrow(/not found/);
   });
 
+  test('normalizes legacy Processing to Confirmed when recalculating an order', () => {
+    const secondVendor = { vendorId: 102, userId: 202, businessName: 'Other Store', status: 'Approved', isActive: true };
+    const secondItem = { orderItemId: 8002, productId: 2001, productName: 'Desk Lamp', vendorId: 102, quantity: 1, unitPrice: 30, itemTotal: 30, itemStatus: 'Processing' };
+    const multi = { ...order, orderStatus: 'Processing', items: [{ ...order.items[0], itemStatus: 'Pending' }, secondItem] };
+    const result = updateVendorOrderItemStatus({ ...state, vendors: [vendor, secondVendor], orders: [multi] }, 101, 8001, 'Confirmed');
+    expect(result.orders[0].items.map(item => item.itemStatus)).toEqual(['Confirmed', 'Processing']);
+    expect(result.orders[0].orderStatus).toBe('Confirmed');
+  });
+
+  test('rejects unsupported vendor order item statuses', () => {
+    expect(() => updateVendorOrderItemStatus(state, 101, 8001, 'Returned')).toThrow(/valid order status/);
+  });
+
   test('keeps a parent order processing while another vendor still has work in progress', () => {
     const secondVendor = { vendorId: 102, userId: 202, businessName: 'Other Store', status: 'Approved', isActive: true };
     const secondItem = { orderItemId: 8002, productId: 2001, productName: 'Desk Lamp', vendorId: 102, quantity: 1, unitPrice: 30, itemTotal: 30, itemStatus: 'Processing' };
