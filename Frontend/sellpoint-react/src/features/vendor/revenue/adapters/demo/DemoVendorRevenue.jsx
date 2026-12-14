@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useDemo } from '../../../../demo/DemoProvider';
-import { getVendorRevenue } from '../../../../demo/demoVendorService';
-import { DemoDashboardChrome } from '../../../../demo/DemoDashboardChrome';
+import { useDemo } from '../../../../../demo/DemoProvider';
+import { getVendorRevenue } from '../../../../../demo/demoVendorService';
+import { DemoDashboardChrome } from '../../../../../demo/DemoDashboardChrome';
 import VendorRevenueView from '../../views/VendorRevenueView';
 
 export default function DemoVendorRevenue() {
