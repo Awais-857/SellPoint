@@ -128,3 +128,77 @@
         flex-wrap: wrap;
     }
 }
+
+
+/* Consistent interactive states and readable status colours in both themes. */
+..admin--orders :is(.badge-approved, .badge-delivered, .status-toggle.active) {
+    background: var(--sp-color-success-soft);
+    color: var(--sp-color-success);
+}
+..admin--orders :is(.badge-pending, .stat.pending) {
+    background: var(--sp-color-warning-soft);
+    color: var(--sp-color-warning);
+}
+..admin--orders :is(.badge-rejected, .badge-cancelled, .status-toggle.inactive) {
+    background: var(--sp-color-danger-soft);
+    color: var(--sp-color-danger);
+}
+..admin--orders :is(.badge-suspended, .badge-confirmed) {
+    background: var(--sp-color-primary-soft);
+    color: var(--sp-color-primary);
+}
+..admin--orders :is(.view-btn, .edit-btn, .add-first-btn) {
+    background: var(--sp-color-primary);
+    color: var(--sp-color-primary-foreground);
+}
+..admin--orders :is(.view-btn:hover, .edit-btn:hover, .add-first-btn:hover) {
+    background: var(--sp-color-primary-hover);
+}
+..admin--orders :is(.approve-btn, .approve-modal-btn, .submit-modal-btn, .add-category-btn) {
+    background: var(--sp-color-primary);
+    color: var(--sp-color-primary-foreground);
+}
+..admin--orders :is(.approve-btn:hover, .approve-modal-btn:hover:not(:disabled), .submit-modal-btn:hover:not(:disabled), .add-category-btn:hover) {
+    background: var(--sp-color-primary-hover);
+}
+..admin--orders :is(.reject-btn, .delete-btn, .reject-modal-btn) {
+    background: var(--sp-color-danger);
+    color: #fff;
+}
+..admin--orders :is(.reject-btn:hover, .delete-btn:hover:not(:disabled), .reject-modal-btn:hover:not(:disabled)) {
+    filter: brightness(.92);
+}
+..admin--orders .modal-overlay {
+    background: var(--sp-overlay);
+}
+..admin--orders .modal-header,
+..admin--orders .modal-actions {
+    background: var(--sp-surface);
+}
+..admin--orders :is(.error-message, .error) {
+    background: var(--sp-color-danger-soft);
+    color: var(--sp-color-danger);
+    border: 1px solid var(--sp-color-danger-soft);
+}
+..admin--orders .loading {
+    min-height: 220px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+}
+..admin--orders .page-header h2,
+..admin--orders .admin-orders-main h2,
+..admin--orders .admin-disputes-main h2 {
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 750;
+    letter-spacing: -.025em;
+}
+@media (max-width: 760px) {
+    ..admin--orders :is(.modal-content, .vendor-detail-modal, .approve-modal) {
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 32px);
+    }
+    ..admin--orders .stats-summary {
+        justify-content: flex-start;
+    }
+}
