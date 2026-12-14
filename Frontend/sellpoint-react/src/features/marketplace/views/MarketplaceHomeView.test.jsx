@@ -57,7 +57,7 @@ describe('MarketplaceHomeView', () => {
     expect(onNavigate).toHaveBeenCalledWith('/products');
   });
 
-  test('shows the Demo-only Discover stores action only when enabled', () => {
+  test('shows the Discover stores action when enabled by either mode adapter', () => {
     const onNavigate = vi.fn();
     const { rerender } = render(<MarketplaceHomeView onNavigate={onNavigate} onAddToCart={vi.fn()} />);
 
