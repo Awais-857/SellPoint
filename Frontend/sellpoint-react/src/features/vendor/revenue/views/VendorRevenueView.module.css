@@ -10,7 +10,8 @@
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 22px}
 .statCard{min-width:0;display:flex;flex-direction:column;gap:9px;padding:19px;background:var(--sp-surface);border:1px solid var(--sp-border);border-radius:var(--sp-radius-lg)}
 .statCard>span{color:var(--sp-text-muted);font-size:12px}
-.statCard strong{color:var(--sp-text);font-size:clamp(19px,2vw,25px);overflow-wrap:anywhere}\n.statCard small{color:var(--sp-text-muted);font-size:11px}
+.statCard strong{color:var(--sp-text);font-size:clamp(19px,2vw,25px);overflow-wrap:anywhere}
+.statCard small{color:var(--sp-text-muted);font-size:11px}
 .statCard strong.pending{color:var(--sp-color-warning,#b7791f)}
 .panel{margin:18px 0;padding:22px;background:var(--sp-surface);border:1px solid var(--sp-border);border-radius:var(--sp-radius-lg)}
 .panelHeading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
