@@ -19,7 +19,8 @@ describe('Store views', () => {
   test('filters the Demo store list through its adapter callback', () => {
     const onSearchChange = vi.fn();
     renderInRouter(<StoreListingView mode="demo" search="book" onSearchChange={onSearchChange} stores={[]} />);
-    fireEvent.change(screen.getByLabelText('Search stores'), { target: { value: 'books' } });
+    expect(screen.getByText('Search Stores')).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Search Stores'), { target: { value: 'books' } });
     expect(onSearchChange).toHaveBeenCalledWith('books');
     expect(screen.getByText('No stores match your search.')).toBeInTheDocument();
   });
