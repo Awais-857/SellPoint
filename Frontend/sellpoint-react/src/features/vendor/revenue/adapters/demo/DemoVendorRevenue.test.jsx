@@ -2,13 +2,13 @@ import React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { getVendorRevenue } from '../../../../demo/demoVendorService';
+import { getVendorRevenue } from '../../../../../demo/demoVendorService';
 import DemoVendorRevenue from './DemoVendorRevenue';
 
-vi.mock('../../../../demo/DemoProvider', () => ({
+vi.mock('../../../../../demo/DemoProvider', () => ({
   useDemo: () => ({ session: { vendorId: 3 }, demoState: { sample: true } })
 }));
-vi.mock('../../../../demo/DemoDashboardChrome', () => ({ DemoDashboardChrome: () => <header>Demo vendor navigation</header> }));
+vi.mock('../../../../../demo/DemoDashboardChrome', () => ({ DemoDashboardChrome: () => <header>Demo vendor navigation</header> }));
 
 vi.mock('../../../../demo/demoVendorService', () => ({
   getVendorRevenue: vi.fn((_state, _vendorId, period) => ({
