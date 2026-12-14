@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import CustomerHeader from '../../../../components/CustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
 import { apiCatalogService } from '../../../../services/catalogService';
-import { storeService } from '../../../../services/storeService';
+import { apiStoreService } from '../../../../services/storeService';
 import { addToCart } from '../../../../services/cartHelper';
 import MarketplaceHomeView from '../../views/MarketplaceHomeView';
 
@@ -44,7 +44,7 @@ export default function ApiMarketplaceHome() {
 
     const loadStores = async () => {
       try {
-        const stores = await storeService.getStores();
+        const stores = await apiStoreService.getStores();
         if (active) setData(current => ({
           ...current,
           stores: (stores || []).slice(0, 3).map(store => ({
