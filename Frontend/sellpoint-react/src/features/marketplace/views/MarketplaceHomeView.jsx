@@ -199,7 +199,7 @@ export default function MarketplaceHomeView({
               <small>Discover products from independent stores.</small>
             </div>
           )}
-          <HeroSellerSpotlight store={featuredStore} onNavigate={onNavigate} />
+          <HeroSellerSpotlight store={featuredSeller} onNavigate={onNavigate} />
         </div>
       </section>
 
