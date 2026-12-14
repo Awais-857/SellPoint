@@ -24,6 +24,7 @@ describe('ApiVendorRevenue', () => {
     expect(container.querySelector('.vendor-dashboard-page')).toBeInTheDocument();
     expect(screen.getByText('Vendor navigation')).toBeInTheDocument();
     await screen.findByRole('cell', { name: 'Customer' });
+    expect(screen.getByRole('heading', { name: 'Revenue Overview (Last 6 Months)' })).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith('/vendor/revenue/summary');
     expect(api.get).toHaveBeenCalledWith('/vendor/revenue/transactions', { params: { limit: 10 } });
     expect(api.get).toHaveBeenCalledWith('/vendor/revenue/chart', { params: { period: 'monthly' } });
@@ -35,5 +36,6 @@ describe('ApiVendorRevenue', () => {
     await screen.findByRole('cell', { name: 'Customer' });
     fireEvent.click(screen.getByRole('button', { name: 'Yearly' }));
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/vendor/revenue/chart', { params: { period: 'yearly' } }));
+    expect(screen.getByRole('heading', { name: 'Revenue Overview (Last 5 Years)' })).toBeInTheDocument();
   });
 });
