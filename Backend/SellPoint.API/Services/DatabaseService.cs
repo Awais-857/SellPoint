@@ -1133,7 +1133,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                         {
                             chartData.Add(new ChartData
                             {
-                                Label = reader.GetString(0),
+                                Label = Convert.ToString(reader.GetValue(0), System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
                                 TotalRevenue = reader.GetDecimal(1)
                             });
                         }
