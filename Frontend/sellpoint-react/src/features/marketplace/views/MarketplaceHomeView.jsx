@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BookOpen, BriefcaseBusiness, Dumbbell, Gamepad2, Home as HomeIcon, Monitor, Shirt, Sparkles, Store } from 'lucide-react';
+import { ArrowRight, BookOpen, BriefcaseBusiness, Dumbbell, Gamepad2, Home as HomeIcon, Monitor, Package, Shirt, Sparkles, Store } from 'lucide-react';
 import ProductCard from '../../../components/ProductCard';
 import './MarketplaceHomeView.css';
 
@@ -24,6 +24,31 @@ function CategoryImage({ imageUrl, Icon }) {
         ? <img src={imageUrl} alt="" onError={() => setImageFailed(true)} />
         : <Icon aria-hidden="true" />}
     </span>
+  );
+}
+
+function HeroProductTile({ product, onNavigate }) {
+  const [imageFailed, setImageFailed] = React.useState(false);
+  const price = Number(product.price);
+
+  return (
+    <button
+      type="button"
+      className="market-hero-product"
+      onClick={() => onNavigate('/product/' + product.productId)}
+      aria-label={'View ' + product.productName}
+    >
+      <span className="market-hero-product-image">
+        {product.imageUrl && !imageFailed
+          ? <img src={product.imageUrl} alt="" onError={() => setImageFailed(true)} />
+          : <Package aria-hidden="true" />}
+      </span>
+      <span className="market-hero-product-info">
+        <strong>{product.productName}</strong>
+        {Number.isFinite(price) && <small>${price.toFixed(2)}</small>}
+      </span>
+      <ArrowRight className="market-hero-product-arrow" size={16} aria-hidden="true" />
+    </button>
   );
 }
 
@@ -112,18 +137,40 @@ export default function MarketplaceHomeView({
   onAddToCart,
   showDiscoverStores = false
 }) {
+  const heroProducts = featuredProducts.slice(0, 2);
+
   return (
     <main className="market-home">
       {header}
       <section className="market-hero">
-        <div>
+        <div className="market-hero-copy">
           <small>WELCOME TO SELLPOINT</small>
           <h1>Discover products.<br /><span>Support great stores.</span></h1>
-          <p>Explore a growing collection of products from independent marketplace sellers, all in one place.</p>
-          <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
-          {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
+          <p>Explore products from independent sellers and find something worth bringing home.</p>
+          <div className="market-hero-actions">
+            <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
+            {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
+          </div>
         </div>
-        <div className="market-hero-art"><Store size={82} /></div>
+        <div className="market-hero-showcase" aria-label="Featured marketplace products">
+          <div className="market-hero-showcase-heading">
+            <span>FEATURED FINDS</span>
+            <small>From across the marketplace</small>
+          </div>
+          {heroProducts.length > 0 ? (
+            <div className="market-hero-products">
+              {heroProducts.map(product => (
+                <HeroProductTile key={product.productId} product={product} onNavigate={onNavigate} />
+              ))}
+            </div>
+          ) : (
+            <div className="market-hero-showcase-empty">
+              <span><Store size={38} aria-hidden="true" /></span>
+              <strong>Explore the marketplace</strong>
+              <small>Discover products from independent stores.</small>
+            </div>
+          )}
+        </div>
       </section>
 
       <div className="market-content">
