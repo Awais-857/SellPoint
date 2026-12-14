@@ -133,7 +133,7 @@ export const cancelDemoOrder = (demoState, orderId, customerId) => {
   if (!order) throw new Error('Order not found.');
   if (!['Pending', 'Confirmed'].includes(order.orderStatus)) throw new Error('Only pending or confirmed orders can be cancelled.');
 
-  const cancelledOrder = { ...order, orderStatus: 'Cancelled' };
+  const cancelledOrder = { ...order, orderStatus: 'Cancelled', items: (order.items || []).map(item => ({ ...item, itemStatus: 'Cancelled' })) };
   const products = demoState.products.map(product => {
     const cancelledItems = (order.items || []).filter(item => item.productId === product.productId);
     if (!cancelledItems.length) return product;
