@@ -25,6 +25,12 @@ export default function DemoVendorRevenue() {
       loading={false}
       error=""
       description="Calculated from fictional orders and your store's order items."
+      chartTitle={period === 'monthly' ? 'Monthly sales' : 'Yearly sales'}
+      summaryCardNotes={{
+        totalSales: 'Excludes cancelled/refunded orders',
+        averageOrderValue: 'Based on eligible revenue orders',
+        pendingPayments: 'Awaiting payment in demo records'
+      }}
       summary={revenue.summary}
       transactions={transactions}
       chartData={revenue.chartData.map(item => ({ label: item.period, totalRevenue: item.totalRevenue }))}
