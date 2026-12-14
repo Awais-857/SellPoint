@@ -194,3 +194,34 @@
         width: 100%;
     }
 }
+/* API moderation uses the same content width and review-card rhythm as Demo Mode. */
+.admin-reviews-main {
+    width: min(100% - 40px, 1200px);
+    padding: 38px 0 70px;
+}
+.review-card {
+    border-radius: var(--sp-radius-lg);
+    box-shadow: var(--sp-shadow-sm);
+}
+.review-actions {
+    border-color: var(--sp-border);
+}
+.pending,
+.count {
+    background: var(--sp-color-warning-soft);
+    border-color: transparent;
+    color: var(--sp-color-warning);
+}
+.admin-reviews-page :is(button):focus-visible {
+    outline: 3px solid var(--sp-color-primary);
+    outline-offset: 2px;
+}
+@media (max-width: 700px) {
+    .admin-reviews-main {
+        width: calc(100% - 26px);
+        padding-top: 25px;
+    }
+    .review-card {
+        padding: 16px;
+    }
+}
