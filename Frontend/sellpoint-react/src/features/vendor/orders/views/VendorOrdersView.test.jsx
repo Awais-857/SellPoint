@@ -31,7 +31,7 @@ describe('VendorOrdersView', () => {
   test('shows vendor-specific order totals and item information', () => {
     render(<VendorOrdersView {...props} />);
     expect(screen.getByText('Amina Khan')).toBeInTheDocument();
-    expect(screen.getByText('$42.00')).toBeInTheDocument();
+    expect(screen.getAllByText('$42.00')).toHaveLength(2);
     expect(screen.getByText('Desk Lamp')).toBeInTheDocument();
     expect(screen.getByText("Your store's items")).toBeInTheDocument();
   });
