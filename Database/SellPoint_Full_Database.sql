@@ -2121,7 +2121,7 @@ BEGIN
           AND vp.ApprovalStatus = 'Approved'
     )
     BEGIN
-        THROW 50001, 'Product is not available for wishlist.', 1;
+        ;THROW 50001, 'Product is not available for wishlist.', 1;
     END;
 
     IF NOT EXISTS (
