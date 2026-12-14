@@ -31,6 +31,27 @@ describe('MarketplaceHomeView', () => {
     expect(screen.getByText('Customer footer')).toBeInTheDocument();
   });
 
+  test('uses real featured products in the hero and navigates to their details', () => {
+    const onNavigate = vi.fn();
+    render(
+      <MarketplaceHomeView
+        featuredProducts={[
+          { productId: 31, productName: 'Wireless Headphones', price: 49.99, imageUrl: 'https://images.unsplash.com/headphones.jpg' },
+          { productId: 32, productName: 'Desk Lamp', price: 24.5, imageUrl: '' },
+          { productId: 33, productName: 'Travel Mug', price: 12 }
+        ]}
+        onNavigate={onNavigate}
+        onAddToCart={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'View Wireless Headphones' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View Desk Lamp' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'View Travel Mug' })).not.toBeInTheDocument();
+    expect(screen.getByText('$49.99')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'View Wireless Headphones' }));
+    expect(onNavigate).toHaveBeenCalledWith('/product/31');
+  });
 
   test('uses category icons only when a category photo is missing or fails to load', () => {
     render(
