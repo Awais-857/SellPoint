@@ -1468,12 +1468,12 @@ BEGIN
         INNER JOIN (
             SELECT ProductID,SUM(Quantity) AS Quantity
             FROM OrderItems
-            WHERE OrderID=@OrderID AND ItemStatus<>'Cancelled'
+            WHERE OrderID=@OrderID AND ISNULL(ItemStatus,'Pending')<>'Cancelled'
             GROUP BY ProductID
         ) R ON R.ProductID=Products.ProductID;
 
         UPDATE OrderItems SET ItemStatus='Cancelled'
-        WHERE OrderID=@OrderID AND ItemStatus<>'Cancelled';
+        WHERE OrderID=@OrderID AND ISNULL(ItemStatus,'Pending')<>'Cancelled';
 
         UPDATE Orders SET OrderStatus='Cancelled',ModifiedDate=GETDATE()
         WHERE OrderID=@OrderID AND CustomerID=@CustomerID AND OrderStatus=@PreviousStatus;
@@ -1548,12 +1548,12 @@ BEGIN
         END;
 
         SELECT @Total=COUNT(*),
-               @Cancelled=SUM(CASE WHEN ItemStatus='Cancelled' THEN 1 ELSE 0 END),
-               @Active=SUM(CASE WHEN ItemStatus NOT IN ('Cancelled','Returned') THEN 1 ELSE 0 END),
-               @Delivered=SUM(CASE WHEN ItemStatus='Delivered' THEN 1 ELSE 0 END),
-               @Shipped=SUM(CASE WHEN ItemStatus='Shipped' THEN 1 ELSE 0 END),
-               @Pending=SUM(CASE WHEN ItemStatus='Pending' THEN 1 ELSE 0 END),
-               @Confirmed=SUM(CASE WHEN ItemStatus IN ('Confirmed','Processing') THEN 1 ELSE 0 END)
+               @Cancelled=SUM(CASE WHEN ISNULL(ItemStatus,'Pending')='Cancelled' THEN 1 ELSE 0 END),
+               @Active=SUM(CASE WHEN ISNULL(ItemStatus,'Pending') NOT IN ('Cancelled','Returned') THEN 1 ELSE 0 END),
+               @Delivered=SUM(CASE WHEN ISNULL(ItemStatus,'Pending')='Delivered' THEN 1 ELSE 0 END),
+               @Shipped=SUM(CASE WHEN ISNULL(ItemStatus,'Pending')='Shipped' THEN 1 ELSE 0 END),
+               @Pending=SUM(CASE WHEN ISNULL(ItemStatus,'Pending')='Pending' THEN 1 ELSE 0 END),
+               @Confirmed=SUM(CASE WHEN ISNULL(ItemStatus,'Pending') IN ('Confirmed','Processing') THEN 1 ELSE 0 END)
         FROM OrderItems WHERE OrderID=@OrderID;
 
         SET @NextStatus=@PreviousStatus;
