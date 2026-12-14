@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import DashboardShell from './DashboardShell';
 import styles from './AdminDisputes.module.css';
 
 function AdminDisputes() {
@@ -55,6 +56,25 @@ function AdminDisputes() {
 
     return (
         <div className={styles['admin-disputes-container']}>
+            <DashboardShell
+                role="admin"
+                active="disputes"
+                displayName={localStorage.getItem('username') || 'Admin'}
+                accountEmail={localStorage.getItem('userEmail') || ''}
+                navigationItems={[
+                    { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
+                    { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
+                    { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
+                    { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
+                    { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
+                    { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
+                    { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
+                ]}
+                onSignOut={() => {
+                    localStorage.clear();
+                    navigate('/login', { replace: true });
+                }}
+            />
             <div className={styles['admin-disputes-header']}>
                 <h1 onClick={() => navigate('/admin-dashboard')}>SellPoint Admin</h1>
                 <div className={styles['header-links']}>
