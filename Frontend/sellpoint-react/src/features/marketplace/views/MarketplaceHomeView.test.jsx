@@ -23,7 +23,7 @@ describe('MarketplaceHomeView', () => {
     expect(document.querySelector('.market-category-image img')).toHaveAttribute('src', 'https://images.unsplash.com/category.jpg');
     expect(document.querySelector('.market-category-image svg')).not.toBeInTheDocument();
     expect(document.querySelector('.market-store-icon img')).toHaveAttribute('src', 'https://images.unsplash.com/store-logo.jpg');
-    expect(screen.getByRole('heading', { name: 'Discover products.Support great stores.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Discover more.Shop from independent stores.' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Electronics/ }));
     expect(onNavigate).toHaveBeenCalledWith('/products?category=7');
     fireEvent.click(screen.getByRole('button', { name: /Visit Sample Store/ }));
@@ -51,7 +51,7 @@ describe('MarketplaceHomeView', () => {
     const heroShowcase = screen.getByLabelText('Featured marketplace products');
     expect(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' })).toHaveClass('market-hero-product-featured');
     expect(within(heroShowcase).getByRole('button', { name: 'View Desk Lamp' })).toHaveClass('market-hero-product-secondary');
-    expect(within(heroShowcase).queryByRole('button', { name: 'View Travel Mug' })).not.toBeInTheDocument();
+    expect(within(heroShowcase).getByRole('button', { name: 'View Travel Mug' })).toBeInTheDocument();
     expect(within(heroShowcase).getByText('$49.99')).toBeInTheDocument();
     fireEvent.click(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' }));
     expect(onNavigate).toHaveBeenCalledWith('/product/31');
@@ -85,5 +85,6 @@ describe('MarketplaceHomeView', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Marketplace unavailable');
     expect(screen.getByText('No categories are available yet.')).toBeInTheDocument();
     expect(screen.queryByText('Meet our stores')).not.toBeInTheDocument();
+    expect(screen.queryByText('FEATURED SELLER')).not.toBeInTheDocument();
   });
 });

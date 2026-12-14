@@ -30,6 +30,7 @@ function CategoryImage({ imageUrl, Icon }) {
 function HeroProductTile({ product, onNavigate, featured = false }) {
   const [imageFailed, setImageFailed] = React.useState(false);
   const price = Number(product.price);
+  const hasPrice = product.price !== null && product.price !== undefined && product.price !== '' && Number.isFinite(price);
 
   return (
     <button
@@ -45,9 +46,39 @@ function HeroProductTile({ product, onNavigate, featured = false }) {
       </span>
       <span className="market-hero-product-info">
         <strong>{product.productName}</strong>
-        {Number.isFinite(price) && <small>${price.toFixed(2)}</small>}
+        {hasPrice && <small>${price.toFixed(2)}</small>}
       </span>
       <ArrowRight className="market-hero-product-arrow" size={16} aria-hidden="true" />
+    </button>
+  );
+}
+
+function SellerSpotlight({ store, onNavigate }) {
+  const [logoFailed, setLogoFailed] = React.useState(false);
+  if (!store) return null;
+
+  const productCount = Number(store.productCount);
+  const hasProductCount = Number.isFinite(productCount) && productCount > 0;
+
+  return (
+    <button
+      type="button"
+      className="market-hero-seller"
+      onClick={() => onNavigate('/store/' + store.id)}
+      aria-label={'Visit ' + store.name}
+    >
+      <span className="market-hero-seller-logo">
+        {store.logoUrl && !logoFailed
+          ? <img src={store.logoUrl} alt="" onError={() => setLogoFailed(true)} />
+          : <Store size={22} aria-hidden="true" />}
+      </span>
+      <span className="market-hero-seller-info">
+        <small>FEATURED SELLER</small>
+        <strong>{store.name}</strong>
+        <span>{store.description || 'Discover this independent seller.'}</span>
+        {hasProductCount && <span className="market-hero-seller-count">{productCount} products to explore</span>}
+      </span>
+      <ArrowRight className="market-hero-seller-arrow" size={18} aria-hidden="true" />
     </button>
   );
 }
@@ -137,31 +168,38 @@ export default function MarketplaceHomeView({
   onAddToCart,
   showDiscoverStores = false
 }) {
-  const heroProducts = featuredProducts.slice(0, 2);
+  const heroProducts = featuredProducts.slice(0, 3);
+  const featuredSeller = stores[0] || null;
 
   return (
     <main className="market-home">
       {header}
       <section className="market-hero">
         <div className="market-hero-copy">
-          <small>WELCOME TO SELLPOINT</small>
-          <h1>Find something great.<br /><span>Back independent sellers.</span></h1>
-          <p>Explore useful finds from independent stores and support the people behind them.</p>
+          <small>ONE MARKETPLACE. MANY GREAT FINDS.</small>
+          <h1>Discover more.<br /><span>Shop from independent stores.</span></h1>
+          <p>Explore products across categories and discover the sellers behind them.</p>
           <div className="market-hero-actions">
             <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
-            {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
           </div>
         </div>
-        <div className="market-hero-showcase" aria-label="Featured marketplace products">
+        <div className="market-hero-showcase" aria-label="Featured marketplace products and seller">
           <div className="market-hero-showcase-heading">
             <span>HANDPICKED FOR YOU</span>
             <small>Discover something worth sharing</small>
           </div>
           {heroProducts.length > 0 ? (
             <div className="market-hero-products">
-              {heroProducts.map((product, index) => (
-                <HeroProductTile key={product.productId} product={product} onNavigate={onNavigate} featured={index === 0} />
-              ))}
+              <div className="market-hero-featured-column">
+                <HeroProductTile product={heroProducts[0]} onNavigate={onNavigate} featured />
+              </div>
+              {heroProducts.length > 1 && (
+                <div className="market-hero-supporting-column">
+                  {heroProducts.slice(1).map(product => (
+                    <HeroProductTile key={product.productId} product={product} onNavigate={onNavigate} />
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className="market-hero-showcase-empty">
@@ -170,6 +208,7 @@ export default function MarketplaceHomeView({
               <small>Discover products from independent stores.</small>
             </div>
           )}
+          <SellerSpotlight store={featuredSeller} onNavigate={onNavigate} />
         </div>
       </section>
 
