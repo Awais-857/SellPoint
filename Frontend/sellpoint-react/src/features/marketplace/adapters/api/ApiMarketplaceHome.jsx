@@ -17,6 +17,7 @@ export default function ApiMarketplaceHome() {
 
   useEffect(() => {
     let active = true;
+
     const loadMarketplace = async () => {
       try {
         const [categories, featured, latest] = await Promise.all([
@@ -24,12 +25,15 @@ export default function ApiMarketplaceHome() {
           apiCatalogService.listProducts({ sortBy: 'Popularity', sortOrder: 'DESC', pageNumber: 1, pageSize: 8 }),
           apiCatalogService.listProducts({ sortBy: 'CreatedDate', sortOrder: 'DESC', pageNumber: 1, pageSize: 4 })
         ]);
-        if (active) setData(current => ({
-          ...current,
-          categories: (categories || []).filter(item => item.isActive !== false).slice(0, 8),
-          featuredProducts: featured?.products || [],
-          latestProducts: latest?.products || []
-        }));
+
+        if (active) {
+          setData(current => ({
+            ...current,
+            categories: (categories || []).filter(item => item.isActive !== false).slice(0, 8),
+            featuredProducts: featured?.products || [],
+            latestProducts: latest?.products || []
+          }));
+        }
       } catch (loadError) {
         console.error(loadError);
         if (active) setError('We could not load the marketplace. Please try again.');
@@ -37,26 +41,49 @@ export default function ApiMarketplaceHome() {
         if (active) setLoading(false);
       }
     };
+
     const loadStores = async () => {
       try {
         const stores = await apiStoreService.getStores();
-        if (active) setData(current => ({ ...current, stores: (stores || []).slice(0, 3).map(store => ({
-          id: store.storeId, name: store.storeName, description: store.description, productCount: store.productCount
-        })) }));
+        if (active) setData(current => ({
+          ...current,
+          stores: (stores || []).slice(0, 3).map(store => ({
+            id: store.storeId,
+            name: store.storeName,
+            description: store.description,
+            productCount: store.productCount
+          }))
+        }));
       } catch (storeError) {
+        // Store discovery is an optional homepage section; keep other content visible.
         console.error('Unable to load marketplace stores.', storeError);
       }
     };
+
     loadMarketplace();
     loadStores();
     return () => { active = false; };
   }, []);
 
   const handleAddToCart = async product => {
-    try { await addToCart(product, 1); window.alert(product.productName + ' added to cart.'); }
-    catch (addError) { window.alert(addError.message || 'Unable to add this product.'); }
+    try {
+      await addToCart(product, 1);
+      window.alert(product.productName + ' added to cart.');
+    } catch (addError) {
+      window.alert(addError.message || 'Unable to add this product.');
+    }
   };
 
-  return <MarketplaceHomeView header={<CustomerHeader />} footer={<CustomerFooter />} {...data}
-    loading={loading} error={error} onNavigate={navigate} onAddToCart={handleAddToCart} showDiscoverStores />;
+  return (
+    <MarketplaceHomeView
+      header={<CustomerHeader />}
+      footer={<CustomerFooter />}
+      {...data}
+      loading={loading}
+      error={error}
+      onNavigate={navigate}
+      onAddToCart={handleAddToCart}
+      showDiscoverStores
+    />
+  );
 }
