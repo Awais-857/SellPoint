@@ -2,10 +2,10 @@ import React from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import api from '../../../../../services/api';
+import api from '../../../../../../services/api';
 import ApiVendorRevenue from './ApiVendorRevenue';
 
-vi.mock('../../../../services/api', () => ({ default: { get: vi.fn() } }));
+vi.mock('../../../../../services/api', () => ({ default: { get: vi.fn() } }));
 vi.mock('../../../../../components/DashboardShell', () => ({ default: () => <header>Vendor navigation</header> }));
 
 describe('ApiVendorRevenue', () => {
