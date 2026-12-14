@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import styles from './VendorOrdersView.module.css';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
@@ -6,10 +6,9 @@ const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
 
 export default function VendorOrdersView({
   orders = [], loading, error, filter, statusOptions, onFilterChange,
-  onRetry, onUpdateStatus, updatingStatus, onViewDetails, selectedOrder,
+  onRetry, onUpdateStatus, updatingStatus, onViewDetails, selectedOrder, filterOptions,
   loadingDetails, onCloseDetails
 }) {
-  const [confirmingItem, setConfirmingItem] = useState(null);
   const filteredOrders = useMemo(() => filter === 'All'
     ? orders
     : orders.filter(order => String(order.orderStatus || '').toLowerCase() === filter.toLowerCase()), [orders, filter]);
@@ -25,11 +24,11 @@ export default function VendorOrdersView({
           <p>Review orders containing products from your store and update each item's fulfilment status.</p></div>
       </header>
       <nav className={styles.filters} aria-label="Filter orders">
-        {['All', ...statusOptions].map(status => <button type="button" key={status}
+        {['All', ...(filterOptions || statusOptions)].map(status => <button type="button" key={status}
           className={filter === status ? styles.active : ''} aria-pressed={filter === status}
           onClick={() => onFilterChange(status)}>{status === 'All' ? 'All orders' : status}</button>)}
       </nav>
-      {error && <div className={styles.error} role="alert"><span>{error}</span><button type="button" onClick={onRetry}>Retry</button></div>}
+      {error && <div className={styles.error} role="alert"><span>{error}</span>{onRetry && <button type="button" onClick={onRetry}>Retry</button>}</div>}
       {loading ? <div className={styles.state} role="status">Loading orders…</div>
         : filteredOrders.length === 0 ? <div className={styles.empty}><span aria-hidden="true">📦</span><h2>No matching orders</h2><p>Orders containing your products will appear here.</p></div>
         : <section className={styles.list} aria-label="Customer orders">
@@ -46,7 +45,7 @@ export default function VendorOrdersView({
                 <div className={styles.itemActions}><strong>{money(item.totalPrice)}</strong>
                   <select aria-label={`Status for ${item.productName || 'order item'}`} value={item.itemStatus || 'Pending'}
                     disabled={updatingStatus} onChange={event => changeStatus(item, event.target.value)}>
-                    {statusOptions.map(option => <option key={option} value={option}>{option}</option>)}
+                    {item.itemStatus && !statusOptions.includes(item.itemStatus) && <option value={item.itemStatus} disabled>{item.itemStatus}</option>}{statusOptions.map(option => <option key={option} value={option}>{option}</option>)}
                   </select>
                 </div>
               </div>)}
