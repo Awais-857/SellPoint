@@ -26,6 +26,8 @@ export default function VendorRevenueView({
   loading,
   error,
   description = 'Review your store sales, payment activity and revenue trends.',
+  chartTitle = 'Revenue overview',
+  summaryCardNotes = {},
   summary = {},
   transactions = [],
   chartData = [],
@@ -71,6 +73,7 @@ export default function VendorRevenueView({
                   <strong className={card.pending ? styles.pending : ''}>
                     {card.key === 'orderProgress' ? card.format(null, summary) : card.format(summary[card.key])}
                   </strong>
+                  {summaryCardNotes[card.key] && <small>{summaryCardNotes[card.key]}</small>}
                   {card.key === 'totalOrders' && <small>{Number(summary.deliveredOrders || 0)} delivered</small>}
                 </article>
               ))}
@@ -78,8 +81,7 @@ export default function VendorRevenueView({
 
             <section className={styles.panel} aria-labelledby="revenue-chart-title">
               <div className={styles.panelHeading}>
-                <h2 id="revenue-chart-title">Revenue overview</h2>
-                <p>{period === 'monthly' ? 'Monthly performance' : 'Yearly performance'}</p>
+                <h2 id="revenue-chart-title">{chartTitle}</h2>
               </div>
               {chartData.length === 0 ? (
                 <div className={styles.empty}>No revenue data available for the selected period.</div>
