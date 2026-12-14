@@ -107,8 +107,14 @@ describe('demoVendorService', () => {
   });
 
   test('keeps the This month summary independent of the selected chart period', () => {
-    const monthly = getVendorRevenue(state, 101, 'monthly').summary.monthlySales;
-    const yearly = getVendorRevenue(state, 101, 'yearly').summary.monthlySales;
+    const now = new Date();
+    const currentMonthOrder = {
+      ...order,
+      orderDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-15`
+    };
+    const currentMonthState = { ...state, orders: [currentMonthOrder] };
+    const monthly = getVendorRevenue(currentMonthState, 101, 'monthly').summary.monthlySales;
+    const yearly = getVendorRevenue(currentMonthState, 101, 'yearly').summary.monthlySales;
     expect(monthly).toBe(100);
     expect(yearly).toBe(monthly);
   });
