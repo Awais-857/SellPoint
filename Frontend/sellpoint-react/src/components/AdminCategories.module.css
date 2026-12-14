@@ -514,3 +514,77 @@
         flex-wrap: wrap;
     }
 }
+
+
+/* Consistent interactive states and readable status colours in both themes. */
+..admin--categories :is(.badge-approved, .badge-delivered, .status-toggle.active) {
+    background: var(--sp-color-success-soft);
+    color: var(--sp-color-success);
+}
+..admin--categories :is(.badge-pending, .stat.pending) {
+    background: var(--sp-color-warning-soft);
+    color: var(--sp-color-warning);
+}
+..admin--categories :is(.badge-rejected, .badge-cancelled, .status-toggle.inactive) {
+    background: var(--sp-color-danger-soft);
+    color: var(--sp-color-danger);
+}
+..admin--categories :is(.badge-suspended, .badge-confirmed) {
+    background: var(--sp-color-primary-soft);
+    color: var(--sp-color-primary);
+}
+..admin--categories :is(.view-btn, .edit-btn, .add-first-btn) {
+    background: var(--sp-color-primary);
+    color: var(--sp-color-primary-foreground);
+}
+..admin--categories :is(.view-btn:hover, .edit-btn:hover, .add-first-btn:hover) {
+    background: var(--sp-color-primary-hover);
+}
+..admin--categories :is(.approve-btn, .approve-modal-btn, .submit-modal-btn, .add-category-btn) {
+    background: var(--sp-color-primary);
+    color: var(--sp-color-primary-foreground);
+}
+..admin--categories :is(.approve-btn:hover, .approve-modal-btn:hover:not(:disabled), .submit-modal-btn:hover:not(:disabled), .add-category-btn:hover) {
+    background: var(--sp-color-primary-hover);
+}
+..admin--categories :is(.reject-btn, .delete-btn, .reject-modal-btn) {
+    background: var(--sp-color-danger);
+    color: #fff;
+}
+..admin--categories :is(.reject-btn:hover, .delete-btn:hover:not(:disabled), .reject-modal-btn:hover:not(:disabled)) {
+    filter: brightness(.92);
+}
+..admin--categories .modal-overlay {
+    background: var(--sp-overlay);
+}
+..admin--categories .modal-header,
+..admin--categories .modal-actions {
+    background: var(--sp-surface);
+}
+..admin--categories :is(.error-message, .error) {
+    background: var(--sp-color-danger-soft);
+    color: var(--sp-color-danger);
+    border: 1px solid var(--sp-color-danger-soft);
+}
+..admin--categories .loading {
+    min-height: 220px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+}
+..admin--categories .page-header h2,
+..admin--categories .admin-orders-main h2,
+..admin--categories .admin-disputes-main h2 {
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 750;
+    letter-spacing: -.025em;
+}
+@media (max-width: 760px) {
+    ..admin--categories :is(.modal-content, .vendor-detail-modal, .approve-modal) {
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 32px);
+    }
+    ..admin--categories .stats-summary {
+        justify-content: flex-start;
+    }
+}
