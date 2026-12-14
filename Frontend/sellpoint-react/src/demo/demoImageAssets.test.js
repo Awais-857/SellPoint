@@ -11,7 +11,11 @@ describe('Demo marketplace image assets', () => {
 
   test('maps every seeded demo product to a relevant image', () => {
     expect(Object.keys(DEMO_PRODUCT_IMAGES)).toHaveLength(38);
-    expect(new Set(Object.values(DEMO_PRODUCT_IMAGES)).size).toBe(32);
+    expect(new Set(Object.values(DEMO_PRODUCT_IMAGES)).size).toBe(33);
+    expect(DEMO_PRODUCT_IMAGES['Desk Lamp']).toBe('photo-1570974802254-4b0ad1a755f5');
+    expect(DEMO_PRODUCT_IMAGES['Running Bottle']).toBe('photo-1625708458528-802ec79b1ed8');
+    expect(DEMO_PRODUCT_IMAGES['Ergonomic Office Chair']).toBe('photo-1750306957820-f778b67c4e13');
+    expect(DEMO_PRODUCT_IMAGES['Running Bottle']).not.toBe(DEMO_PRODUCT_IMAGES['Insulated Water Bottle']);
     Object.keys(DEMO_PRODUCT_IMAGES).forEach(name => {
       expect(getDemoProductImage(name)).toMatch(/^https:\/\/images\.unsplash\.com\//);
     });
