@@ -149,7 +149,7 @@ namespace SellPoint.API.Controllers
                 if (string.Equals(status, "Processing", StringComparison.OrdinalIgnoreCase))
                     status = "Confirmed";
                 var allowed = new[] { "Pending", "Confirmed", "Shipped", "Delivered" };
-                var canonical = allowed.FirstOrDefault(value => string.Equals(value, status, StringComparison.OrdinalIgnoreCase));
+                var canonical = Array.Find(allowed, value => string.Equals(value, status, StringComparison.OrdinalIgnoreCase));
                 if (canonical == null)
                     return BadRequest(new { message = "Unsupported order status." });
 
