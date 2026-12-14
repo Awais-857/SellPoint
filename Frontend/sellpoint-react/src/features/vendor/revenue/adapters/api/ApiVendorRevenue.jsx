@@ -45,7 +45,7 @@ export default function ApiVendorRevenue() {
     navigate('/login', { replace: true });
   };
 
-  return <>
+  return <div className="vendor-dashboard-page">
     <DashboardShell
       role="vendor"
       active="revenue"
@@ -72,5 +72,5 @@ export default function ApiVendorRevenue() {
       onManageProducts={() => navigate('/vendor/products')}
       onPrint={() => window.print()}
     />
-  </>;
+  </div>;
 }
