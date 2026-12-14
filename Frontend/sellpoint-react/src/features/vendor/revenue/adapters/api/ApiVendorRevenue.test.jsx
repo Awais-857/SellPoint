@@ -20,7 +20,8 @@ describe('ApiVendorRevenue', () => {
   });
 
   test('loads the existing revenue endpoints and displays their data', async () => {
-    render(<MemoryRouter><ApiVendorRevenue /></MemoryRouter>);
+    const { container } = render(<MemoryRouter><ApiVendorRevenue /></MemoryRouter>);
+    expect(container.querySelector('.vendor-dashboard-page')).toBeInTheDocument();
     expect(screen.getByText('Vendor navigation')).toBeInTheDocument();
     await screen.findByRole('cell', { name: 'Customer' });
     expect(api.get).toHaveBeenCalledWith('/vendor/revenue/summary');
@@ -29,7 +30,8 @@ describe('ApiVendorRevenue', () => {
   });
 
   test('requests the yearly chart when the period changes', async () => {
-    render(<MemoryRouter><ApiVendorRevenue /></MemoryRouter>);
+    const { container } = render(<MemoryRouter><ApiVendorRevenue /></MemoryRouter>);
+    expect(container.querySelector('.vendor-dashboard-page')).toBeInTheDocument();
     await screen.findByRole('cell', { name: 'Customer' });
     fireEvent.click(screen.getByRole('button', { name: 'Yearly' }));
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/vendor/revenue/chart', { params: { period: 'yearly' } }));
