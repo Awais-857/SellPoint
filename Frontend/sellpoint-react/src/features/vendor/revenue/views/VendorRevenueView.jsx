@@ -25,6 +25,7 @@ const summaryCards = [
 export default function VendorRevenueView({
   loading,
   error,
+  description = 'Review your store sales, payment activity and revenue trends.',
   summary = {},
   transactions = [],
   chartData = [],
@@ -45,7 +46,7 @@ export default function VendorRevenueView({
         <PageHeading
           eyebrow="STORE PERFORMANCE"
           title="Revenue overview"
-          description="Review your store sales, payment activity and revenue trends."
+          description={description}
           action={
             <div className={styles.periodSelector} aria-label="Revenue period">
               <button type="button" className={period === 'monthly' ? styles.active : ''} aria-pressed={period === 'monthly'} onClick={() => onPeriodChange('monthly')}>Monthly</button>
