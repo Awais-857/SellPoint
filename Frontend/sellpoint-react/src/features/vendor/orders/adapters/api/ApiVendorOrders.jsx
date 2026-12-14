@@ -21,7 +21,11 @@ export default function ApiVendorOrders() {
     setError('');
     try {
       const response = await api.get('/vendor/orders');
-      setOrders(Array.isArray(response.data) ? response.data : []);
+      setOrders(Array.isArray(response.data) ? response.data.map(order => ({
+        ...order,
+        vendorSubtotal: order.totalAmount,
+        items: Array.isArray(order.items) ? order.items : []
+      })) : []);
     } catch (err) {
       console.error('Failed to fetch vendor orders', err);
       setError('We could not load your orders. Please try again.');
