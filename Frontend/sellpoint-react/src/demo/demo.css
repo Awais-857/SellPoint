@@ -19,21 +19,21 @@
   box-sizing: border-box;
 }
 
-.demo-brand {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.7px;
+.demo-portal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
 }
 
-.demo-brand span {
-  margin-left: 7px;
+.demo-brand-badge {
   padding: 4px 7px;
   border-radius: 5px;
   background: #e9f2ff;
   color: #1769c2;
   font-size: 10px;
+  font-weight: 800;
   letter-spacing: 1px;
-  vertical-align: middle;
 }
 
 .demo-eyebrow {
@@ -93,8 +93,14 @@
 }
 
 .demo-role-icon {
+  width: 42px;
+  height: 42px;
   margin-bottom: 17px;
-  font-size: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--sp-color-primary-soft, #e9f2ff);
+  color: var(--sp-color-primary, #1769c2);
 }
 
 .demo-role-title {
@@ -293,6 +299,6 @@
   font: inherit;
 }
 
-.demo-portal-brand-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.demo-portal-brand-row .demo-brand{margin-bottom:0}@media(max-width:520px){.demo-portal-brand-row{align-items:flex-start;flex-wrap:wrap}}
+.demo-portal-brand-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.demo-portal-brand{display:inline-flex;align-items:center;gap:9px;min-width:0}@media(max-width:520px){.demo-portal-brand-row{align-items:flex-start;flex-wrap:wrap}}
 
 .demo-workspace-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
