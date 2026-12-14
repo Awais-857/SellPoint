@@ -4,7 +4,7 @@ import { DemoDashboardChrome } from '../../../../../demo/DemoDashboardChrome';
 import { getVendorOrders, updateVendorOrderItemStatus } from '../../../../../demo/demoVendorService';
 import VendorOrdersView from '../../views/VendorOrdersView';
 
-const STATUS_OPTIONS = ['Pending', 'Processing', 'Shipped', 'Delivered'];
+const STATUS_OPTIONS = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
 
 export default function DemoVendorOrders() {
   const { session, demoState, updateDemoState } = useDemo();
@@ -36,7 +36,7 @@ export default function DemoVendorOrders() {
   return <div className="vendor-dashboard-page">
     <DemoDashboardChrome role="vendor" active="orders" />
     <VendorOrdersView orders={orders} loading={false} error={error} filter={filter}
-      statusOptions={STATUS_OPTIONS} filterOptions={['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled']} onFilterChange={setFilter}
+      statusOptions={STATUS_OPTIONS} filterOptions={['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled']} onFilterChange={setFilter}
       onRetry={() => {}} onUpdateStatus={updateStatus} updatingStatus={updatingStatus} />
   </div>;
 }
