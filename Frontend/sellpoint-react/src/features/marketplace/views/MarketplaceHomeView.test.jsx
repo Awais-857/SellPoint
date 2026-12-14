@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import MarketplaceHomeView from './MarketplaceHomeView';
@@ -48,11 +48,12 @@ describe('MarketplaceHomeView', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('button', { name: 'View Wireless Headphones' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View Desk Lamp' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'View Travel Mug' })).not.toBeInTheDocument();
-    expect(screen.getByText('$49.99')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'View Wireless Headphones' }));
+    const heroShowcase = screen.getByLabelText('Featured marketplace products');
+    expect(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' })).toHaveClass('market-hero-product-featured');
+    expect(within(heroShowcase).getByRole('button', { name: 'View Desk Lamp' })).toHaveClass('market-hero-product-secondary');
+    expect(within(heroShowcase).queryByRole('button', { name: 'View Travel Mug' })).not.toBeInTheDocument();
+    expect(within(heroShowcase).getByText('$49.99')).toBeInTheDocument();
+    fireEvent.click(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' }));
     expect(onNavigate).toHaveBeenCalledWith('/product/31');
   });
 
