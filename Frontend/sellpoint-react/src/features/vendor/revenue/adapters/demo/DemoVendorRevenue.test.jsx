@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { getVendorRevenue } from '../../../../../../demo/demoVendorService';
+import { getVendorRevenue } from '../../../../../demo/demoVendorService';
 import DemoVendorRevenue from './DemoVendorRevenue';
 
 vi.mock('../../../../../demo/DemoProvider', () => ({
