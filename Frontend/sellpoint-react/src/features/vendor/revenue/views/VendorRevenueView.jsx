@@ -70,6 +70,7 @@ export default function VendorRevenueView({
                   <strong className={card.pending ? styles.pending : ''}>
                     {card.key === 'orderProgress' ? card.format(null, summary) : card.format(summary[card.key])}
                   </strong>
+                  {card.key === 'totalOrders' && <small>{Number(summary.deliveredOrders || 0)} delivered</small>}
                 </article>
               ))}
             </section>
