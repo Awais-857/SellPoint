@@ -68,7 +68,7 @@ export default function VendorOrdersView({
               <p>{selectedOrder.country || selectedOrder.address?.country}</p></>}
             <h3>Your store's items</h3>
             {(selectedOrder.items || []).map(item => <p key={item.orderItemId}>{item.productName} · {item.quantity} × {money(item.unitPrice)} · {item.itemStatus}</p>)}
-            <h3>Order summary</h3><p>Order subtotal: {money(selectedOrder.subTotal)}</p><p>Shipping: {money(selectedOrder.shippingCost)}</p><p>Tax: {money(selectedOrder.taxAmount)}</p>
+            <h3>Your store's items subtotal</h3><p>{money(selectedOrder.vendorSubtotal)}</p>
           </>}
         </section>
       </div>}
