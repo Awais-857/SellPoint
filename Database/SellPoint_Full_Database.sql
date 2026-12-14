@@ -1442,50 +1442,54 @@ END;
 GO
 
 -- SP: Cancel an eligible customer order (ownership and status checked atomically)
-CREATE PROCEDURE sp_CancelCustomerOrder
+CREATE OR ALTER PROCEDURE sp_CancelCustomerOrder
     @OrderID INT,
     @CustomerID INT
 AS
 BEGIN
     SET NOCOUNT ON;
-
+    SET XACT_ABORT ON;
     DECLARE @PreviousStatus NVARCHAR(20);
-
     BEGIN TRY
         BEGIN TRANSACTION;
-
-        SELECT @PreviousStatus = OrderStatus
-        FROM Orders WITH (UPDLOCK, HOLDLOCK)
-        WHERE OrderID = @OrderID AND CustomerID = @CustomerID;
-
-        IF @PreviousStatus IS NULL OR @PreviousStatus NOT IN ('Pending', 'Confirmed')
+        SELECT @PreviousStatus=OrderStatus
+        FROM Orders WITH (UPDLOCK,HOLDLOCK)
+        WHERE OrderID=@OrderID AND CustomerID=@CustomerID;
+        IF @PreviousStatus IS NULL OR @PreviousStatus NOT IN ('Pending','Confirmed','Processing')
         BEGIN
             ROLLBACK TRANSACTION;
             SELECT 0 AS RowsAffected;
             RETURN;
         END;
 
-        UPDATE Orders
-        SET OrderStatus = 'Cancelled', ModifiedDate = GETDATE()
-        WHERE OrderID = @OrderID
-          AND CustomerID = @CustomerID
-          AND OrderStatus = @PreviousStatus;
+        UPDATE Products
+        SET StockQuantity=StockQuantity+R.Quantity, ModifiedDate=GETDATE()
+        FROM Products
+        INNER JOIN (
+            SELECT ProductID,SUM(Quantity) AS Quantity
+            FROM OrderItems
+            WHERE OrderID=@OrderID AND ItemStatus<>'Cancelled'
+            GROUP BY ProductID
+        ) R ON R.ProductID=Products.ProductID;
 
-        IF @@ROWCOUNT <> 1
+        UPDATE OrderItems SET ItemStatus='Cancelled'
+        WHERE OrderID=@OrderID AND ItemStatus<>'Cancelled';
+
+        UPDATE Orders SET OrderStatus='Cancelled',ModifiedDate=GETDATE()
+        WHERE OrderID=@OrderID AND CustomerID=@CustomerID AND OrderStatus=@PreviousStatus;
+        IF @@ROWCOUNT<>1
         BEGIN
             ROLLBACK TRANSACTION;
             SELECT 0 AS RowsAffected;
             RETURN;
         END;
-
-        INSERT INTO OrderStatusHistory (OrderID, PreviousStatus, NewStatus, ChangedBy, Notes)
-        VALUES (@OrderID, @PreviousStatus, 'Cancelled', @CustomerID, 'Order cancelled by customer');
-
+        INSERT INTO OrderStatusHistory (OrderID,PreviousStatus,NewStatus,ChangedBy,Notes)
+        VALUES (@OrderID,@PreviousStatus,'Cancelled',@CustomerID,'Order cancelled by customer');
         COMMIT TRANSACTION;
         SELECT 1 AS RowsAffected;
     END TRY
     BEGIN CATCH
-        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
         THROW;
     END CATCH
 END;
@@ -1513,14 +1517,65 @@ END;
 GO
 
 -- SP: Update Order Item Status
-CREATE PROCEDURE sp_UpdateOrderItemStatus
-    @OrderItemID INT,
-    @NewStatus NVARCHAR(20)
+CREATE OR ALTER PROCEDURE sp_UpdateOrderItemStatus
+    @OrderItemID INT, @VendorID INT, @NewStatus NVARCHAR(20)
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE OrderItems SET ItemStatus = @NewStatus WHERE OrderItemID = @OrderItemID;
-    SELECT @@ROWCOUNT AS RowsAffected;
+    SET XACT_ABORT ON;
+    IF @NewStatus NOT IN ('Pending','Confirmed','Shipped','Delivered')
+        THROW 50021, 'Unsupported order item status.', 1;
+
+    DECLARE @OrderID INT, @PreviousStatus NVARCHAR(20), @NextStatus NVARCHAR(20);
+    DECLARE @Total INT, @Cancelled INT, @Active INT, @Delivered INT, @Shipped INT, @Pending INT, @Confirmed INT;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        SELECT @OrderID=OrderID FROM OrderItems WITH (UPDLOCK,HOLDLOCK)
+        WHERE OrderItemID=@OrderItemID AND VendorID=@VendorID;
+        IF @OrderID IS NULL
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+        SELECT @PreviousStatus=OrderStatus FROM Orders WITH (UPDLOCK,HOLDLOCK) WHERE OrderID=@OrderID;
+        UPDATE OrderItems SET ItemStatus=@NewStatus WHERE OrderItemID=@OrderItemID AND VendorID=@VendorID;
+        IF @@ROWCOUNT<>1
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+
+        SELECT @Total=COUNT(*),
+               @Cancelled=SUM(CASE WHEN ItemStatus='Cancelled' THEN 1 ELSE 0 END),
+               @Active=SUM(CASE WHEN ItemStatus NOT IN ('Cancelled','Returned') THEN 1 ELSE 0 END),
+               @Delivered=SUM(CASE WHEN ItemStatus='Delivered' THEN 1 ELSE 0 END),
+               @Shipped=SUM(CASE WHEN ItemStatus='Shipped' THEN 1 ELSE 0 END),
+               @Pending=SUM(CASE WHEN ItemStatus='Pending' THEN 1 ELSE 0 END),
+               @Confirmed=SUM(CASE WHEN ItemStatus IN ('Confirmed','Processing') THEN 1 ELSE 0 END)
+        FROM OrderItems WHERE OrderID=@OrderID;
+
+        SET @NextStatus=@PreviousStatus;
+        IF @Total>0 AND @Cancelled=@Total SET @NextStatus='Cancelled';
+        ELSE IF @Active>0 AND @Delivered=@Active SET @NextStatus='Delivered';
+        ELSE IF @Shipped>0 SET @NextStatus='Shipped';
+        ELSE IF @Pending>0 SET @NextStatus='Pending';
+        ELSE IF @Active>0 AND @Confirmed=@Active SET @NextStatus='Confirmed';
+
+        IF @NextStatus<>@PreviousStatus
+        BEGIN
+            UPDATE Orders SET OrderStatus=@NextStatus, ModifiedDate=GETDATE() WHERE OrderID=@OrderID;
+            INSERT INTO OrderStatusHistory (OrderID,PreviousStatus,NewStatus,ChangedBy,Notes)
+            VALUES (@OrderID,@PreviousStatus,@NextStatus,@VendorID,'Order status recalculated after vendor item status update');
+        END;
+        COMMIT TRANSACTION;
+        SELECT 1 AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
