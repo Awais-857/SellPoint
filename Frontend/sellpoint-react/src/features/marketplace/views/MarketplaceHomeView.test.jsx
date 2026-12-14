@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import MarketplaceHomeView from './MarketplaceHomeView';
 
 describe('MarketplaceHomeView', () => {
@@ -34,15 +35,17 @@ describe('MarketplaceHomeView', () => {
   test('uses real featured products in the hero and navigates to their details', () => {
     const onNavigate = vi.fn();
     render(
-      <MarketplaceHomeView
-        featuredProducts={[
-          { productId: 31, productName: 'Wireless Headphones', price: 49.99, imageUrl: 'https://images.unsplash.com/headphones.jpg' },
-          { productId: 32, productName: 'Desk Lamp', price: 24.5, imageUrl: '' },
-          { productId: 33, productName: 'Travel Mug', price: 12 }
-        ]}
-        onNavigate={onNavigate}
-        onAddToCart={vi.fn()}
-      />
+      <MemoryRouter>
+        <MarketplaceHomeView
+          featuredProducts={[
+            { productId: 31, productName: 'Wireless Headphones', price: 49.99, imageUrl: 'https://images.unsplash.com/headphones.jpg' },
+            { productId: 32, productName: 'Desk Lamp', price: 24.5, imageUrl: '' },
+            { productId: 33, productName: 'Travel Mug', price: 12 }
+          ]}
+          onNavigate={onNavigate}
+          onAddToCart={vi.fn()}
+        />
+      </MemoryRouter>
     );
 
     expect(screen.getByRole('button', { name: 'View Wireless Headphones' })).toBeInTheDocument();
