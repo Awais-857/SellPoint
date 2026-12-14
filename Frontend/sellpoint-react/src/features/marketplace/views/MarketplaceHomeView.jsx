@@ -27,14 +27,14 @@ function CategoryImage({ imageUrl, Icon }) {
   );
 }
 
-function HeroProductTile({ product, onNavigate }) {
+function HeroProductTile({ product, onNavigate, featured = false }) {
   const [imageFailed, setImageFailed] = React.useState(false);
   const price = Number(product.price);
 
   return (
     <button
       type="button"
-      className="market-hero-product"
+      className={`market-hero-product${featured ? ' market-hero-product-featured' : ' market-hero-product-secondary'}`}
       onClick={() => onNavigate('/product/' + product.productId)}
       aria-label={'View ' + product.productName}
     >
@@ -145,8 +145,8 @@ export default function MarketplaceHomeView({
       <section className="market-hero">
         <div className="market-hero-copy">
           <small>WELCOME TO SELLPOINT</small>
-          <h1>Discover products.<br /><span>Support great stores.</span></h1>
-          <p>Explore products from independent sellers and find something worth bringing home.</p>
+          <h1>Find something great.<br /><span>Back independent sellers.</span></h1>
+          <p>Explore useful finds from independent stores and support the people behind them.</p>
           <div className="market-hero-actions">
             <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
             {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
@@ -154,13 +154,13 @@ export default function MarketplaceHomeView({
         </div>
         <div className="market-hero-showcase" aria-label="Featured marketplace products">
           <div className="market-hero-showcase-heading">
-            <span>FEATURED FINDS</span>
-            <small>From across the marketplace</small>
+            <span>HANDPICKED FOR YOU</span>
+            <small>Discover something worth sharing</small>
           </div>
           {heroProducts.length > 0 ? (
             <div className="market-hero-products">
-              {heroProducts.map(product => (
-                <HeroProductTile key={product.productId} product={product} onNavigate={onNavigate} />
+              {heroProducts.map((product, index) => (
+                <HeroProductTile key={product.productId} product={product} onNavigate={onNavigate} featured={index === 0} />
               ))}
             </div>
           ) : (
