@@ -58,6 +58,7 @@ describe('ProductDetailView', () => {
     expect(relatedGrid).toBeInTheDocument();
     expect(relatedGrid.children).toHaveLength(3);
     expect(relatedGrid.children[0].className).toContain('related-card');
+    expect(service.listProducts).toHaveBeenCalledWith({ categoryId: 2, pageSize: 12, pageNumber: 1 });
   });
 
   test('shows not-found state when the product is missing', async () => {
