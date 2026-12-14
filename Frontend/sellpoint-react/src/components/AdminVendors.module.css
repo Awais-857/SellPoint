@@ -543,3 +543,107 @@
         margin-bottom: 5px;
     }
 }
+
+/* Shared Admin workspace layout and theme. */
+.admin-vendors-container {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 72px 0 32px var(--sp-sidebar-expanded-width);
+    background: var(--sp-bg);
+    color: var(--sp-text);
+    font-family: var(--sp-font-sans);
+    transition: padding-left var(--sp-transition-normal);
+}
+.admin-vendors-container:has(:global(.demo-dashboard-chrome.is-collapsed)) {
+    padding-left: var(--sp-sidebar-collapsed-width);
+}
+.admin-vendors-header {
+    display: none;
+}
+.admin-vendors-main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1400px;
+    margin: 28px auto;
+    padding: 0 28px;
+}
+.admin-vendors-container h2, .admin-vendors-container h3, .admin-vendors-container h4 {
+    color: var(--sp-text);
+}
+.admin-vendors-container :is(table, .vendors-table-container, .categories-table-container, .orders-table, .disputes-table) {
+    color: var(--sp-text);
+}
+.admin-vendors-container :is(.vendors-table-container, .categories-table-container, .orders-table, .disputes-table, .empty-vendors, .empty-categories, .modal-content) {
+    background: var(--sp-surface);
+    border: 1px solid var(--sp-border);
+    border-radius: 12px;
+    box-shadow: var(--sp-shadow-sm);
+}
+.admin-vendors-container :is(.vendors-table thead tr, .categories-table thead tr, .orders-table thead, .disputes-table thead) {
+    background: var(--sp-surface-muted);
+}
+.admin-vendors-container :is(.vendors-table th, .categories-table th, .orders-table th, .disputes-table th) {
+    color: var(--sp-text-muted);
+}
+.admin-vendors-container :is(.vendors-table td, .categories-table td, .orders-table td, .disputes-table td) {
+    border-color: var(--sp-border);
+}
+.admin-vendors-container :is(.business-name, .category-name, .empty-vendors h3, .empty-categories h3, .modal-header h3, .detail-section h4) {
+    color: var(--sp-text);
+}
+.admin-vendors-container :is(.tax-id, .description-cell, .empty-vendors p, .empty-categories p, .detail-row span:first-child, .doc-name) {
+    color: var(--sp-text-muted);
+}
+.admin-vendors-container :is(.stat, .filter-tab, .summary) {
+    background: var(--sp-surface-muted);
+    color: var(--sp-text);
+    border: 1px solid var(--sp-border);
+}
+.admin-vendors-container .filter-tab.active {
+    background: var(--sp-color-primary);
+    border-color: var(--sp-color-primary);
+    color: var(--sp-color-primary-foreground);
+}
+.admin-vendors-container :is(.filter-tabs, .filter-tab) {
+    border-color: var(--sp-border);
+}
+.admin-vendors-container :is(.modal-content, .modal-header, .modal-body, .modal-actions, .detail-section) {
+    border-color: var(--sp-border);
+}
+.admin-vendors-container .modal-content {
+    color: var(--sp-text);
+}
+.admin-vendors-container :is(input, select, textarea) {
+    box-sizing: border-box;
+    background: var(--sp-input-bg);
+    border: 1px solid var(--sp-border-strong);
+    color: var(--sp-text);
+}
+.admin-vendors-container :is(button, input, select, textarea, a):focus-visible {
+    outline: 3px solid var(--sp-color-primary);
+    outline-offset: 2px;
+}
+.admin-vendors-container .loading {
+    color: var(--sp-text-muted);
+}
+@media (max-width: 760px) {
+    .admin-vendors-container,
+    .admin-vendors-container:has(:global(.demo-dashboard-chrome.is-collapsed)) {
+        padding-left: 0;
+        padding-top: 72px;
+    }
+    .admin-vendors-main {
+        width: 100%;
+        margin: 22px auto;
+        padding: 0 13px;
+    }
+    .admin-vendors-container :is(.vendors-table-container, .categories-table-container, .orders-table, .disputes-table) {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .admin-vendors-container :is(.page-header, .stats-summary, .filter-tabs) {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+}
