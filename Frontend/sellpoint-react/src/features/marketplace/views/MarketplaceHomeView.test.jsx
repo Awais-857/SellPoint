@@ -1,11 +1,10 @@
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
 import MarketplaceHomeView from './MarketplaceHomeView';
 
 describe('MarketplaceHomeView', () => {
-  test('renders the homepage sections and delegates navigation to its adapter', () => {
+  test('renders homepage sections and delegates navigation to its adapter', () => {
     const onNavigate = vi.fn();
     render(
       <MarketplaceHomeView
@@ -25,6 +24,8 @@ describe('MarketplaceHomeView', () => {
     expect(document.querySelector('.market-category-image svg')).not.toBeInTheDocument();
     expect(document.querySelector('.market-store-icon img')).toHaveAttribute('src', 'https://images.unsplash.com/store-logo.jpg');
     expect(screen.getByRole('heading', { name: 'Discover more.Shop from independent stores.' })).toBeInTheDocument();
+    expect(screen.getByRole('search')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('What are you looking for?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Electronics/ }));
     expect(onNavigate).toHaveBeenCalledWith('/products?category=7');
     fireEvent.click(screen.getByRole('button', { name: 'Discover stores' }));
@@ -35,35 +36,34 @@ describe('MarketplaceHomeView', () => {
     expect(screen.getByText('Customer footer')).toBeInTheDocument();
   });
 
-  test('uses real featured products in the hero and navigates to their details', () => {
+  test('submits a trimmed hero search using the existing product search route', () => {
     const onNavigate = vi.fn();
-    render(
-      <MemoryRouter>
-        <MarketplaceHomeView
-          featuredProducts={[
-            { productId: 31, productName: 'Wireless Headphones', price: 49.99, imageUrl: 'https://images.unsplash.com/headphones.jpg' },
-            { productId: 32, productName: 'Desk Lamp', price: 24.5, imageUrl: '' },
-            { productId: 33, productName: 'Travel Mug', price: 12 }
-          ]}
-          stores={[{ id: 9, name: 'Nova Tech Store', description: 'Everyday technology', productCount: 6, logoUrl: '' }]}
-          onNavigate={onNavigate}
-          onAddToCart={vi.fn()}
-        />
-      </MemoryRouter>
-    );
+    render(<MarketplaceHomeView onNavigate={onNavigate} onAddToCart={vi.fn()} />);
 
-    const heroShowcase = screen.getByRole('group', { name: 'Featured marketplace products and seller' });
-    expect(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' })).toHaveClass('market-hero-product-featured');
-    expect(within(heroShowcase).getByRole('button', { name: 'View Desk Lamp' })).toHaveClass('market-hero-product-secondary');
-    expect(within(heroShowcase).getByRole('button', { name: 'View Travel Mug' })).toBeInTheDocument();
-    expect(within(heroShowcase).getByText('$49.99')).toBeInTheDocument();
-    expect(within(heroShowcase).getByText('SELLER SPOTLIGHT')).toBeInTheDocument();
-    expect(within(heroShowcase).getByText('Nova Tech Store')).toBeInTheDocument();
-    expect(within(heroShowcase).getByText('6 available products')).toBeInTheDocument();
-    fireEvent.click(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' }));
-    expect(onNavigate).toHaveBeenCalledWith('/product/31');
-    fireEvent.click(within(heroShowcase).getByRole('button', { name: 'Discover Nova Tech Store' }));
-    expect(onNavigate).toHaveBeenCalledWith('/store/9');
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search marketplace products' }), {
+      target: { value: '  wireless headphones  ' }
+    });
+    fireEvent.submit(screen.getByRole('search'));
+
+    expect(onNavigate).toHaveBeenCalledWith('/products?search=wireless%20headphones');
+  });
+
+  test('opens the products page when the hero search is empty', () => {
+    const onNavigate = vi.fn();
+    render(<MarketplaceHomeView onNavigate={onNavigate} onAddToCart={vi.fn()} />);
+
+    fireEvent.submit(screen.getByRole('search'));
+
+    expect(onNavigate).toHaveBeenCalledWith('/products');
+  });
+
+  test('shows the Demo-only Discover stores action only when enabled', () => {
+    const onNavigate = vi.fn();
+    const { rerender } = render(<MarketplaceHomeView onNavigate={onNavigate} onAddToCart={vi.fn()} />);
+
+    expect(screen.queryByRole('button', { name: 'Discover stores' })).not.toBeInTheDocument();
+    rerender(<MarketplaceHomeView showDiscoverStores onNavigate={onNavigate} onAddToCart={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Discover stores' })).toBeInTheDocument();
   });
 
   test('uses category icons only when a category photo is missing or fails to load', () => {
@@ -93,8 +93,6 @@ describe('MarketplaceHomeView', () => {
     rerender(<MarketplaceHomeView error="Marketplace unavailable" onNavigate={vi.fn()} onAddToCart={vi.fn()} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Marketplace unavailable');
     expect(screen.getByText('No categories are available yet.')).toBeInTheDocument();
-    expect(screen.getByText('Explore the marketplace')).toBeInTheDocument();
     expect(screen.queryByText('Meet our stores')).not.toBeInTheDocument();
-    expect(screen.queryByText('SELLER SPOTLIGHT')).not.toBeInTheDocument();
   });
 });
