@@ -30,7 +30,6 @@ function CategoryImage({ imageUrl, Icon }) {
 function HeroProductTile({ product, onNavigate, featured = false }) {
   const [imageFailed, setImageFailed] = React.useState(false);
   const price = Number(product.price);
-  const hasPrice = product.price !== null && product.price !== undefined && product.price !== '' && Number.isFinite(price);
 
   return (
     <button
@@ -46,37 +45,36 @@ function HeroProductTile({ product, onNavigate, featured = false }) {
       </span>
       <span className="market-hero-product-info">
         <strong>{product.productName}</strong>
-        {hasPrice && <small>${price.toFixed(2)}</small>}
+        {Number.isFinite(price) && <small>${price.toFixed(2)}</small>}
       </span>
       <ArrowRight className="market-hero-product-arrow" size={16} aria-hidden="true" />
     </button>
   );
 }
 
-function SellerSpotlight({ store, onNavigate }) {
-  const [logoFailed, setLogoFailed] = React.useState(false);
+function HeroSellerSpotlight({ store, onNavigate }) {
   if (!store) return null;
-
   const productCount = Number(store.productCount);
-  const hasProductCount = Number.isFinite(productCount) && productCount > 0;
+  const hasProductCount = store.productCount !== null && store.productCount !== undefined && Number.isFinite(productCount);
 
   return (
     <button
       type="button"
       className="market-hero-seller"
       onClick={() => onNavigate('/store/' + store.id)}
-      aria-label={'Visit ' + store.name}
+      aria-label={'Discover ' + store.name}
     >
-      <span className="market-hero-seller-logo">
-        {store.logoUrl && !logoFailed
-          ? <img src={store.logoUrl} alt="" onError={() => setLogoFailed(true)} />
-          : <Store size={22} aria-hidden="true" />}
+      <span className="market-hero-seller-icon">
+        <Store aria-hidden="true" />
+        {store.logoUrl && (
+          <img src={store.logoUrl} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />
+        )}
       </span>
-      <span className="market-hero-seller-info">
+      <span className="market-hero-seller-copy">
         <small>FEATURED SELLER</small>
         <strong>{store.name}</strong>
-        <span>{store.description || 'Discover this independent seller.'}</span>
-        {hasProductCount && <span className="market-hero-seller-count">{productCount} products to explore</span>}
+        {store.description && <span>{store.description}</span>}
+        {hasProductCount && <span>{productCount} available {productCount === 1 ? 'product' : 'products'}</span>}
       </span>
       <ArrowRight className="market-hero-seller-arrow" size={18} aria-hidden="true" />
     </button>
@@ -190,16 +188,9 @@ export default function MarketplaceHomeView({
           </div>
           {heroProducts.length > 0 ? (
             <div className="market-hero-products">
-              <div className="market-hero-featured-column">
-                <HeroProductTile product={heroProducts[0]} onNavigate={onNavigate} featured />
-              </div>
-              {heroProducts.length > 1 && (
-                <div className="market-hero-supporting-column">
-                  {heroProducts.slice(1).map(product => (
-                    <HeroProductTile key={product.productId} product={product} onNavigate={onNavigate} />
-                  ))}
-                </div>
-              )}
+              {heroProducts.map((product, index) => (
+                <HeroProductTile key={product.productId} product={product} onNavigate={onNavigate} featured={index === 0} />
+              ))}
             </div>
           ) : (
             <div className="market-hero-showcase-empty">
@@ -208,7 +199,7 @@ export default function MarketplaceHomeView({
               <small>Discover products from independent stores.</small>
             </div>
           )}
-          <SellerSpotlight store={featuredSeller} onNavigate={onNavigate} />
+          <HeroSellerSpotlight store={featuredStore} onNavigate={onNavigate} />
         </div>
       </section>
 
