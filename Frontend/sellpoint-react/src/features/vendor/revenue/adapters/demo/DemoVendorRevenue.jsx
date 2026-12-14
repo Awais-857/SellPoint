@@ -24,6 +24,7 @@ export default function DemoVendorRevenue() {
     <VendorRevenueView
       loading={false}
       error=""
+      description="Calculated from fictional orders and your store's order items."
       summary={revenue.summary}
       transactions={transactions}
       chartData={revenue.chartData.map(item => ({ label: item.period, totalRevenue: item.totalRevenue }))}
