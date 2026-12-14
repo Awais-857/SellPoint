@@ -23,6 +23,7 @@ describe('DemoVendorRevenue', () => {
     const { container } = render(<MemoryRouter><DemoVendorRevenue /></MemoryRouter>);
     expect(container.querySelector('.vendor-dashboard-page')).toBeInTheDocument();
     expect(screen.getByText('Demo vendor navigation')).toBeInTheDocument();
+    expect(screen.getByText("Calculated from fictional orders and your store's order items.")).toBeInTheDocument();
     expect(await screen.findByText('Demo customer')).toBeInTheDocument();
     expect(getVendorRevenue).toHaveBeenCalledWith({ sample: true }, 3, 'monthly');
     fireEvent.click(screen.getByRole('button', { name: 'Yearly' }));
