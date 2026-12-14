@@ -83,6 +83,7 @@ export default function ApiMarketplaceHome() {
       error={error}
       onNavigate={navigate}
       onAddToCart={handleAddToCart}
+      showDiscoverStores
     />
   );
 }
