@@ -29,6 +29,7 @@ describe('VendorRevenueView', () => {
     expect(screen.getByText('$250.00')).toBeInTheDocument();
     expect(screen.getByText('Pending / shipped')).toBeInTheDocument();
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    expect(screen.getByText('2 delivered')).toBeInTheDocument();
     expect(screen.getByText('Desk Lamp × 2')).toBeInTheDocument();
     expect(screen.getByText('Paid')).toBeInTheDocument();
   });
