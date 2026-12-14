@@ -13,13 +13,13 @@
     padding: 38px 0 64px;
 }
 
-:global(.admin-reviews-page:has(.demo-dashboard-chrome)) {
+.admin-reviews-page:has(:global(.demo-dashboard-chrome)) {
     padding-top: 72px;
     padding-left: var(--sp-sidebar-expanded-width);
     transition: padding-left var(--sp-transition-normal);
 }
 
-:global(.admin-reviews-page:has(.demo-dashboard-chrome.is-collapsed)) {
+.admin-reviews-page:has(:global(.demo-dashboard-chrome.is-collapsed)) {
     padding-left: var(--sp-sidebar-collapsed-width);
 }
 
@@ -169,8 +169,8 @@
 }
 
 @media (max-width: 760px) {
-    :global(.admin-reviews-page:has(.demo-dashboard-chrome)),
-    :global(.admin-reviews-page:has(.demo-dashboard-chrome.is-collapsed)) {
+    .admin-reviews-page:has(:global(.demo-dashboard-chrome)),
+    .admin-reviews-page:has(:global(.demo-dashboard-chrome.is-collapsed)) {
         padding-left: 0;
     }
 
