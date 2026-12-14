@@ -42,19 +42,25 @@ describe('MarketplaceHomeView', () => {
             { productId: 32, productName: 'Desk Lamp', price: 24.5, imageUrl: '' },
             { productId: 33, productName: 'Travel Mug', price: 12 }
           ]}
+          stores={[{ id: 9, name: 'Nova Tech Store', description: 'Everyday technology', productCount: 6, logoUrl: '' }]}
           onNavigate={onNavigate}
           onAddToCart={vi.fn()}
         />
       </MemoryRouter>
     );
 
-    const heroShowcase = screen.getByLabelText('Featured marketplace products');
+    const heroShowcase = screen.getByLabelText('Featured marketplace products and seller');
     expect(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' })).toHaveClass('market-hero-product-featured');
     expect(within(heroShowcase).getByRole('button', { name: 'View Desk Lamp' })).toHaveClass('market-hero-product-secondary');
     expect(within(heroShowcase).getByRole('button', { name: 'View Travel Mug' })).toBeInTheDocument();
     expect(within(heroShowcase).getByText('$49.99')).toBeInTheDocument();
+    expect(within(heroShowcase).getByText('FEATURED SELLER')).toBeInTheDocument();
+    expect(within(heroShowcase).getByText('Nova Tech Store')).toBeInTheDocument();
+    expect(within(heroShowcase).getByText('6 available products')).toBeInTheDocument();
     fireEvent.click(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' }));
-    expect(onNavigate).toHaveBeenCalledWith('/product/31');\n    fireEvent.click(within(heroShowcase).getByRole('button', { name: 'Discover Nova Tech Store' }));\n    expect(onNavigate).toHaveBeenCalledWith('/store/9');
+    expect(onNavigate).toHaveBeenCalledWith('/product/31');
+    fireEvent.click(within(heroShowcase).getByRole('button', { name: 'Discover Nova Tech Store' }));
+    expect(onNavigate).toHaveBeenCalledWith('/store/9');
   });
 
   test('uses category icons only when a category photo is missing or fails to load', () => {
