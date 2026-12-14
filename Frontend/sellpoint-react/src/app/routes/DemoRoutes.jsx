@@ -15,7 +15,8 @@ import DemoCheckout from '../../features/cart-checkout/adapters/demo/DemoCheckou
 import DemoOrderHistory from '../../features/orders/adapters/demo/DemoOrderHistory';
 import DemoOrderDetail from '../../features/orders/adapters/demo/DemoOrderDetail';
 import { DemoVendorDashboard } from '../../demo/DemoVendorDashboard';
-import { DemoVendorProducts, DemoVendorOrders, DemoVendorRevenue } from '../../demo/DemoVendorPages';
+import { DemoVendorProducts, DemoVendorOrders } from '../../demo/DemoVendorPages';
+import DemoVendorRevenue from '../../features/vendor/revenue/adapters/demo/DemoVendorRevenue';
 import { DemoAdminDashboard, DemoAdminVendors, DemoAdminProducts, DemoAdminCategories, DemoAdminOrders, DemoAdminDisputes, DemoAdminReports } from '../../demo/DemoAdminPages';
 import DemoAdminPayments from '../../features/admin/payments/adapters/demo/DemoAdminPayments';
 import DemoAdminCoupons from '../../features/admin/coupons/adapters/demo/DemoAdminCoupons';

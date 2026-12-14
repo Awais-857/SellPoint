@@ -203,6 +203,13 @@ export const getVendorRevenue = (state, vendorId, period = 'monthly') => {
 
   const totalSales = roundMoney(transactions.reduce((sum, item) => sum + item.amount, 0));
   const pendingPayments = roundMoney(transactions.filter(item => item.paymentStatus === 'Pending').reduce((sum, item) => sum + item.amount, 0));
+  const now = new Date();
+  const monthlySales = roundMoney(transactions
+    .filter(item => {
+      const date = new Date(item.orderDate);
+      return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+    })
+    .reduce((sum, item) => sum + item.amount, 0));
   const statusCount = status => orders.filter(order => order.orderStatus.toLowerCase() === status.toLowerCase()).length;
 
   const groups = {};
@@ -222,7 +229,7 @@ export const getVendorRevenue = (state, vendorId, period = 'monthly') => {
   return {
     summary: {
       totalSales,
-      monthlySales: chartData.length ? chartData[chartData.length - 1].totalRevenue : 0,
+      monthlySales,
       pendingPayments,
       totalOrders: orders.length,
       averageOrderValue: eligibleOrders.length ? roundMoney(totalSales / eligibleOrders.length) : 0,

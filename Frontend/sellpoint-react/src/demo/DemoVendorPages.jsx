@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import {
@@ -187,25 +187,6 @@ export function DemoVendorOrders() {
           <div className="demo-vendor-order-heading"><div><span>ORDER #{order.orderId}</span><strong>{order.customerName}</strong><small>{dateLabel(order.orderDate)} · {order.customerEmail || 'Demo customer'}</small></div><div><span className="demo-vendor-pill">{order.orderStatus}</span><strong>{money(order.vendorSubtotal)}</strong></div></div>
           {order.vendorItems.map(item => <div className="demo-vendor-order-item" key={item.orderItemId}><div><strong>{item.productName}</strong><small>{item.quantity} × {money(item.unitPrice)}</small></div><div><span>{money(item.itemTotal)}</span><select value={item.itemStatus || order.orderStatus} onChange={e => updateStatus(item.orderItemId, e.target.value)}><option value="Pending">Pending</option><option value="Processing">Processing</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option><option value="Cancelled" disabled>Cancelled</option></select></div></div>)}
         </article>)}</div>}
-    </VendorPage>
-  );
-}
-
-export function DemoVendorRevenue() {
-  const { demoState, vendorId } = useVendorContext();
-  const [period, setPeriod] = useState('monthly');
-  const revenue = useMemo(() => getVendorRevenue(demoState, vendorId, period), [demoState, vendorId, period]);
-  const max = Math.max(1, ...revenue.chartData.map(item => item.totalRevenue));
-
-  return (
-    <VendorPage active="revenue" eyebrow="STORE PERFORMANCE" title="Revenue overview" description="Calculated from fictional orders and your store's order items." action={<div className="demo-vendor-period"><button className={period === 'monthly' ? 'active' : ''} onClick={() => setPeriod('monthly')}>Monthly</button><button className={period === 'yearly' ? 'active' : ''} onClick={() => setPeriod('yearly')}>Yearly</button></div>}>
-      <div className="demo-vendor-stats"><article><span>Total sales</span><strong>{money(revenue.summary.totalSales)}</strong><small>Excludes cancelled/refunded orders</small></article><article><span>Average order value</span><strong>{money(revenue.summary.averageOrderValue)}</strong><small>Based on eligible revenue orders</small></article><article><span>Pending payments</span><strong>{money(revenue.summary.pendingPayments)}</strong><small>Awaiting payment in demo records</small></article><article><span>Total orders</span><strong>{revenue.summary.totalOrders}</strong><small>{revenue.summary.deliveredOrders} delivered</small></article></div>
-      <section className="demo-vendor-chart-card"><h2>{period === 'monthly' ? 'Monthly' : 'Yearly'} sales</h2>
-        {revenue.chartData.length === 0 ? <p>No revenue records yet.</p> : <div className="demo-vendor-chart">{revenue.chartData.map(item => <div className="demo-vendor-chart-column" key={item.period}><strong>{money(item.totalRevenue)}</strong><div style={{ height: `${Math.max(8, item.totalRevenue / max * 190)}px` }} /><span>{item.period}</span></div>)}</div>}
-      </section>
-      <section className="demo-vendor-chart-card"><h2>Recent transactions</h2>
-        {revenue.transactions.length === 0 ? <p>No transactions available.</p> : <div className="demo-vendor-table-wrap"><table className="demo-vendor-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead><tbody>{revenue.transactions.map((item,index) => <tr key={`${item.orderId}-${index}`}><td>#{item.orderId}</td><td>{dateLabel(item.orderDate)}</td><td>{item.customerName}</td><td>{item.productName} × {item.quantity}</td><td>{money(item.amount)}</td><td>{item.orderStatus}</td></tr>)}</tbody></table></div>}
-      </section>
     </VendorPage>
   );
 }

@@ -1,4 +1,5 @@
 import { deleteVendorProduct, getVendorOrders, getVendorProducts, getVendorRevenue, saveVendorProduct, toggleVendorProduct, updateVendorOrderItemStatus, updateVendorVariantStock } from './demoVendorService';
+import { DEMO_SEED_DATA } from './demoSeedData';
 
 const vendor = { vendorId: 101, userId: 201, businessName: 'Nova Tech Store', ownerName: 'Hamza Ali', email: 'nova@example.demo', status: 'Approved', isActive: true };
 const product = { productId: 1001, productName: 'Headphones', categoryId: 1, categoryName: 'Electronics', vendorId: 101, businessName: vendor.businessName, price: 100, stockQuantity: 5, discountPercent: 0, isActive: true };
@@ -103,6 +104,24 @@ describe('demoVendorService', () => {
     expect(revenue.transactions).toHaveLength(1);
     const cancelled = getVendorRevenue({ ...state, orders: [{ ...order, orderStatus: 'Cancelled' }] }, 101);
     expect(cancelled.summary.totalSales).toBe(0);
+  });
+
+  test('keeps the This month summary independent of the selected chart period', () => {
+    const now = new Date();
+    const currentMonthOrder = {
+      ...order,
+      orderDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-15`
+    };
+    const currentMonthState = { ...state, orders: [currentMonthOrder] };
+    const monthly = getVendorRevenue(currentMonthState, 101, 'monthly').summary.monthlySales;
+    const yearly = getVendorRevenue(currentMonthState, 101, 'yearly').summary.monthlySales;
+    expect(monthly).toBe(100);
+    expect(yearly).toBe(monthly);
+  });
+
+  test('keeps the seeded 2025 revenue available for its owning vendor', () => {
+    const revenue = getVendorRevenue(DEMO_SEED_DATA, 102, 'yearly');
+    expect(revenue.chartData).toContainEqual({ period: '2025', totalRevenue: 27 });
   });
 
   test('blocks suspended vendors from changing products or order items', () => {
