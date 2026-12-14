@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { demoCatalogService } from '../../../../services/demoCatalogService';
 import { useDemo } from '../../../../demo/DemoProvider';
-import { clearCart, getCart } from '../../../../services/cartHelper';
+import { clearCart, getCart } from '../../../../services/demoCartService';
 import { buildDemoOrder, calculateDemoCartSummary } from '../../../../demo/demoOrderService';
 import { getDemoCustomerAddresses } from '../../../../demo/demoCustomerAccountService';
 import { validateDemoCoupon } from '../../../../demo/demoCouponService';
