@@ -97,10 +97,14 @@ export const saveVendorStoreProfile = (state, vendorId, changes) => {
     throw new Error('Only approved and active vendors can update their public store profile.');
   }
   const fields = {
-    tagline: [changes.tagline, 120], description: [changes.description, 1500],
-    logoUrl: [changes.logoUrl, 500], bannerUrl: [changes.bannerUrl, 500],
-    publicEmail: [changes.publicEmail, 160], publicPhone: [changes.publicPhone, 40],
-    city: [changes.city, 80], country: [changes.country, 80]
+    tagline: [changes.tagline, 120],
+    description: [changes.description, 1500],
+    logoUrl: [changes.logoUrl, 500],
+    bannerUrl: [changes.bannerUrl, 500],
+    publicEmail: [changes.publicEmail, 160],
+    publicPhone: [changes.publicPhone, 40],
+    city: [changes.city, 80],
+    country: [changes.country, 80]
   };
   const profile = {};
   Object.entries(fields).forEach(([key, [value, max]]) => {
@@ -108,7 +112,7 @@ export const saveVendorStoreProfile = (state, vendorId, changes) => {
     if (clean.length > max) throw new Error(key + ' must be ' + max + ' characters or fewer.');
     profile[key] = clean;
   });
-  if (profile.publicEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profile.publicEmail)) {
+  if (profile.publicEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.publicEmail)) {
     throw new Error('Enter a valid public contact email.');
   }
   if (!validPublicUrl(profile.logoUrl) || !validPublicUrl(profile.bannerUrl)) {
@@ -116,6 +120,8 @@ export const saveVendorStoreProfile = (state, vendorId, changes) => {
   }
   return {
     ...state,
-    vendors: state.vendors.map(item => item.vendorId === vendor.vendorId ? { ...item, ...profile } : item)
+    vendors: state.vendors.map(item => item.vendorId === vendor.vendorId
+      ? { ...item, ...profile }
+      : item)
   };
 };
