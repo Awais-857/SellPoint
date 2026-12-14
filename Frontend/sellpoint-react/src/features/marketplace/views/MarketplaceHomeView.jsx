@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight, BookOpen, BriefcaseBusiness, Dumbbell, Gamepad2, Home as HomeIcon, Monitor, Shirt, Sparkles, Store } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, BookOpen, BriefcaseBusiness, Dumbbell, Gamepad2, Home as HomeIcon, Monitor, Search, Shirt, Sparkles, Store } from 'lucide-react';
 import ProductCard from '../../../components/ProductCard';
 import './MarketplaceHomeView.css';
 
@@ -112,18 +112,38 @@ export default function MarketplaceHomeView({
   onAddToCart,
   showDiscoverStores = false
 }) {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const submitSearch = event => {
+    event.preventDefault();
+    const term = searchTerm.trim();
+    onNavigate(term ? '/products?search=' + encodeURIComponent(term) : '/products');
+  };
+
   return (
     <main className="market-home">
       {header}
-      <section className="market-hero">
-        <div>
-          <small>WELCOME TO SELLPOINT</small>
-          <h1>Discover products.<br /><span>Support great stores.</span></h1>
-          <p>Explore a growing collection of products from independent marketplace sellers, all in one place.</p>
-          <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
-          {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
+      <section className="market-hero" aria-labelledby="market-hero-title">
+        <div className="market-hero-copy">
+          <small>ONE MARKETPLACE. MANY GREAT FINDS.</small>
+          <h1 id="market-hero-title">Discover more.<br /><span>Shop from independent stores.</span></h1>
+          <p>Explore products across categories and discover the sellers behind them.</p>
+          <form className="market-hero-search" role="search" onSubmit={submitSearch}>
+            <Search size={20} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search marketplace products"
+              placeholder="What are you looking for?"
+              value={searchTerm}
+              onChange={event => setSearchTerm(event.target.value)}
+            />
+            <button type="submit">Search</button>
+          </form>
+          <div className="market-hero-actions">
+            <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
+            {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
+          </div>
         </div>
-        <div className="market-hero-art"><Store size={82} /></div>
       </section>
 
       <div className="market-content">

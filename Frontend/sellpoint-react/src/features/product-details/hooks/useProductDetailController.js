@@ -38,7 +38,7 @@ export default function useProductDetailController({ catalogService, addToCart, 
       if (productData.categoryId) {
         try {
           const result = await catalogService.listProducts({
-            categoryId: productData.categoryId, pageSize: 5, pageNumber: 1
+            categoryId: productData.categoryId, pageSize: 12, pageNumber: 1
           });
           setRelatedProducts((result.products || [])
             .filter(item => item.productId !== productData.productId).slice(0, 4));
