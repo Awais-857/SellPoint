@@ -14,6 +14,7 @@ describe('MarketplaceHomeView', () => {
         categories={[{ categoryId: 7, categoryName: 'Electronics', imageUrl: 'https://images.unsplash.com/category.jpg' }]}
         stores={[{ id: 11, name: 'Sample Store', description: 'Useful gadgets', productCount: 4, logoUrl: 'https://images.unsplash.com/store-logo.jpg' }]}
         promotions={[{ couponId: 3, discountType: 'percentage', discountValue: 10, code: 'SAVE10', minimumSubtotal: 0 }]}
+        showDiscoverStores
         onNavigate={onNavigate}
         onAddToCart={vi.fn()}
       />
@@ -26,6 +27,8 @@ describe('MarketplaceHomeView', () => {
     expect(screen.getByRole('heading', { name: 'Discover more.Shop from independent stores.' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Electronics/ }));
     expect(onNavigate).toHaveBeenCalledWith('/products?category=7');
+    fireEvent.click(screen.getByRole('button', { name: 'Discover stores' }));
+    expect(onNavigate).toHaveBeenCalledWith('/stores');
     fireEvent.click(screen.getByRole('button', { name: /Visit Sample Store/ }));
     expect(onNavigate).toHaveBeenCalledWith('/store/11');
     expect(screen.getByText('SAVE10')).toBeInTheDocument();
