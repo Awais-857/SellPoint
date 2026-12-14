@@ -179,6 +179,7 @@ export default function MarketplaceHomeView({
           <p>Explore products across categories and discover the sellers behind them.</p>
           <div className="market-hero-actions">
             <button type="button" onClick={() => onNavigate('/products')}>Explore products <ArrowRight size={17} /></button>
+            {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
           </div>
         </div>
         <div className="market-hero-showcase" aria-label="Featured marketplace products and seller">
