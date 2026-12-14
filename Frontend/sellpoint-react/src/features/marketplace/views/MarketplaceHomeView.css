@@ -97,3 +97,30 @@
 @media(prefers-reduced-motion:reduce){
   .market-hero-actions button,.market-hero-search button{transition:none}
 }
+
+
+/* Dark-theme treatment for the marketplace hero; keep its photo and overlay unchanged. */
+:root[data-theme="dark"] .market-hero h1 span{color:#e2e8f0}
+:root[data-theme="dark"] .market-hero-copy>p{color:#f1f5f9}
+:root[data-theme="dark"] .market-hero-search{
+  border-color:var(--sp-border-strong);
+  background:var(--sp-input-bg);
+  color:var(--sp-text-muted);
+}
+:root[data-theme="dark"] .market-hero-search>svg{color:var(--sp-text-muted)}
+:root[data-theme="dark"] .market-hero-search input{color:var(--sp-text)}
+:root[data-theme="dark"] .market-hero-search input::placeholder{color:var(--sp-text-muted)}
+:root[data-theme="dark"] .market-hero-search button,
+:root[data-theme="dark"] .market-hero-actions button{
+  border-color:var(--sp-color-primary);
+  background:var(--sp-color-primary);
+  color:#fff;
+}
+:root[data-theme="dark"] .market-hero-search button:hover,
+:root[data-theme="dark"] .market-hero-actions button:hover{background:#1d4ed8}
+:root[data-theme="dark"] .market-hero-actions .market-secondary{
+  border-color:#ffffffa8;
+  background:transparent;
+  color:#fff;
+}
+:root[data-theme="dark"] .market-hero-actions .market-secondary:hover{background:#ffffff20}
