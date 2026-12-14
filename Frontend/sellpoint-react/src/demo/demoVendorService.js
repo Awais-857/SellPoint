@@ -151,36 +151,39 @@ export const getVendorOrders = (state, vendorId) => state.orders
   .filter(Boolean)
   .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
 
-export const updateVendorOrderItemStatus = (state, vendorId, orderItemId, status) => {
-  const hasOwnedOrderItem = state.orders.some(order =>
-    (order.items || []).some(item => Number(item.orderItemId) === Number(orderItemId) && item.vendorId === vendorId)
-  );
-  if (!hasOwnedOrderItem) throw new Error('Order item not found in this vendor store.');
-  assertActiveVendor(state, vendorId, 'order management');
-  if (!VENDOR_ORDER_STATUSES.includes(status)) throw new Error('Choose a valid order status.');
-  let found = false;
+const normalizeItemStatus = status => status === 'Processing' ? 'Confirmed' : status;
 
+const deriveParentOrderStatus = (items, previousStatus) => {
+  const statuses = items.map(item => normalizeItemStatus(item.itemStatus || previousStatus));
+  const active = statuses.filter(status => !['Cancelled', 'Returned'].includes(status));
+  if (!active.length) return statuses.length && statuses.every(status => status === 'Cancelled') ? 'Cancelled' : previousStatus;
+  if (active.every(status => status === 'Delivered')) return 'Delivered';
+  if (active.some(status => status === 'Shipped')) return 'Shipped';
+  if (active.some(status => status === 'Pending')) return 'Pending';
+  if (active.every(status => status === 'Confirmed')) return 'Confirmed';
+  return previousStatus;
+};
+
+export const updateVendorOrderItemStatus = (state, vendorId, orderItemId, status) => {
+  const owned = state.orders.some(order => (order.items || []).some(item =>
+    Number(item.orderItemId) === Number(orderItemId) && item.vendorId === vendorId));
+  if (!owned) throw new Error('Order item not found in this vendor store.');
+  assertActiveVendor(state, vendorId, 'order management');
+  const canonicalStatus = status === 'Processing' ? 'Confirmed' : status;
+  if (!['Pending', 'Confirmed', 'Shipped', 'Delivered'].includes(canonicalStatus))
+    throw new Error('Choose a valid order status.');
+
+  let found = false;
   const orders = state.orders.map(order => {
-    let orderItemFound = false;
+    const belongs = (order.items || []).some(item => Number(item.orderItemId) === Number(orderItemId) && item.vendorId === vendorId);
+    if (!belongs) return order;
     const items = (order.items || []).map(item => {
       if (Number(item.orderItemId) !== Number(orderItemId) || item.vendorId !== vendorId) return item;
       found = true;
-      orderItemFound = true;
-      return { ...item, itemStatus: status };
+      return { ...item, itemStatus: canonicalStatus };
     });
-    if (!orderItemFound) return order;
-
-    const statuses = items.map(item => item.itemStatus || order.orderStatus);
-    const nonCancelledStatuses = statuses.filter(value => value !== 'Cancelled');
-    let orderStatus = 'Pending';
-    if (nonCancelledStatuses.length === 0) orderStatus = 'Cancelled';
-    else if (nonCancelledStatuses.every(value => value === 'Delivered')) orderStatus = 'Delivered';
-    else if (nonCancelledStatuses.some(value => value === 'Pending')) orderStatus = 'Pending';
-    else if (nonCancelledStatuses.some(value => value === 'Processing')) orderStatus = 'Processing';
-    else if (nonCancelledStatuses.some(value => ['Shipped', 'Delivered'].includes(value))) orderStatus = 'Shipped';
-    return { ...order, items, orderStatus };
+    return { ...order, items, orderStatus: deriveParentOrderStatus(items, order.orderStatus) };
   });
-
   if (!found) throw new Error('Order item not found in this vendor store.');
   return { ...state, orders };
 };
