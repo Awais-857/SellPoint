@@ -202,3 +202,12 @@
         justify-content: flex-start;
     }
 }
+
+@media (max-width: 760px) {
+    .admin-orders-main {
+        overflow-x: auto;
+    }
+    .orders-table {
+        min-width: 820px;
+    }
+}
