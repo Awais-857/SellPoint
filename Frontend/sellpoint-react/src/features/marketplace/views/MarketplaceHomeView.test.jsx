@@ -20,6 +20,7 @@ describe('MarketplaceHomeView', () => {
 
     expect(screen.getByText('Customer header')).toBeInTheDocument();
     expect(document.querySelector('.market-category-image img')).toHaveAttribute('src', 'https://images.unsplash.com/category.jpg');
+    expect(document.querySelector('.market-category-image svg')).not.toBeInTheDocument();
     expect(document.querySelector('.market-store-icon img')).toHaveAttribute('src', 'https://images.unsplash.com/store-logo.jpg');
     expect(screen.getByRole('heading', { name: 'Discover products.Support great stores.' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Electronics/ }));
@@ -28,6 +29,28 @@ describe('MarketplaceHomeView', () => {
     expect(onNavigate).toHaveBeenCalledWith('/store/11');
     expect(screen.getByText('SAVE10')).toBeInTheDocument();
     expect(screen.getByText('Customer footer')).toBeInTheDocument();
+  });
+
+
+  test('uses category icons only when a category photo is missing or fails to load', () => {
+    render(
+      <MarketplaceHomeView
+        categories={[
+          { categoryId: 1, categoryName: 'Electronics' },
+          { categoryId: 2, categoryName: 'Gaming', imageUrl: 'https://images.unsplash.com/broken-category.jpg' }
+        ]}
+        onNavigate={vi.fn()}
+        onAddToCart={vi.fn()}
+      />
+    );
+
+    const categoryImages = document.querySelectorAll('.market-category-image');
+    expect(categoryImages[0].querySelector('svg')).toBeInTheDocument();
+    expect(categoryImages[1].querySelector('svg')).not.toBeInTheDocument();
+
+    fireEvent.error(categoryImages[1].querySelector('img'));
+    expect(categoryImages[1].querySelector('svg')).toBeInTheDocument();
+    expect(categoryImages[1].querySelector('img')).not.toBeInTheDocument();
   });
 
   test('shows loading, error and empty states without inventing content', () => {
