@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../../../services/api';
-import DashboardShell from '../../../../components/DashboardShell';
+import api from '../../../../../services/api';
+import DashboardShell from '../../../../../components/DashboardShell';
 import VendorRevenueView from '../../views/VendorRevenueView';
 
 const emptySummary = {
