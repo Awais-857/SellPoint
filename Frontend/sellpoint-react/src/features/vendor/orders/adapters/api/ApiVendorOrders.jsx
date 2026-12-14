@@ -21,14 +21,17 @@ export default function ApiVendorOrders() {
     setError('');
     try {
       const response = await api.get('/vendor/orders');
-      setOrders(Array.isArray(response.data) ? response.data.map(order => ({
+      const mappedOrders = Array.isArray(response.data) ? response.data.map(order => ({
         ...order,
         vendorSubtotal: order.totalAmount,
         items: Array.isArray(order.items) ? order.items : []
-      })) : []);
+      })) : [];
+      setOrders(mappedOrders);
+      return mappedOrders;
     } catch (err) {
       console.error('Failed to fetch vendor orders', err);
       setError('We could not load your orders. Please try again.');
+      return [];
     } finally {
       setLoading(false);
     }
@@ -40,8 +43,11 @@ export default function ApiVendorOrders() {
     setUpdatingStatus(true);
     try {
       await api.put(`/vendor/orders/${orderItemId}/status`, { status });
-      await loadOrders();
-      if (selectedOrder) await openOrderDetails(selectedOrder);
+      const refreshedOrders = await loadOrders();
+      if (selectedOrder) {
+        const refreshedOrder = refreshedOrders.find(order => order.orderId === selectedOrder.orderId);
+        if (refreshedOrder) await openOrderDetails(refreshedOrder);
+      }
     } catch (err) {
       console.error('Failed to update order item status', err);
       setError('We could not update this item status. Please try again.');
