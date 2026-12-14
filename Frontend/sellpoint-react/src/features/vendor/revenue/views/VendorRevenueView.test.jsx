@@ -24,7 +24,7 @@ function renderView(overrides = {}) {
 describe('VendorRevenueView', () => {
   test('renders the shared revenue summary, chart and transaction details', () => {
     renderView();
-    expect(screen.getByRole('heading', { name: 'Revenue overview' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Revenue overview' })).toBeInTheDocument();
     expect(screen.getByText('Total sales')).toBeInTheDocument();
     expect(screen.getByText('$250.00')).toBeInTheDocument();
     expect(screen.getByText('Pending / shipped')).toBeInTheDocument();
