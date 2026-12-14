@@ -197,3 +197,12 @@
         justify-content: flex-start;
     }
 }
+
+@media (max-width: 760px) {
+    .admin-disputes-main {
+        overflow-x: auto;
+    }
+    .disputes-table {
+        min-width: 760px;
+    }
+}
