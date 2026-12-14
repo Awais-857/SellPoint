@@ -71,7 +71,7 @@ function HeroSellerSpotlight({ store, onNavigate }) {
         )}
       </span>
       <span className="market-hero-seller-copy">
-        <small>FEATURED SELLER</small>
+        <small>SELLER SPOTLIGHT</small>
         <strong>{store.name}</strong>
         {store.description && <span>{store.description}</span>}
         {hasProductCount && <span>{productCount} available {productCount === 1 ? 'product' : 'products'}</span>}
@@ -182,9 +182,9 @@ export default function MarketplaceHomeView({
             {showDiscoverStores && <button type="button" className="market-secondary" onClick={() => onNavigate('/stores')}>Discover stores</button>}
           </div>
         </div>
-        <div className="market-hero-showcase" aria-label="Featured marketplace products and seller">
+        <div className="market-hero-showcase" role="group" aria-label="Featured marketplace products and seller">
           <div className="market-hero-showcase-heading">
-            <span>HANDPICKED FOR YOU</span>
+            <span>POPULAR PICKS</span>
             <small>Discover something worth sharing</small>
           </div>
           {heroProducts.length > 0 ? (
