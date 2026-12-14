@@ -12,6 +12,7 @@ export default function ApiCart() {
   const navigate = useNavigate();
   const cart = useCartController(cartService);
   const isAuthenticated = isLoggedIn();
+
   const handleCheckout = () => {
     if (!isAuthenticated) {
       alert('Please log in to proceed with checkout.');
@@ -20,14 +21,31 @@ export default function ApiCart() {
     }
     navigate('/checkout');
   };
+
   const handleClearCart = () => {
     if (window.confirm('Are you sure you want to clear your entire cart?')) cart.clearCart();
   };
-  return <CartView header={<CustomerHeader />} footer={<CustomerFooter />}
-    cartItems={cart.cartItems} groupedItems={cart.groupedItems} cartSummary={cart.cartSummary}
-    loading={cart.loading} error={cart.error} actionError={cart.actionError} updating={cart.updating}
-    onRetry={cart.refreshCart} onDismissActionError={cart.dismissActionError}
-    onUpdateQuantity={cart.updateQuantity} onRemoveItem={cart.removeItem}
-    showGuestBanner={!isAuthenticated} checkoutLabel={isAuthenticated ? 'Proceed to Checkout' : 'Log in to Checkout'}
-    onClearCart={handleClearCart} onCheckout={handleCheckout} onContinueShopping={() => navigate('/products')} />;
+
+  return (
+    <CartView
+      header={<CustomerHeader />}
+      footer={<CustomerFooter />}
+      cartItems={cart.cartItems}
+      groupedItems={cart.groupedItems}
+      cartSummary={cart.cartSummary}
+      loading={cart.loading}
+      error={cart.error}
+      actionError={cart.actionError}
+      updating={cart.updating}
+      onRetry={cart.refreshCart}
+      onDismissActionError={cart.dismissActionError}
+      onUpdateQuantity={cart.updateQuantity}
+      onRemoveItem={cart.removeItem}
+      showGuestBanner={!isAuthenticated}
+      checkoutLabel={isAuthenticated ? 'Proceed to Checkout' : 'Log in to Checkout'}
+      onClearCart={handleClearCart}
+      onCheckout={handleCheckout}
+      onContinueShopping={() => navigate('/products')}
+    />
+  );
 }
