@@ -52,7 +52,27 @@ function AdminDisputes() {
         }
     };
 
-    if (loading) return <div className={styles['loading']}>Loading disputes...</div>;
+    if (loading) return (
+        <div className={styles['admin-disputes-container']}>
+            <DashboardShell
+                role="admin"
+                active="disputes"
+                displayName={localStorage.getItem('username') || 'Admin'}
+                accountEmail={localStorage.getItem('userEmail') || ''}
+                navigationItems={[
+                    { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
+                    { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
+                    { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
+                    { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
+                    { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
+                    { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
+                    { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
+                ]}
+                onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }}
+            />
+            <div className={styles['loading']}>Loading disputes...</div>
+        </div>
+    );
 
     return (
         <div className={styles['admin-disputes-container']}>
