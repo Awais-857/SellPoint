@@ -948,7 +948,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
 
         public async Task<List<VendorOrder>> GetVendorOrders(int vendorId, string? status = null)
         {
-            var orders = new List<VendorOrder>();
+            var ordersById = new Dictionary<int, VendorOrder>();
             using (SqlConnection conn = new SqlConnection(_connectionString))
             using (SqlCommand cmd = new SqlCommand("sp_GetVendorOrders", conn))
             {
@@ -960,19 +960,41 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                 {
                     while (await reader.ReadAsync())
                     {
-                        orders.Add(new VendorOrder
+                        var orderId = reader.GetInt32(reader.GetOrdinal("OrderID"));
+                        if (!ordersById.TryGetValue(orderId, out var order))
                         {
-                            OrderId = reader.GetInt32(reader.GetOrdinal("OrderID")),
-                            CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
-                            OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
-                            OrderStatus = reader.GetString(reader.GetOrdinal("OrderStatus")),
-                            TotalAmount = reader.GetDecimal(reader.GetOrdinal("TotalAmount")),
-                            Items = new List<VendorOrderItem>()
-                        });
+                            order = new VendorOrder
+                            {
+                                OrderId = orderId,
+                                CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
+                                OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
+                                OrderStatus = reader.GetString(reader.GetOrdinal("OrderStatus")),
+                                PaymentStatus = reader["PaymentStatus"] as string ?? string.Empty,
+                                TotalAmount = 0,
+                                Items = new List<VendorOrderItem>()
+                            };
+                            ordersById.Add(orderId, order);
+                        }
+
+                        var item = new VendorOrderItem
+                        {
+                            OrderItemId = reader.GetInt32(reader.GetOrdinal("OrderItemID")),
+                            ProductId = reader.GetInt32(reader.GetOrdinal("ProductID")),
+                            ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                            Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
+                            UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice")),
+                            TotalPrice = reader.GetDecimal(reader.GetOrdinal("TotalPrice")),
+                            ItemStatus = reader["ItemStatus"] as string ?? string.Empty
+                        };
+
+                        order.Items.Add(item);
+                        // A vendor must see only the value of items sold by their own store.
+                        order.TotalAmount += item.TotalPrice;
                     }
                 }
             }
-            return orders;
+
+            return ordersById.Values.OrderByDescending(order => order.OrderDate).ToList();
         }
 
         public async Task<bool> UpdateOrderItemStatus(int orderItemId, int vendorId, string status)
@@ -2021,6 +2043,7 @@ public async Task<bool> ResolveDispute(int disputeId, ResolveDisputeModel model)
             public string CustomerName { get; set; }
             public DateTime OrderDate { get; set; }
             public string OrderStatus { get; set; }
+            public string PaymentStatus { get; set; }
             public decimal TotalAmount { get; set; }
             public List<VendorOrderItem> Items { get; set; }
         }
