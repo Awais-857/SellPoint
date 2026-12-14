@@ -8,7 +8,7 @@ import SellPointBrand from '../components/SellPointBrand';
 
 const roles = [
   { role: 'Customer', title: 'Customer Demo', description: 'Explore the shopping experience, products, cart and customer workflows.', Icon: ShoppingBag },
-  { role: 'Vendor', title: 'Vendor', description: 'Preview the seller workspace and product and order management workflows.', Icon: Store },
+  { role: 'Vendor', title: 'Vendor Demo', description: 'Preview the seller workspace and product and order management workflows.', Icon: Store },
   { role: 'Admin', title: 'Admin Demo', description: 'Preview marketplace administration and platform management workflows.', Icon: ShieldCheck }
 ];
 
