@@ -1,4 +1,4 @@
-const VENDOR_ORDER_STATUSES = ['Pending', 'Processing', 'Shipped', 'Delivered'];
+const VENDOR_ORDER_STATUSES = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
 
 const roundMoney = value => Number(Number(value || 0).toFixed(2));
 
