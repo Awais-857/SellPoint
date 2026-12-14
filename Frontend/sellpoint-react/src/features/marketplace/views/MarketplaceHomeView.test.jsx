@@ -54,7 +54,7 @@ describe('MarketplaceHomeView', () => {
     expect(within(heroShowcase).getByRole('button', { name: 'View Travel Mug' })).toBeInTheDocument();
     expect(within(heroShowcase).getByText('$49.99')).toBeInTheDocument();
     fireEvent.click(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' }));
-    expect(onNavigate).toHaveBeenCalledWith('/product/31');
+    expect(onNavigate).toHaveBeenCalledWith('/product/31');\n    fireEvent.click(within(heroShowcase).getByRole('button', { name: 'Discover Nova Tech Store' }));\n    expect(onNavigate).toHaveBeenCalledWith('/store/9');
   });
 
   test('uses category icons only when a category photo is missing or fails to load', () => {
