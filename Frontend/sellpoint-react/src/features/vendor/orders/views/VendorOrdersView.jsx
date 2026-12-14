@@ -12,9 +12,7 @@ export default function VendorOrdersView({
   const [confirmingItem, setConfirmingItem] = useState(null);
   const filteredOrders = useMemo(() => filter === 'All'
     ? orders
-    : orders.filter(order => (order.items || []).some(item =>
-        String(item.itemStatus || order.orderStatus).toLowerCase() === filter.toLowerCase()
-      )), [orders, filter]);
+    : orders.filter(order => String(order.orderStatus || '').toLowerCase() === filter.toLowerCase()), [orders, filter]);
 
   const changeStatus = (item, value) => {
     if (window.confirm(`Change item status to ${value}?`)) onUpdateStatus(item.orderItemId, value);
