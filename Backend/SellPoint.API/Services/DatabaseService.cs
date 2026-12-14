@@ -792,7 +792,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                             Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
                             UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice")),
                             TotalPrice = reader.GetDecimal(reader.GetOrdinal("TotalPrice")),
-                            ItemStatus = reader.GetString(reader.GetOrdinal("ItemStatus")),
+                            ItemStatus = reader["ItemStatus"] as string ?? string.Empty,
                             VendorName = reader.GetString(reader.GetOrdinal("VendorName"))
                         });
                     }
@@ -969,7 +969,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                                 CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
                                 OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
                                 OrderStatus = reader.GetString(reader.GetOrdinal("OrderStatus")),
-                                PaymentStatus = reader.GetString(reader.GetOrdinal("PaymentStatus")),
+                                PaymentStatus = reader["PaymentStatus"] as string ?? string.Empty,
                                 TotalAmount = 0,
                                 Items = new List<VendorOrderItem>()
                             };
