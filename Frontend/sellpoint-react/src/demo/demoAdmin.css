@@ -399,3 +399,66 @@
     font-size: 19px;
   }
 }
+
+
+/* Review and return management sections: clearer filter and workflow hierarchy. */
+.sp-admin-page .demo-admin-filter-panel,
+.sp-admin-page .demo-admin-return-section {
+  margin: 18px 0 22px;
+}
+.sp-admin-page .demo-admin-filter-panel {
+  padding: 16px 18px 10px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-lg);
+  background: var(--sp-surface);
+}
+.sp-admin-page .demo-admin-filter-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.sp-admin-page .demo-admin-filter-heading h2 {
+  margin: 0 0 5px;
+  color: var(--sp-text);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.sp-admin-page .demo-admin-filter-heading p {
+  margin: 0;
+  color: var(--sp-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sp-admin-page .demo-admin-filter-heading > span {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-full);
+  background: var(--sp-surface-muted);
+  color: var(--sp-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sp-admin-page .demo-admin-filter-panel .demo-admin-filter {
+  margin: 12px 0 4px;
+}
+.sp-admin-page .demo-admin-return-section + .demo-admin-return-section {
+  margin-top: 28px;
+}
+.sp-admin-page .demo-admin-return-section .demo-return-list {
+  margin-top: 12px;
+}
+@media (max-width: 560px) {
+  .sp-admin-page .demo-admin-filter-panel {
+    padding: 14px 12px 8px;
+  }
+  .sp-admin-page .demo-admin-filter-heading {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sp-admin-page .demo-admin-filter-heading > span {
+    align-self: flex-start;
+  }
+}
