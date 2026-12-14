@@ -57,7 +57,7 @@ describe('ProductDetailView', () => {
     const relatedGrid = document.querySelector('[class*="related-grid"]');
     expect(relatedGrid).toBeInTheDocument();
     expect(relatedGrid.children).toHaveLength(3);
-    expect(relatedGrid.children[0]).toHaveClass(expect.stringContaining('related-card'));
+    expect(relatedGrid.children[0].className).toContain('related-card');
   });
 
   test('shows not-found state when the product is missing', async () => {
