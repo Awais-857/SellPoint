@@ -694,3 +694,40 @@
         color: #111;
     }
 }
+
+/* Keep API Reports content within the shared Admin dashboard workspace. */
+.admin-reports-container:has(:global(.demo-dashboard-chrome)) {
+    box-sizing: border-box;
+    padding-top: 72px;
+    padding-left: var(--sp-sidebar-expanded-width);
+    transition: padding-left var(--sp-transition-normal);
+}
+.admin-reports-container:has(:global(.demo-dashboard-chrome.is-collapsed)) {
+    padding-left: var(--sp-sidebar-collapsed-width);
+}
+.admin-reports-main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1400px;
+}
+@media (max-width: 760px) {
+    .admin-reports-container:has(:global(.demo-dashboard-chrome)),
+    .admin-reports-container:has(:global(.demo-dashboard-chrome.is-collapsed)) {
+        padding-left: 0;
+        padding-top: 72px;
+    }
+    .admin-reports-main {
+        width: 100%;
+        padding-right: 13px;
+        padding-left: 13px;
+        margin-top: 24px;
+    }
+}
+@media print {
+    :global(.demo-dashboard-chrome) {
+        display: none !important;
+    }
+    .admin-reports-container {
+        padding: 0 !important;
+    }
+}
