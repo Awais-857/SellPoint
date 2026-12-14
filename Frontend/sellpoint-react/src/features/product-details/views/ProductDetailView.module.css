@@ -610,3 +610,10 @@
 :global([data-theme="dark"]) .breadcrumb .current{color:var(--sp-text,#f8fafc)}
 @media(max-width:768px){.breadcrumb{width:calc(100% - 28px);margin:18px auto}.product-main,.reviews-section,.related-products{margin-left:14px;margin-right:14px}.action-buttons{gap:10px}.action-buttons button{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.quantity-controls button,.add-to-cart-btn-large,.buy-now-btn{transition:none}}
+
+
+/* Keep related product cards in a responsive multi-column layout. */
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;align-items:stretch}
+.related-card{min-width:0;box-sizing:border-box}
+@media(max-width:768px){.related-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}}
+@media(max-width:480px){.related-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px}.related-card{padding:10px}.related-image{height:130px}}
