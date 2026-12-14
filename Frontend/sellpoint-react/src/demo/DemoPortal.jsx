@@ -3,11 +3,13 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useDemo } from './DemoProvider';
 import './demo.css';
 import DemoThemeToggle from './DemoThemeToggle';
+import { ShoppingBag, Store, ShieldCheck } from 'lucide-react';
+import SellPointBrand from '../components/SellPointBrand';
 
 const roles = [
-  { role: 'Customer', title: 'Customer Demo', description: 'Explore the shopping experience, products, cart and customer workflows.', icon: '🛍️' },
-  { role: 'Vendor', title: 'Vendor Demo', description: 'Preview the seller workspace and product and order management workflows.', icon: '🏪' },
-  { role: 'Admin', title: 'Admin Demo', description: 'Preview marketplace administration and platform management workflows.', icon: '🛡️' }
+  { role: 'Customer', title: 'Customer Demo', description: 'Explore the shopping experience, products, cart and customer workflows.', Icon: ShoppingBag },
+  { role: 'Vendor', title: 'Vendor Demo', description: 'Preview the seller workspace and product and order management workflows.', Icon: Store },
+  { role: 'Admin', title: 'Admin Demo', description: 'Preview marketplace administration and platform management workflows.', Icon: ShieldCheck }
 ];
 
 export function DemoPortal() {
@@ -46,14 +48,14 @@ export function DemoPortal() {
   return (
     <main className="demo-shell">
       <section className="demo-panel demo-portal">
-        <div className="demo-portal-brand-row"><div className="demo-brand">SellPoint <span>DEMO</span></div><DemoThemeToggle /></div>
+        <div className="demo-portal-brand-row"><div className="demo-portal-brand"><SellPointBrand /><span className="demo-brand-badge">DEMO</span></div><DemoThemeToggle /></div>
         <p className="demo-eyebrow">INTERACTIVE PORTFOLIO PREVIEW</p>
         <h1>Explore SellPoint</h1>
         <p className="demo-intro">Choose a role to explore the marketplace. No registration, password, or real payment is required.</p>
         <div className="demo-role-grid">
           {roles.map(item => (
             <button className="demo-role-card" key={item.role} onClick={() => chooseRole(item.role)}>
-              <span className="demo-role-icon" aria-hidden="true">{item.icon}</span>
+              <span className="demo-role-icon" aria-hidden="true"><item.Icon size={23} strokeWidth={1.9} /></span>
               <span className="demo-role-title">{item.title}</span>
               <span className="demo-role-description">{item.description}</span>
               <span className="demo-role-action">Continue as {item.role} <span aria-hidden="true">→</span></span>

@@ -14,6 +14,19 @@ const categoryIcons = {
   Office: BriefcaseBusiness
 };
 
+function CategoryImage({ imageUrl, Icon }) {
+  const [imageFailed, setImageFailed] = React.useState(false);
+  const showImage = Boolean(imageUrl) && !imageFailed;
+
+  return (
+    <span className="market-category-image">
+      {showImage
+        ? <img src={imageUrl} alt="" onError={() => setImageFailed(true)} />
+        : <Icon aria-hidden="true" />}
+    </span>
+  );
+}
+
 function SectionHeading({ eyebrow, title, description, actionLabel, onAction }) {
   return (
     <div className="market-heading">
@@ -128,7 +141,7 @@ export default function MarketplaceHomeView({
                 const Icon = categoryIcons[category.categoryName] || Store;
                 return (
                   <button type="button" key={category.categoryId} onClick={() => onNavigate('/products?category=' + category.categoryId)}>
-                    <span className="market-category-image">{category.imageUrl && <img src={category.imageUrl} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />}<Icon /></span>
+                    <CategoryImage imageUrl={category.imageUrl} Icon={Icon} />
                     <strong>{category.categoryName}</strong>
                     <small>Explore collection <ArrowRight size={13} /></small>
                   </button>
