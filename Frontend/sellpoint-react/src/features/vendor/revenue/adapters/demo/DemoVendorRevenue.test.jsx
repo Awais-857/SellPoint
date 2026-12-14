@@ -24,6 +24,9 @@ describe('DemoVendorRevenue', () => {
     expect(container.querySelector('.vendor-dashboard-page')).toBeInTheDocument();
     expect(screen.getByText('Demo vendor navigation')).toBeInTheDocument();
     expect(screen.getByText("Calculated from fictional orders and your store's order items.")).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Monthly sales' })).toBeInTheDocument();
+    expect(screen.getByText('Excludes cancelled/refunded orders')).toBeInTheDocument();
+    expect(screen.getByText('Based on eligible revenue orders')).toBeInTheDocument();
     expect(await screen.findByText('Demo customer')).toBeInTheDocument();
     expect(getVendorRevenue).toHaveBeenCalledWith({ sample: true }, 3, 'monthly');
     fireEvent.click(screen.getByRole('button', { name: 'Yearly' }));
