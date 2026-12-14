@@ -5,8 +5,8 @@ import CustomerFooter from '../../../../components/CustomerFooter';
 import { useDemo } from '../../../../demo/DemoProvider';
 import { DEMO_CATEGORY_IMAGES } from '../../../../demo/demoImageAssets';
 import { getPublicDemoStores } from '../../../../demo/demoStoreService';
-import { demoCatalogService } from '../../../../services/catalogService';
-import { addToCart } from '../../../../services/cartHelper';
+import { demoCatalogService } from '../../../../services/demoCatalogService';
+import { addToCart } from '../../../../services/demoCartService';
 import MarketplaceHomeView from '../../views/MarketplaceHomeView';
 
 const emptyData = { categories: [], featuredProducts: [], latestProducts: [], stores: [], promotions: [] };

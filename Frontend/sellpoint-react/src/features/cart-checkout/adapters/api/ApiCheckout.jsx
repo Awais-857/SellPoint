@@ -1,7 +1,7 @@
 // src/components/Checkout.jsx
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { catalogService } from '../../../../services/catalogService';
+import { apiCatalogService } from '../../../../services/apiCatalogService';
 import api from '../../../../services/api';
 import styles from '../../views/Checkout.module.css';
 import CustomerHeader from '../../../../components/CustomerHeader';
@@ -49,7 +49,7 @@ function ApiCheckout() {
 
     try {
         if (buyNowProductId) {
-            const product = await catalogService.getProductById(buyNowProductId);
+            const product = await apiCatalogService.getProductById(buyNowProductId);
             if (!product || Number(product.stockQuantity) < buyNowQuantity) throw new Error('This product is no longer available in the requested quantity.');
             const unitPrice = Number(product.price) * (1 - Number(product.discountPercent || 0) / 100);
             const item = {

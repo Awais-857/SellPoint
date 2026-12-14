@@ -1,5 +1,5 @@
 import { DEMO_STORE_BANNERS, DEMO_STORE_LOGOS } from './demoImageAssets';
-import { isPublicDemoProduct } from '../services/catalogService';
+import { isPublicDemoProduct } from '../services/demoCatalogService';
 
 const text = value => String(value ?? '').trim();
 const validPublicUrl = value => {

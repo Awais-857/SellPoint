@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { isLoggedIn, getCart, updateQuantity, removeItem, clearCart } from '../../../../services/cartHelper';
+import { isLoggedIn, getCart, updateQuantity, removeItem, clearCart } from '../../../../services/apiCartService';
 import CustomerHeader from '../../../../components/CustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
 import CartView from '../../views/CartView';

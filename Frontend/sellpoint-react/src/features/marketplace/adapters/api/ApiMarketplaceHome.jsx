@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CustomerHeader from '../../../../components/CustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
-import { apiCatalogService } from '../../../../services/catalogService';
-import { apiStoreService } from '../../../../services/storeService';
-import { addToCart } from '../../../../services/cartHelper';
+import { apiCatalogService } from '../../../../services/apiCatalogService';
+import { apiStoreService } from '../../../../services/apiStoreService';
+import { addToCart } from '../../../../services/apiCartService';
 import MarketplaceHomeView from '../../views/MarketplaceHomeView';
 
 const emptyData = { categories: [], featuredProducts: [], latestProducts: [], stores: [] };

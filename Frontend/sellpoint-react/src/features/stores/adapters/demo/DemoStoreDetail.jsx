@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDemo } from '../../../../demo/DemoProvider';
-import { addToCart } from '../../../../services/cartHelper';
+import { addToCart } from '../../../../services/demoCartService';
 import { getPublicDemoStore, getPublicDemoStoreProducts, getPublicDemoStoreReviews } from '../../../../demo/demoStoreService';
 import DemoCustomerHeader from '../../../../demo/DemoCustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';

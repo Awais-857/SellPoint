@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { demoCatalogService } from './catalogService';
+import { demoCatalogService } from './demoCatalogService';
 import { getDemoState } from '../demo/demoStorage';
 
 vi.mock('../demo/demoStorage', () => ({

@@ -1,4 +1,4 @@
-import { addToCart, clearCart, getCart, removeItem, updateQuantity } from './cartHelper';
+import { addToCart, clearCart, getCart, removeItem, updateQuantity } from './demoCartService';
 
 const product = {
   productId: 10, productName: 'Wireless Headphones', businessName: 'Nova Tech',

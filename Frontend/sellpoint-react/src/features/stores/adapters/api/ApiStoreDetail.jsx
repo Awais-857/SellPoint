@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CustomerHeader from '../../../../components/CustomerHeader';
 import CustomerFooter from '../../../../components/CustomerFooter';
-import { apiStoreService } from '../../../../services/storeService';
-import { apiCatalogService } from '../../../../services/catalogService';
-import { addToCart } from '../../../../services/cartHelper';
+import { apiStoreService } from '../../../../services/apiStoreService';
+import { apiCatalogService } from '../../../../services/apiCatalogService';
+import { addToCart } from '../../../../services/apiCartService';
 import StoreDetailView from '../../views/StoreDetailView';
 
 export default function ApiStoreDetail() {
