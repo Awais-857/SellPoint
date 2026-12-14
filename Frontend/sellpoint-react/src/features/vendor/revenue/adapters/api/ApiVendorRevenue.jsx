@@ -63,6 +63,7 @@ export default function ApiVendorRevenue() {
       loading={loading}
       error={error}
       summary={summary}
+      chartTitle={period === 'monthly' ? 'Revenue Overview (Last 6 Months)' : 'Revenue Overview (Last 5 Years)'}
       transactions={transactions}
       chartData={chartData}
       period={period}
