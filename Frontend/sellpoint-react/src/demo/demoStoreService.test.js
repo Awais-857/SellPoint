@@ -42,7 +42,10 @@ describe('demoStoreService', () => {
 
   test('returns null for hidden stores and calculates approved-review summaries only', () => {
     expect(getPublicDemoStore(state, 102)).toBeNull();
+    expect(getPublicDemoStores(state)[0].logoUrl).toContain('data:image/svg+xml,');
     expect(getPublicDemoStore(state, 101)).toMatchObject({
+      logoUrl: expect.stringContaining('data:image/svg+xml,'),
+      bannerUrl: expect.stringContaining('images.unsplash.com/'),
       publicProductCount: 1,
       publicReviewCount: 1,
       averageRating: 5

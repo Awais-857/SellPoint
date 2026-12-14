@@ -1,3 +1,5 @@
+import { getDemoProductImage } from './demoImageAssets';
+
 // Fictional, deterministic data used only by SellPoint Demo Mode.
 // These records are intentionally independent of the production API/database.
 
@@ -87,14 +89,7 @@ const products = productTemplates.map((item, index) => ({
   stockQuantity: item[4],
   categoryName: item[5],
   description: `A quality ${item[0].toLowerCase()} from a trusted SellPoint demo seller.`,
-  imageUrl: [
-    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=800&q=80'
-  ][index % 5],
+  imageUrl: getDemoProductImage(item[0]),
   moderationStatus: index === 3 ? 'Pending' : index === 4 ? 'Rejected' : 'Approved',
   moderationReason: index === 4 ? 'Please add clearer product photos and a more complete description.' : null,
   variants: index === 0 ? [

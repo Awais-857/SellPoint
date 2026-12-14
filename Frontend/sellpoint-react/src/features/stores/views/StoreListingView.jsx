@@ -21,7 +21,7 @@ export default function StoreListingView({
         </p>
         {isDemo && (
           <label className="demo-store-search">
-            <span className="sr-only">Search stores</span>
+            <span className="demo-store-search-label">Search Stores</span>
             <input value={search} onChange={event => onSearchChange?.(event.target.value)}
               placeholder="Search by store name or location..." />
           </label>

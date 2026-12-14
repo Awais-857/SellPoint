@@ -41,7 +41,7 @@ function StoreSection({ stores, onNavigate }) {
       <div className="market-stores">
         {stores.map(store => (
           <article key={store.id}>
-            <span className="market-store-icon"><Store /></span>
+            <span className="market-store-icon"><Store className="market-store-fallback" />{store.logoUrl && <img src={store.logoUrl} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />}</span>
             <div>
               <strong>{store.name}</strong>
               <p>{store.description || 'SellPoint seller'}</p>
@@ -128,7 +128,7 @@ export default function MarketplaceHomeView({
                 const Icon = categoryIcons[category.categoryName] || Store;
                 return (
                   <button type="button" key={category.categoryId} onClick={() => onNavigate('/products?category=' + category.categoryId)}>
-                    <span><Icon /></span>
+                    <span className="market-category-image">{category.imageUrl && <img src={category.imageUrl} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />}<Icon /></span>
                     <strong>{category.categoryName}</strong>
                     <small>Explore collection <ArrowRight size={13} /></small>
                   </button>
