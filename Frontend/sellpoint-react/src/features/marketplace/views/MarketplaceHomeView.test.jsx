@@ -52,12 +52,12 @@ describe('MarketplaceHomeView', () => {
       </MemoryRouter>
     );
 
-    const heroShowcase = screen.getByLabelText('Featured marketplace products and seller');
+    const heroShowcase = screen.getByRole('group', { name: 'Featured marketplace products and seller' });
     expect(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' })).toHaveClass('market-hero-product-featured');
     expect(within(heroShowcase).getByRole('button', { name: 'View Desk Lamp' })).toHaveClass('market-hero-product-secondary');
     expect(within(heroShowcase).getByRole('button', { name: 'View Travel Mug' })).toBeInTheDocument();
     expect(within(heroShowcase).getByText('$49.99')).toBeInTheDocument();
-    expect(within(heroShowcase).getByText('FEATURED SELLER')).toBeInTheDocument();
+    expect(within(heroShowcase).getByText('SELLER SPOTLIGHT')).toBeInTheDocument();
     expect(within(heroShowcase).getByText('Nova Tech Store')).toBeInTheDocument();
     expect(within(heroShowcase).getByText('6 available products')).toBeInTheDocument();
     fireEvent.click(within(heroShowcase).getByRole('button', { name: 'View Wireless Headphones' }));
@@ -93,7 +93,8 @@ describe('MarketplaceHomeView', () => {
     rerender(<MarketplaceHomeView error="Marketplace unavailable" onNavigate={vi.fn()} onAddToCart={vi.fn()} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Marketplace unavailable');
     expect(screen.getByText('No categories are available yet.')).toBeInTheDocument();
+    expect(screen.getByText('Explore the marketplace')).toBeInTheDocument();
     expect(screen.queryByText('Meet our stores')).not.toBeInTheDocument();
-    expect(screen.queryByText('FEATURED SELLER')).not.toBeInTheDocument();
+    expect(screen.queryByText('SELLER SPOTLIGHT')).not.toBeInTheDocument();
   });
 });
