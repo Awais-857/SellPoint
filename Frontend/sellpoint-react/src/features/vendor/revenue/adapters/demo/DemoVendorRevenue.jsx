@@ -1,0 +1,38 @@
+import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useDemo } from '../../../../demo/DemoProvider';
+import { getVendorRevenue } from '../../../../demo/demoVendorService';
+import { DemoDashboardChrome } from '../../../../demo/DemoDashboardChrome';
+import VendorRevenueView from '../../views/VendorRevenueView';
+
+export default function DemoVendorRevenue() {
+  const navigate = useNavigate();
+  const { session, demoState } = useDemo();
+  const [period, setPeriod] = useState('monthly');
+  const revenue = useMemo(
+    () => getVendorRevenue(demoState, session?.vendorId, period),
+    [demoState, session?.vendorId, period]
+  );
+
+  const transactions = revenue.transactions.map(item => ({
+    ...item,
+    totalAmount: item.amount
+  }));
+
+  return <>
+    <DemoDashboardChrome role="vendor" active="revenue" />
+    <VendorRevenueView
+      loading={false}
+      error=""
+      summary={revenue.summary}
+      transactions={transactions}
+      chartData={revenue.chartData.map(item => ({ label: item.period, totalRevenue: item.totalRevenue }))}
+      period={period}
+      onPeriodChange={setPeriod}
+      onRetry={() => {}}
+      onViewOrders={() => navigate('/vendor/orders')}
+      onManageProducts={() => navigate('/vendor/products')}
+      onPrint={() => window.print()}
+    />
+  </>;
+}
