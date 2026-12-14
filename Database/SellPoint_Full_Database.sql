@@ -1561,7 +1561,7 @@ BEGIN
         ELSE IF @Active>0 AND @Delivered=@Active SET @NextStatus='Delivered';
         ELSE IF @Shipped>0 SET @NextStatus='Shipped';
         ELSE IF @Pending>0 SET @NextStatus='Pending';
-        ELSE IF @Active>0 AND @Confirmed=@Active SET @NextStatus='Confirmed';
+        ELSE IF @Active>0 AND @Confirmed+@Delivered=@Active SET @NextStatus='Confirmed';
 
         IF @NextStatus<>@PreviousStatus
         BEGIN
