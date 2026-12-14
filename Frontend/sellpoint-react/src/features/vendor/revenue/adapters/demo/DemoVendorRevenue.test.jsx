@@ -20,7 +20,8 @@ vi.mock('../../../../../demo/demoVendorService', () => ({
 
 describe('DemoVendorRevenue', () => {
   test('uses local demo revenue data and supports the period selector', async () => {
-    render(<MemoryRouter><DemoVendorRevenue /></MemoryRouter>);
+    const { container } = render(<MemoryRouter><DemoVendorRevenue /></MemoryRouter>);
+    expect(container.querySelector('.vendor-dashboard-page')).toBeInTheDocument();
     expect(screen.getByText('Demo vendor navigation')).toBeInTheDocument();
     expect(await screen.findByText('Demo customer')).toBeInTheDocument();
     expect(getVendorRevenue).toHaveBeenCalledWith({ sample: true }, 3, 'monthly');
