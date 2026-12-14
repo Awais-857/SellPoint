@@ -13,10 +13,10 @@
 
 /* Demo marketplace photography */
 .market-categories>button{position:relative;overflow:hidden;min-height:178px;padding:0;gap:0}
-.market-category-image{position:relative;display:block!important;width:100%!important;height:112px!important;flex:none!important;overflow:hidden;border-radius:0!important;background:var(--sp-color-primary-soft)}
+.market-category-image{position:relative;display:grid!important;place-items:center;width:100%!important;height:112px!important;flex:none!important;overflow:hidden;border-radius:0!important;background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
 .market-category-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
 .market-categories>button:hover .market-category-image img{transform:scale(1.045)}
-.market-category-image svg{position:absolute;right:10px;bottom:10px;width:30px;height:30px;padding:7px;border-radius:10px;background:#ffffffdf;color:#245da8;box-sizing:content-box}
+.market-category-image>svg{width:36px;height:36px;stroke-width:1.7}
 .market-categories>button>strong,.market-categories>button>small{margin-left:14px;margin-right:14px}
 .market-categories>button>strong{margin-top:10px}
 .market-categories>button>small{margin-bottom:12px}
