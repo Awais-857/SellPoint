@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import DashboardShell from './DashboardShell';
 import styles from './AdminReports.module.css';
 
 function AdminReports() {
@@ -165,18 +166,25 @@ function AdminReports() {
     if (loading && reportData.length === 0) {
         return (
             <div className={styles['admin-reports-container']}>
-                <div className={styles['admin-reports-header']}>
-                    <h1 onClick={() => navigate('/admin-dashboard')}>SellPoint Admin</h1>
-                    <div className={styles['header-links']}>
-                        <span onClick={() => navigate('/admin-dashboard')}>Dashboard</span>
-                        <span onClick={() => navigate('/admin/vendors')}>Vendors</span>
-                        <span onClick={() => navigate('/admin/categories')}>Categories</span>
-                        <span onClick={() => {
-                            localStorage.clear();
-                            navigate('/login');
-                        }}>Logout</span>
-                    </div>
-                </div>
+                <DashboardShell
+                    role="admin"
+                    active="reports"
+                    displayName={localStorage.getItem('username') || 'Admin'}
+                    accountEmail={localStorage.getItem('userEmail') || ''}
+                    navigationItems={[
+                        { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
+                        { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
+                        { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
+                        { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
+                        { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
+                        { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
+                        { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
+                    ]}
+                    onSignOut={() => {
+                        localStorage.clear();
+                        navigate('/login', { replace: true });
+                    }}
+                />
                 <div className={styles['loading-state']}>
                     <div className={styles['spinner']}></div>
                     <p>Loading reports...</p>
@@ -187,19 +195,25 @@ function AdminReports() {
 
     return (
         <div className={styles['admin-reports-container']}>
-            {/* Header */}
-            <div className={styles['admin-reports-header']}>
-                <h1 onClick={() => navigate('/admin-dashboard')}>SellPoint Admin</h1>
-                <div className={styles['header-links']}>
-                    <span onClick={() => navigate('/admin-dashboard')}>Dashboard</span>
-                    <span onClick={() => navigate('/admin/vendors')}>Vendors</span>
-                    <span onClick={() => navigate('/admin/categories')}>Categories</span>
-                    <span onClick={() => {
+            <DashboardShell
+                    role="admin"
+                    active="reports"
+                    displayName={localStorage.getItem('username') || 'Admin'}
+                    accountEmail={localStorage.getItem('userEmail') || ''}
+                    navigationItems={[
+                        { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
+                        { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
+                        { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
+                        { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
+                        { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
+                        { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
+                        { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
+                    ]}
+                    onSignOut={() => {
                         localStorage.clear();
-                        navigate('/login');
-                    }}>Logout</span>
-                </div>
-            </div>
+                        navigate('/login', { replace: true });
+                    }}
+                />
 
             <div className={styles['admin-reports-main']}>
                 <div className={styles['page-header']}>

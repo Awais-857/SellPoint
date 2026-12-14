@@ -19,7 +19,10 @@ export default function DemoAdminReviews() {
     }catch(e){setMessage(e.message);}
   };
   return <DemoAdminPage active="reviews" eyebrow="CONTENT MODERATION" title="Review moderation" description="Approve or reject customer-submitted reviews, or remove previously moderated content.">
-    <div className="demo-admin-filter">{['Pending','Approved','Rejected','Removed','All'].map(x=><button key={x} type="button" className={filter===x?'active':''} aria-pressed={filter===x} onClick={()=>setFilter(x)}>{x} <span>({x==='All'?demoState.reviews.length:demoState.reviews.filter(item=>item.status===x).length})</span></button>)}</div>
+    <section className="demo-admin-filter-panel" aria-label="Review status filters">
+      <div className="demo-admin-filter-heading"><div><h2>Filter reviews</h2><p>Choose a moderation status to narrow the review list.</p></div><span>{reviews.length} shown</span></div>
+      <div className="demo-admin-filter">{['Pending','Approved','Rejected','Removed','All'].map(x=><button key={x} type="button" className={filter===x?'active':''} aria-pressed={filter===x} onClick={()=>setFilter(x)}>{x} <span>({x==='All'?demoState.reviews.length:demoState.reviews.filter(item=>item.status===x).length})</span></button>)}</div>
+    </section>
     {message&&<p className="demo-admin-message" role="status">{message}</p>}
     {reviews.length ? <div className="demo-admin-review-list">{reviews.map(r=><article key={r.reviewId}>
       <div><strong>{r.productName}</strong><span>{'★'.repeat(r.rating)}{'☆'.repeat(5-r.rating)}</span><small>{r.customerName} · {dateLabel(r.createdAt)} · {r.verifiedPurchase?'Verified purchase':'Seeded sample review'}</small></div>

@@ -35,7 +35,10 @@ export default function DemoAdminPayments() {
       ['Refunds recorded', money(totalRefunded), `Of ${money(totalOrderVolume)} in order payments`, RotateCcw]
     ]}/>
     {message && <p className="demo-admin-message" role="status">{message}</p>}
-    <div className="demo-admin-filter" aria-label="Filter payments">{paymentFilters.map(value => <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} <span>({value === 'All' ? payments.length : payments.filter(item => item.status === value).length})</span></button>)}</div>
+    <section className="demo-admin-filter-panel" aria-label="Payment status filters">
+      <div className="demo-admin-filter-heading"><div><h2>Payment records</h2><p>Filter order-linked records by their current payment status.</p></div><span>{visiblePayments.length} shown</span></div>
+      <div className="demo-admin-filter">{paymentFilters.map(value => <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} <span>({value === 'All' ? payments.length : payments.filter(item => item.status === value).length})</span></button>)}</div>
+    </section>
     {visiblePayments.length ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Payment</th><th>Order</th><th>Customer</th><th>Method</th><th>Amount</th><th>Refunded</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>
       {visiblePayments.map(payment => {
         const order = demoState.orders.find(item => Number(item.orderId) === Number(payment.orderId));

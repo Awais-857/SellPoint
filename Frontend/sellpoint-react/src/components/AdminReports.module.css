@@ -533,3 +533,201 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Align the API Reports page with SellPoint's shared Admin theme tokens. */
+.admin-reports-container {
+    min-height: 100vh;
+    background: var(--sp-bg);
+    color: var(--sp-text);
+    font-family: var(--sp-font-sans);
+}
+.admin-reports-header,
+.report-filters,
+.chart-card,
+.data-table-card,
+.top-card,
+.insights-card {
+    background: var(--sp-surface);
+    border-color: var(--sp-border);
+    color: var(--sp-text);
+    box-shadow: var(--sp-shadow-sm);
+}
+.admin-reports-header {
+    border-bottom: 1px solid var(--sp-border);
+}
+.admin-reports-header h1,
+.page-header h2,
+.chart-card h3,
+.data-table-card h3,
+.top-card h3,
+.insights-card h3 {
+    color: var(--sp-text);
+}
+.header-links span,
+.filter-group label,
+.bar-label,
+.top-meta,
+.insight-item strong {
+    color: var(--sp-text-muted);
+}
+.header-links span:hover {
+    color: var(--sp-color-primary);
+}
+.stats-card,
+.top-item,
+.insight-item,
+.type-btn,
+.reports-table th,
+.total-row {
+    background: var(--sp-surface-muted);
+    border-color: var(--sp-border);
+    color: var(--sp-text);
+}
+.stats-value,
+.period-cell,
+.top-name,
+.insight-item p {
+    color: var(--sp-text);
+}
+.stats-label,
+.top-meta {
+    color: var(--sp-text-muted);
+}
+.type-btn {
+    border: 1px solid var(--sp-border-strong);
+}
+.type-btn.active {
+    background: var(--sp-color-primary);
+    border-color: var(--sp-color-primary);
+    color: var(--sp-color-primary-foreground);
+}
+.date-inputs input {
+    background: var(--sp-input-bg);
+    border: 1px solid var(--sp-border-strong);
+    color: var(--sp-text);
+}
+.reports-table th,
+.reports-table td,
+.total-row td {
+    border-color: var(--sp-border);
+}
+.reports-table th {
+    color: var(--sp-text-muted);
+}
+.revenue-cell,
+.top-revenue {
+    color: var(--sp-color-primary);
+}
+.chart-bar {
+    background: linear-gradient(180deg, var(--sp-color-primary), var(--sp-color-primary-hover));
+}
+.bar-value {
+    color: var(--sp-color-primary);
+}
+.top-rank {
+    background: var(--sp-color-primary);
+}
+.export-btn {
+    background: var(--sp-color-success);
+}
+.export-btn:hover {
+    background: var(--sp-color-success);
+    filter: brightness(.92);
+}
+.print-btn {
+    background: var(--sp-color-primary);
+}
+.print-btn:hover {
+    background: var(--sp-color-primary-hover);
+}
+.error-message {
+    border: 1px solid var(--sp-color-danger-soft);
+    background: var(--sp-color-danger-soft);
+    color: var(--sp-color-danger);
+}
+.no-data,
+.no-data-small {
+    color: var(--sp-text-muted);
+}
+.admin-reports-container :is(button, input):focus-visible {
+    outline: 3px solid var(--sp-color-primary);
+    outline-offset: 2px;
+}
+@media (max-width: 768px) {
+    .admin-reports-header {
+        gap: 12px;
+    }
+    .header-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+    }
+    .header-links span {
+        margin-left: 0;
+    }
+    .dashboard-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .report-filters,
+    .chart-card,
+    .data-table-card,
+    .top-card,
+    .insights-card {
+        padding: 16px;
+    }
+}
+@media (max-width: 420px) {
+    .dashboard-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .report-actions {
+        flex-direction: column;
+    }
+    .export-btn,
+    .print-btn {
+        width: 100%;
+    }
+}
+@media print {
+    .admin-reports-container {
+        background: #fff;
+        color: #111;
+    }
+}
+
+/* Keep API Reports content within the shared Admin dashboard workspace. */
+.admin-reports-container:has(:global(.demo-dashboard-chrome)) {
+    box-sizing: border-box;
+    padding-top: 72px;
+    padding-left: var(--sp-sidebar-expanded-width);
+    transition: padding-left var(--sp-transition-normal);
+}
+.admin-reports-container:has(:global(.demo-dashboard-chrome.is-collapsed)) {
+    padding-left: var(--sp-sidebar-collapsed-width);
+}
+.admin-reports-main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1400px;
+}
+@media (max-width: 760px) {
+    .admin-reports-container:has(:global(.demo-dashboard-chrome)),
+    .admin-reports-container:has(:global(.demo-dashboard-chrome.is-collapsed)) {
+        padding-left: 0;
+        padding-top: 72px;
+    }
+    .admin-reports-main {
+        width: 100%;
+        padding-right: 13px;
+        padding-left: 13px;
+        margin-top: 24px;
+    }
+}
+@media print {
+    :global(.demo-dashboard-chrome) {
+        display: none !important;
+    }
+    .admin-reports-container {
+        padding: 0 !important;
+    }
+}
