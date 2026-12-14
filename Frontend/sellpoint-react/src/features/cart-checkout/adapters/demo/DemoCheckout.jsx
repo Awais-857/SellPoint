@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { catalogService } from '../../../../services/catalogService';
+import { demoCatalogService } from '../../../../services/demoCatalogService';
 import { useDemo } from '../../../../demo/DemoProvider';
 import { clearCart, getCart } from '../../../../services/cartHelper';
 import { buildDemoOrder, calculateDemoCartSummary } from '../../../../demo/demoOrderService';
@@ -39,7 +39,7 @@ function DemoCheckout() {
     const load = async () => {
       try {
         if (buyNowProductId) {
-          const product = await catalogService.getProductById(buyNowProductId);
+          const product = await demoCatalogService.getProductById(buyNowProductId);
           if (!product) throw new Error('This product is no longer available.');
           const variant = buyNowVariantId ? product.variants?.find(item => Number(item.variantId) === buyNowVariantId) : null;
           const availableStock = Number(variant?.stockQuantity ?? product.stockQuantity ?? 0);
