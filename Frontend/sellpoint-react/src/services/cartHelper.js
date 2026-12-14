@@ -13,5 +13,5 @@ export const updateQuantity = cartService.updateQuantity;
 export const removeItem = cartService.removeItem;
 export const clearCart = cartService.clearCart;
 export const getGuestCartCount = cartService.getGuestCartCount;
-export const mergeGuestCartToServer = cartService.mergeGuestCartToServer || apiCartService.mergeGuestCartToServer;
+export const mergeGuestCartToServer = IS_DEMO_MODE ? async () => {} : apiCartService.mergeGuestCartToServer;
 export default cartService;
