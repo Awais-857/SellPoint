@@ -40,6 +40,26 @@ describe('ProductDetailView', () => {
     expect(service.getProductReviews).toHaveBeenCalledWith('12');
   });
 
+  test('shows related products as a responsive grid', async () => {
+    const service = createService();
+    service.listProducts.mockResolvedValue({
+      products: [
+        { productId: 13, productName: 'Related keyboard', price: 35, imageUrl: '' },
+        { productId: 14, productName: 'Related mouse', price: 18, imageUrl: '' },
+        { productId: 15, productName: 'Related monitor', price: 120, imageUrl: '' }
+      ]
+    });
+    renderDetail(service);
+
+    expect(await screen.findByText('Related keyboard')).toBeInTheDocument();
+    expect(screen.getByText('Related mouse')).toBeInTheDocument();
+    expect(screen.getByText('Related monitor')).toBeInTheDocument();
+    const relatedGrid = document.querySelector('[class*="related-grid"]');
+    expect(relatedGrid).toBeInTheDocument();
+    expect(relatedGrid.children).toHaveLength(3);
+    expect(relatedGrid.children[0]).toHaveClass(expect.stringContaining('related-card'));
+  });
+
   test('shows not-found state when the product is missing', async () => {
     const service = createService();
     service.getProductById.mockResolvedValue(null);
