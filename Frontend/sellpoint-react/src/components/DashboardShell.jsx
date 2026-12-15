@@ -22,17 +22,27 @@ const navigation = {
   admin: [
     { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
     { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
-    { key: 'products', label: 'Products', path: '/admin/products', icon: 'package' },
     { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
     { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
-    { key: 'payments', label: 'Payments', path: '/admin/payments', icon: 'wallet' },
-    { key: 'coupons', label: 'Coupons', path: '/admin/coupons', icon: 'tag' },
     { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
     { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
-    { key: 'returns', label: 'Returns', path: '/admin/returns', icon: 'return' },
     { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
   ]
 };
+
+const demoAdminNavigation = [
+  { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
+  { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
+  { key: 'products', label: 'Products', path: '/admin/products', icon: 'package' },
+  { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
+  { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
+  { key: 'payments', label: 'Payments', path: '/admin/payments', icon: 'wallet' },
+  { key: 'coupons', label: 'Coupons', path: '/admin/coupons', icon: 'tag' },
+  { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
+  { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
+  { key: 'returns', label: 'Returns', path: '/admin/returns', icon: 'return' },
+  { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
+];
 
 const iconComponents = {
   layout: LayoutDashboard, package: Package, store: Store, orders: ClipboardList,
@@ -77,7 +87,7 @@ export default function DashboardShell({
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const items = navigationItems || navigation[role] || [];
+  const items = navigationItems || (role === 'admin' && isDemo ? demoAdminNavigation : navigation[role]) || [];
   const roleLabel = role === 'admin' ? 'Admin' : 'Vendor';
   const homePath = role === 'admin' ? '/admin-dashboard' : '/vendor-dashboard';
   const initials = getInitials(displayName);
