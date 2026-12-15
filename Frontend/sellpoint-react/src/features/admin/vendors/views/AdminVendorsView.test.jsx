@@ -63,6 +63,7 @@ describe('AdminVendorsView', () => {
     expect(screen.getByRole('heading', { name: 'Suspend vendor' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(props.onToggleStatus).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Suspend vendor' })).toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'Activate' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(props.onToggleStatus).toHaveBeenCalledTimes(2));
