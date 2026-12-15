@@ -19,8 +19,10 @@ describe('demoAdminService', () => {
   test('approves, rejects and suspends vendors', () => {
     const approved = updateVendorApproval(state, 104, 'Approved');
     expect(approved.vendors.find(v => v.vendorId === 104)).toMatchObject({ status: 'Approved', isActive: true });
-    const rejected = updateVendorApproval(state, 104, 'Rejected');
-    expect(rejected.vendors.find(v => v.vendorId === 104).isActive).toBe(false);
+    const rejected = updateVendorApproval(state, 104, 'Rejected', 'Missing verification documents.');
+    expect(rejected.vendors.find(v => v.vendorId === 104)).toMatchObject({ isActive: false, rejectionReason: 'Missing verification documents.' });
+    const reapproved = updateVendorApproval(rejected, 104, 'Approved');
+    expect(reapproved.vendors.find(v => v.vendorId === 104)).toMatchObject({ isActive: true, rejectionReason: '' });
     const suspended = toggleVendorActive(state, 101);
     expect(suspended.vendors.find(v => v.vendorId === 101).isActive).toBe(false);
   });
