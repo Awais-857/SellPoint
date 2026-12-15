@@ -908,7 +908,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                 cmd.Parameters.AddWithValue("@DiscountPercent", (object)model.DiscountPercent ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ImageUrl", (object)model.ImageUrl ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@SKU", (object)model.Sku ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@IsActive", (object)model.IsActive ?? DBNull.Value);
+                cmd.Parameters.Add("@IsActive", SqlDbType.Bit).Value = (object?)model.IsActive ?? DBNull.Value;
                 await conn.OpenAsync();
                 var rowsAffected = await cmd.ExecuteScalarAsync();
                 return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
