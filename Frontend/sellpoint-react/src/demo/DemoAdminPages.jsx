@@ -3,7 +3,7 @@ import { useDemo } from './DemoProvider';
 import {
   getAdminOverview, getAdminReport, getAdminTopProducts, getAdminTopVendors,
   moderateAdminProduct, saveAdminCategory, toggleCategoryActive, toggleVendorActive,
-  updateAdminDispute, updateAdminOrderStatus, updateVendorApproval
+  updateAdminDispute, updateVendorApproval
 } from './demoAdminService';
 import './demoAdmin.css';
 import { DemoDashboardChrome } from './DemoDashboardChrome';
@@ -257,23 +257,6 @@ export function DemoAdminCategories() {
       </div>}
   </DemoAdminPage>;
 }
-
-export function DemoAdminOrders() {
-  const {demoState,updateDemoState}=useAdminState();
-  const [filter,setFilter]=useState('All');
-  const [selected,setSelected]=useState(null);
-  const [message,setMessage]=useState('');
-  const orders=demoState.orders.filter(o=>filter==='All'||o.orderStatus===filter).slice().sort((a,b)=>new Date(b.orderDate)-new Date(a.orderDate));
-  const change=(id,status)=>{try{updateDemoState(currentState => updateAdminOrderStatus(currentState,id,status));setSelected(null);setMessage('Order status updated.');}catch(e){setMessage(e.message);}};
-  return <DemoAdminPage active="orders" eyebrow="MARKETPLACE FULFILMENT" title="Order management" description="View all marketplace orders and update their overall status.">
-    <div className="demo-admin-filter">{['All','Pending','Processing','Shipped','Delivered','Cancelled'].map(x=><button key={x} className={filter===x?'active':''} onClick={()=>setFilter(x)}>{x}</button>)}</div>
-    {message&&<p className="demo-admin-message" role="status">{message}</p>}
-    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Action</th></tr></thead><tbody>{orders.map(o=><tr key={o.orderId}><td>#{o.orderId}</td><td>{o.customerName}</td><td>{dateLabel(o.orderDate)}</td><td>{o.items?.length||0}</td><td>{money(o.totalAmount)}</td><td><span className="demo-admin-pill">{o.orderStatus}</span></td><td>{o.paymentStatus}</td><td><button onClick={()=>setSelected(o)}>Manage</button></td></tr>)}</tbody></table></div>
-    {selected&&<div className="demo-admin-modal-backdrop" onClick={()=>setSelected(null)}><section className="demo-admin-modal" role="dialog" aria-modal="true" aria-labelledby="demo-admin-order-dialog-title" tabIndex={-1} onKeyDown={e=>{if(e.key==='Escape')setSelected(null);}} onClick={e=>e.stopPropagation()}><div className="demo-admin-form-heading"><h2 id="demo-admin-order-dialog-title">Order #{selected.orderId}</h2><button type="button" aria-label="Close order details" onClick={()=>setSelected(null)}>×</button></div><p><strong>Customer:</strong> {selected.customerName}</p><p><strong>Date:</strong> {dateLabel(selected.orderDate)}</p><h3>Items</h3>{selected.items?.map(item=><p key={item.orderItemId}>{item.productName} · {item.quantity} × {money(item.unitPrice)} · {money(item.itemTotal)}</p>)}<p><strong>Order total:</strong> {money(selected.totalAmount)}</p><label>Update order status<select defaultValue={selected.orderStatus} onChange={e=>setSelected({...selected,nextStatus:e.target.value})}>{['Pending','Processing','Shipped','Delivered','Cancelled'].map(x=><option key={x}>{x}</option>)}</select></label><div className="demo-admin-form-actions"><button className="demo-admin-primary" onClick={()=>change(selected.orderId,selected.nextStatus||selected.orderStatus)}>Save status</button><button onClick={()=>setSelected(null)}>Close</button></div></section></div>}
-  </DemoAdminPage>;
-}
-
-
 
 export function DemoAdminDisputes() {
   const {demoState,updateDemoState}=useAdminState();
