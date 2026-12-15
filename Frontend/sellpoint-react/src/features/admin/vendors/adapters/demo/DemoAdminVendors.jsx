@@ -39,7 +39,7 @@ export default function DemoAdminVendors() {
   return <div className="demo-admin-page">
     <DemoDashboardChrome role="admin" active="vendors"/>
     <section className="sp-admin-content">
-      <AdminVendorsView vendors={vendors} loading={false} message={message} onApprove={vendor => decide(vendor, 'Approved')} onReject={(vendor, reason) => decide(vendor, 'Rejected', reason)} onToggleStatus={toggle}/>
+      <AdminVendorsView vendors={vendors} loading={false} message={message} onApprove={vendor => decide(vendor, 'Approved')} onReject={(vendor, reason) => decide(vendor, 'Rejected', reason)} onToggleStatus={toggle} onReapproveRejected={vendor => decide(vendor, 'Approved')}/>
     </section>
   </div>;
 }
