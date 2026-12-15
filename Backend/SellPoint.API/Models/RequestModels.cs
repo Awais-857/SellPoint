@@ -103,18 +103,36 @@ namespace SellPoint.API.Models
 
     public class CreateCategoryModel
     {
-        public string CategoryName { get; set; }
+        [Required]
+        [StringLength(100)]
+        public string CategoryName { get; set; } = string.Empty;
+
+        [StringLength(500)]
         public string? Description { get; set; }
+
+        [Range(1, int.MaxValue)]
         public int? ParentCategoryId { get; set; }
+
+        [StringLength(255)]
         public string? ImageUrl { get; set; }
     }
 
     public class UpdateCategoryModel
     {
-        public string CategoryName { get; set; }
+        [Required]
+        [StringLength(100)]
+        public string CategoryName { get; set; } = string.Empty;
+
+        [StringLength(500)]
         public string? Description { get; set; }
+
+        [Range(1, int.MaxValue)]
         public int? ParentCategoryId { get; set; }
+
+        [StringLength(255)]
         public string? ImageUrl { get; set; }
-        public bool IsActive { get; set; }
+
+        // Null means the request is not changing the category's active state.
+        public bool? IsActive { get; set; }
     }
 }
