@@ -524,6 +524,5 @@ public async Task<IActionResult> ResolveDispute(int disputeId, [FromBody] Resolv
         return StatusCode(500, new { message = "Failed to save the dispute decision." });
     }
 }
-}
     }
 }
