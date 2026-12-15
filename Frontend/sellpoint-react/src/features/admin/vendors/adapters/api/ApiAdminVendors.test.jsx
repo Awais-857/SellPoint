@@ -1,20 +1,21 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import ApiAdminVendors from './ApiAdminVendors';
 import api from '../../../../../services/api';
 
-jest.mock('../../../../../services/api', () => ({ get: jest.fn(), post: jest.fn(), put: jest.fn() }));
-jest.mock('react-router-dom', () => ({ useNavigate: () => jest.fn() }));
-jest.mock('../../../../../components/DashboardShell', () => () => <div>Admin navigation</div>);
+vi.mock('../../../../../services/api', () => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }));
+vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('../../../../../components/DashboardShell', () => () => <div>Admin navigation</div>);
 
 const vendor = { userId: 204, businessName: 'The Style Corner', ownerName: 'Ayesha Noor', email: 'style@example.test', approvalStatus: 'Pending', isActive: true };
 
-beforeEach(() => { jest.clearAllMocks(); api.get.mockResolvedValue({ data: [vendor] }); api.post.mockResolvedValue({ status: 200 }); api.put.mockResolvedValue({ status: 200 }); });
+beforeEach(() => { vi.clearAllMocks(); api.get.mockResolvedValue({ data: [vendor] }); api.post.mockResolvedValue({ status: 200 }); api.put.mockResolvedValue({ status: 200 }); });
 
 describe('ApiAdminVendors', () => {
   test('loads vendor records from the admin endpoint', async () => {
     render(<ApiAdminVendors/>);
-    expect(await screen.findByText('The Style Corner')).toBeInTheDocument();
+    expect(await screen.findByText('The Style Corner')).toBeTruthy();
     expect(api.get).toHaveBeenCalledWith('/admin/vendors');
   });
 
@@ -48,7 +49,7 @@ describe('ApiAdminVendors', () => {
   test('shows load errors and retries the existing endpoint', async () => {
     api.get.mockRejectedValueOnce({ response: { data: { message: 'Vendor load failed' } } });
     render(<ApiAdminVendors/>);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Vendor load failed');
+    expect((await screen.findByRole('alert')).textContent).toContain('Vendor load failed');
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
   });
@@ -60,7 +61,7 @@ describe('ApiAdminVendors', () => {
     fireEvent.click(screen.getByRole('button', { name: /reject/i }));
     fireEvent.change(screen.getByLabelText('Rejection reason'), { target: { value: 'Incomplete paperwork' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
-    expect(await screen.findByText('Rejection was not saved')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Reject vendor application' })).toBeInTheDocument();
+    expect((await screen.findByText('Rejection was not saved')).textContent).toContain('Rejection was not saved');
+    expect(screen.getByRole('heading', { name: 'Reject vendor application' })).toBeTruthy();
   });
 });
