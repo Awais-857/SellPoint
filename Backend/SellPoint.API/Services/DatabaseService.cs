@@ -899,6 +899,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@ProductID", productId);
+                cmd.Parameters.AddWithValue("@VendorID", vendorId);
                 cmd.Parameters.AddWithValue("@CategoryID", (object)model.CategoryId ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ProductName", (object)model.ProductName ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@Description", (object)model.Description ?? DBNull.Value);
@@ -906,9 +907,11 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                 cmd.Parameters.AddWithValue("@StockQuantity", (object)model.StockQuantity ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@DiscountPercent", (object)model.DiscountPercent ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ImageUrl", (object)model.ImageUrl ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@SKU", (object)model.Sku ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@IsActive", (object)model.IsActive ?? DBNull.Value);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync() > 0;
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
@@ -919,30 +922,24 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@ProductID", productId);
+                cmd.Parameters.AddWithValue("@VendorID", vendorId);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync() > 0;
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
         public async Task<bool> ToggleProductStatus(int productId, int vendorId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("sp_ToggleVendorProductStatus", conn))
             {
-                using (SqlCommand cmd = new SqlCommand("SELECT IsActive FROM Products WHERE ProductID = @ProductID AND VendorID = @VendorID", conn))
-                {
-                    cmd.Parameters.AddWithValue("@ProductID", productId);
-                    cmd.Parameters.AddWithValue("@VendorID", vendorId);
-                    await conn.OpenAsync();
-                    var currentStatus = (bool?)await cmd.ExecuteScalarAsync();
-                    if (!currentStatus.HasValue) return false;
-
-                    using (SqlCommand updateCmd = new SqlCommand("UPDATE Products SET IsActive = @IsActive, ModifiedDate = GETDATE() WHERE ProductID = @ProductID", conn))
-                    {
-                        updateCmd.Parameters.AddWithValue("@IsActive", !currentStatus.Value);
-                        updateCmd.Parameters.AddWithValue("@ProductID", productId);
-                        return await updateCmd.ExecuteNonQueryAsync() > 0;
-                    }
-                }
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ProductID", productId);
+                cmd.Parameters.AddWithValue("@VendorID", vendorId);
+                await conn.OpenAsync();
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 

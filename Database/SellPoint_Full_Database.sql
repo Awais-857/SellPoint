@@ -847,20 +847,60 @@ CREATE PROCEDURE sp_CreateProduct
 AS
 BEGIN
     SET NOCOUNT ON;
-    -- Generate SKU if not provided
-    IF @SKU IS NULL
-    BEGIN
-        SET @SKU = 'SP' + RIGHT('000000' + CAST((SELECT ISNULL(MAX(ProductID), 0) + 1 FROM Products) AS VARCHAR(10)), 6);
-    END
-    INSERT INTO Products (VendorID, CategoryID, ProductName, Description, Price, StockQuantity, DiscountPercent, SKU, ImageUrl)
-    VALUES (@VendorID, @CategoryID, @ProductName, @Description, @Price, @StockQuantity, @DiscountPercent, @SKU, @ImageUrl);
-    SELECT SCOPE_IDENTITY() AS ProductID;
+    SET XACT_ABORT ON;
+
+    SET @ProductName = LTRIM(RTRIM(@ProductName));
+    SET @SKU = NULLIF(LTRIM(RTRIM(@SKU)), '');
+
+    IF NOT EXISTS (
+        SELECT 1 FROM Users u
+        INNER JOIN VendorProfiles vp ON vp.UserID = u.UserID
+        WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
+          AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+    )
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
+
+    IF NOT EXISTS (SELECT 1 FROM Categories WHERE CategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51002, 'Choose an active product category.', 1;
+        END
+
+    IF @ProductName IS NULL OR @ProductName = ''
+        BEGIN
+            THROW 51003, 'Product name is required.', 1;
+        END
+
+    IF @Price <= 0 OR @StockQuantity < 0 OR @DiscountPercent < 0 OR @DiscountPercent > 90
+        BEGIN
+            THROW 51004, 'Enter a valid price, stock quantity, and discount (0-90%).', 1;
+        END
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        INSERT INTO Products (VendorID, CategoryID, ProductName, Description, Price, StockQuantity, DiscountPercent, SKU, ImageUrl)
+        VALUES (@VendorID, @CategoryID, @ProductName, @Description, @Price, @StockQuantity, @DiscountPercent, @SKU, @ImageUrl);
+
+        DECLARE @ProductID INT = CONVERT(INT, SCOPE_IDENTITY());
+        IF @SKU IS NULL
+            UPDATE Products SET SKU = 'SP' + RIGHT('000000' + CAST(@ProductID AS VARCHAR(10)), 6)
+            WHERE ProductID = @ProductID;
+
+        COMMIT TRANSACTION;
+        SELECT @ProductID AS ProductID;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
 -- SP: Update Product
 CREATE PROCEDURE sp_UpdateProduct
     @ProductID INT,
+    @VendorID INT,
     @CategoryID INT = NULL,
     @ProductName NVARCHAR(200) = NULL,
     @Description NVARCHAR(MAX) = NULL,
@@ -868,33 +908,110 @@ CREATE PROCEDURE sp_UpdateProduct
     @StockQuantity INT = NULL,
     @DiscountPercent DECIMAL(5,2) = NULL,
     @ImageUrl NVARCHAR(255) = NULL,
+    @SKU NVARCHAR(50) = NULL,
     @IsActive BIT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE Products 
+
+    IF NOT EXISTS (
+        SELECT 1 FROM Users u
+        INNER JOIN VendorProfiles vp ON vp.UserID = u.UserID
+        WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
+          AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+    )
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
+
+    IF @CategoryID IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM Categories WHERE CategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51002, 'Choose an active product category.', 1;
+        END
+
+    IF @ProductName IS NOT NULL AND LTRIM(RTRIM(@ProductName)) = ''
+        BEGIN
+            THROW 51003, 'Product name cannot be empty.', 1;
+        END
+
+    IF (@Price IS NOT NULL AND @Price <= 0)
+       OR (@StockQuantity IS NOT NULL AND @StockQuantity < 0)
+       OR (@DiscountPercent IS NOT NULL AND (@DiscountPercent < 0 OR @DiscountPercent > 90))
+        BEGIN
+            THROW 51004, 'Enter a valid price, stock quantity, and discount (0-90%).', 1;
+        END
+
+    UPDATE Products
     SET CategoryID = ISNULL(@CategoryID, CategoryID),
-        ProductName = ISNULL(@ProductName, ProductName),
+        ProductName = ISNULL(NULLIF(LTRIM(RTRIM(@ProductName)), ''), ProductName),
         Description = ISNULL(@Description, Description),
         Price = ISNULL(@Price, Price),
         StockQuantity = ISNULL(@StockQuantity, StockQuantity),
         DiscountPercent = ISNULL(@DiscountPercent, DiscountPercent),
         ImageUrl = ISNULL(@ImageUrl, ImageUrl),
+        SKU = CASE WHEN @SKU IS NULL THEN SKU ELSE NULLIF(LTRIM(RTRIM(@SKU)), '') END,
         IsActive = ISNULL(@IsActive, IsActive),
         ModifiedDate = GETDATE()
-    WHERE ProductID = @ProductID;
-    SELECT @@ROWCOUNT AS RowsAffected;
+    WHERE ProductID = @ProductID AND VendorID = @VendorID;
+
+    DECLARE @RowsAffected INT = @@ROWCOUNT;
+    SELECT @RowsAffected AS RowsAffected;
 END;
 GO
 
 -- SP: Delete Product (soft delete)
 CREATE PROCEDURE sp_DeleteProduct
-    @ProductID INT
+    @ProductID INT,
+    @VendorID INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE Products SET IsActive = 0, ModifiedDate = GETDATE() WHERE ProductID = @ProductID;
-    SELECT @@ROWCOUNT AS RowsAffected;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM Users u
+        INNER JOIN VendorProfiles vp ON vp.UserID = u.UserID
+        WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
+          AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+    )
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
+
+    UPDATE Products
+    SET IsActive = 0, ModifiedDate = GETDATE()
+    WHERE ProductID = @ProductID AND VendorID = @VendorID AND IsActive = 1;
+
+    DECLARE @RowsAffected INT = @@ROWCOUNT;
+    SELECT @RowsAffected AS RowsAffected;
+END;
+GO
+
+-- SP: Toggle Vendor Product Status
+CREATE PROCEDURE sp_ToggleVendorProductStatus
+    @ProductID INT,
+    @VendorID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM Users u
+        INNER JOIN VendorProfiles vp ON vp.UserID = u.UserID
+        WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
+          AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+    )
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
+
+    UPDATE Products
+    SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END,
+        ModifiedDate = GETDATE()
+    WHERE ProductID = @ProductID AND VendorID = @VendorID;
+
+    DECLARE @RowsAffected INT = @@ROWCOUNT;
+    SELECT @RowsAffected AS RowsAffected;
 END;
 GO
 
