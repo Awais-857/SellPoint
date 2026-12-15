@@ -30,14 +30,14 @@ export const getAdminOverview = state => {
   };
 };
 
-export const updateVendorApproval = (state, vendorId, decision) => {
+export const updateVendorApproval = (state, vendorId, decision, rejectionReason = '') => {
   if (!['Approved', 'Rejected'].includes(decision)) throw new Error('Choose a valid vendor decision.');
   const vendor = state.vendors.find(item => item.vendorId === Number(vendorId));
   if (!vendor) throw new Error('Vendor not found.');
   return {
     ...state,
     vendors: state.vendors.map(item => item.vendorId === vendor.vendorId
-      ? { ...item, status: decision, isActive: decision === 'Approved' }
+      ? { ...item, status: decision, isActive: decision === 'Approved', rejectionReason: decision === 'Rejected' ? String(rejectionReason || '').trim() : '' }
       : item)
   };
 };
