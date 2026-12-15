@@ -44,4 +44,24 @@ describe('VendorProductsView', () => {
     fireEvent.click(screen.getByRole('button', { name: /stock/i }));
     expect(onManageStock).toHaveBeenCalledWith(product);
   });
+
+  it('keeps the product form and stock editor mutually exclusive above the product list', () => {
+    render(<VendorProductsView products={[product]} categories={categories} mode="demo"
+      onSave={vi.fn()} onManageStock={vi.fn()} onCloseStock={vi.fn()}/>);
+
+    fireEvent.click(screen.getByRole('button', { name: /^edit$/i }));
+    expect(screen.getByRole('heading', { name: 'Edit product' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /stock/i }));
+    expect(screen.queryByRole('heading', { name: 'Edit product' })).toBeNull();
+
+    const stockPanel = screen.getByRole('heading', { name: 'Manage option inventory' }).closest('section');
+    const productList = screen.getByRole('region', { name: 'Your products' });
+    expect(stockPanel.compareDocumentPosition(productList) & 4).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^edit$/i }));
+    expect(screen.queryByRole('heading', { name: 'Manage option inventory' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Edit product' })).toBeTruthy();
+  });
+
 });
