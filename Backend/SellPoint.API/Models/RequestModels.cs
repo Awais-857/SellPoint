@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 // Add these to your Models folder
 
 namespace SellPoint.API.Models
@@ -42,25 +43,56 @@ namespace SellPoint.API.Models
 
     public class CreateProductModel
     {
+        [Range(1, int.MaxValue)]
         public int CategoryId { get; set; }
-        public string ProductName { get; set; }
+
+        [Required]
+        [StringLength(200)]
+        public string ProductName { get; set; } = string.Empty;
+
         public string? Description { get; set; }
+
+        [Range(typeof(decimal), "0.01", "9999999999999999.99")]
         public decimal Price { get; set; }
+
+        [Range(0, int.MaxValue)]
         public int StockQuantity { get; set; }
+
+        [Range(typeof(decimal), "0", "90")]
         public decimal DiscountPercent { get; set; }
+
+        [StringLength(50)]
         public string? Sku { get; set; }
+
+        [StringLength(255)]
         public string? ImageUrl { get; set; }
     }
 
     public class UpdateProductModel
     {
+        [Range(1, int.MaxValue)]
         public int? CategoryId { get; set; }
+
+        [StringLength(200)]
         public string? ProductName { get; set; }
+
         public string? Description { get; set; }
+
+        [Range(typeof(decimal), "0.01", "9999999999999999.99")]
         public decimal? Price { get; set; }
+
+        [Range(0, int.MaxValue)]
         public int? StockQuantity { get; set; }
+
+        [Range(typeof(decimal), "0", "90")]
         public decimal? DiscountPercent { get; set; }
+
+        [StringLength(50)]
+        public string? Sku { get; set; }
+
+        [StringLength(255)]
         public string? ImageUrl { get; set; }
+
         public bool? IsActive { get; set; }
     }
 
