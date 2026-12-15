@@ -374,14 +374,24 @@ public async Task<IActionResult> ApproveReview(int reviewId)
             [FromQuery] string? fromDate = null,
             [FromQuery] string? toDate = null)
         {
+            if (!new[] { "daily", "weekly", "monthly", "yearly" }.Contains(type?.ToLowerInvariant()))
+                return BadRequest(new { message = "Choose a valid report grouping." });
+
+            var dateError = ValidateReportDateRange(fromDate, toDate);
+            if (dateError != null) return dateError;
+
             try
             {
-                var report = await _databaseService.GetSalesReport(type, fromDate, toDate);
+                var report = await _databaseService.GetSalesReport(type.ToLowerInvariant(), fromDate, toDate);
                 return Ok(report);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
-                return StatusCode(500, new { message = "Failed to get sales report", error = ex.Message });
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to get sales report." });
             }
         }
 
@@ -391,6 +401,9 @@ public async Task<IActionResult> ApproveReview(int reviewId)
             [FromQuery] string? toDate = null,
             [FromQuery] int topN = 5)
         {
+            var dateError = ValidateReportDateRange(fromDate, toDate);
+            if (dateError != null) return dateError;
+
             try
             {
                 var vendors = await _databaseService.GetTopVendors(fromDate, toDate, topN);
@@ -408,6 +421,9 @@ public async Task<IActionResult> ApproveReview(int reviewId)
             [FromQuery] string? toDate = null,
             [FromQuery] int topN = 5)
         {
+            var dateError = ValidateReportDateRange(fromDate, toDate);
+            if (dateError != null) return dateError;
+
             try
             {
                 var products = await _databaseService.GetTopProducts(fromDate, toDate, topN);
@@ -525,5 +541,24 @@ public async Task<IActionResult> ResolveDispute(int disputeId, [FromBody] Resolv
         return StatusCode(500, new { message = "Failed to save the dispute decision." });
     }
 }
+        private IActionResult? ValidateReportDateRange(string? fromDate, string? toDate)
+        {
+            var validFrom = string.IsNullOrWhiteSpace(fromDate) ||
+                DateTime.TryParseExact(fromDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out _);
+            var validTo = string.IsNullOrWhiteSpace(toDate) ||
+                DateTime.TryParseExact(toDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out _);
+
+            if (!validFrom || !validTo)
+                return BadRequest(new { message = "Dates must use the YYYY-MM-DD format." });
+
+            if (!string.IsNullOrWhiteSpace(fromDate) && !string.IsNullOrWhiteSpace(toDate) &&
+                DateTime.ParseExact(fromDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) >
+                DateTime.ParseExact(toDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
+                return BadRequest(new { message = "The start date must be earlier than or equal to the end date." });
+
+            return null;
+        }
     }
 }

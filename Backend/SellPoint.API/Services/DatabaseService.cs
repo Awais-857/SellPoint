@@ -1487,6 +1487,15 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
 
         // ========== REPORTS (ADMIN) ==========
 
+        private static DateTime? ParseReportDate(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            if (!DateTime.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var parsed))
+                throw new ArgumentException("Dates must use the YYYY-MM-DD format.");
+            return parsed.Date;
+        }
+
         public async Task<List<SalesReportRow>> GetSalesReport(string type, string? fromDate = null, string? toDate = null)
         {
             var report = new List<SalesReportRow>();
@@ -1494,7 +1503,9 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             using (SqlCommand cmd = new SqlCommand("sp_GetSalesReportData", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ReportType", type);
+                cmd.Parameters.Add("@ReportType", SqlDbType.NVarChar, 20).Value = type;
+                cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)ParseReportDate(fromDate) ?? DBNull.Value;
+                cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)ParseReportDate(toDate) ?? DBNull.Value;
                 await conn.OpenAsync();
                 using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                 {
@@ -1502,14 +1513,14 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                     {
                         report.Add(new SalesReportRow
                         {
-                            Period = reader.GetString(reader.GetOrdinal("Period")),
-                            TotalOrders = reader.GetInt32(reader.GetOrdinal("TotalOrders")),
-                            TotalRevenue = reader.GetDecimal(reader.GetOrdinal("TotalRevenue")),
-                            TotalSubTotal = reader.GetDecimal(reader.GetOrdinal("TotalSubTotal")),
-                            TotalShipping = reader.GetDecimal(reader.GetOrdinal("TotalShipping")),
-                            TotalTax = reader.GetDecimal(reader.GetOrdinal("TotalTax")),
-                            AverageOrderValue = reader.GetDecimal(reader.GetOrdinal("AverageOrderValue")),
-                            UniqueCustomers = reader.GetInt32(reader.GetOrdinal("UniqueCustomers"))
+                            Period = Convert.ToString(reader["Period"]) ?? string.Empty,
+                            TotalOrders = Convert.ToInt32(reader["TotalOrders"]),
+                            TotalRevenue = Convert.ToDecimal(reader["TotalRevenue"]),
+                            TotalSubTotal = Convert.ToDecimal(reader["TotalSubTotal"]),
+                            TotalShipping = Convert.ToDecimal(reader["TotalShipping"]),
+                            TotalTax = Convert.ToDecimal(reader["TotalTax"]),
+                            AverageOrderValue = Convert.ToDecimal(reader["AverageOrderValue"]),
+                            UniqueCustomers = Convert.ToInt32(reader["UniqueCustomers"])
                         });
                     }
                 }
@@ -1524,8 +1535,8 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             using (SqlCommand cmd = new SqlCommand("sp_GetTopVendors", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@FromDate", (object)fromDate ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@ToDate", (object)toDate ?? DBNull.Value);
+                cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)ParseReportDate(fromDate) ?? DBNull.Value;
+                cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)ParseReportDate(toDate) ?? DBNull.Value;
                 cmd.Parameters.AddWithValue("@TopN", topN);
                 await conn.OpenAsync();
                 using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
@@ -1551,8 +1562,8 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             using (SqlCommand cmd = new SqlCommand("sp_GetBestSellingProducts", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@FromDate", (object)fromDate ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@ToDate", (object)toDate ?? DBNull.Value);
+                cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)ParseReportDate(fromDate) ?? DBNull.Value;
+                cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)ParseReportDate(toDate) ?? DBNull.Value;
                 cmd.Parameters.AddWithValue("@TopN", topN);
                 await conn.OpenAsync();
                 using (SqlDataReader reader = await cmd.ExecuteReaderAsync())

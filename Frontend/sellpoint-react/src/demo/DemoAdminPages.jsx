@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useDemo } from './DemoProvider';
 import {
-  getAdminOverview, getAdminReport, getAdminTopProducts, getAdminTopVendors,
+  getAdminOverview,
   moderateAdminProduct, saveAdminCategory, toggleCategoryActive, toggleVendorActive,
   updateAdminDispute, updateVendorApproval
 } from './demoAdminService';
@@ -273,36 +273,5 @@ export function DemoAdminDisputes() {
     {error&&<p className="demo-admin-error">{error}</p>}
     {disputes.length ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Dispute</th><th>Order</th><th>Customer</th><th>Reason</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>{disputes.map(d=>{const customer=demoState.customers.find(c=>c.userId===d.customerId);return <tr key={d.disputeId}><td>#{d.disputeId}</td><td>#{d.orderId}</td><td>{customer?.name||'Demo user'}</td><td>{d.reason}</td><td><span className="demo-admin-pill">{d.status}</span></td><td>{dateLabel(d.createdAt)}</td><td><button onClick={()=>open(d)}>Review</button></td></tr>;})}</tbody></table></div> : <p className="demo-admin-empty">No disputes match this filter.</p>}
     {selected&&<div className="demo-admin-modal-backdrop" onClick={()=>setSelected(null)}><section className="demo-admin-modal" role="dialog" aria-modal="true" aria-labelledby="demo-admin-dispute-dialog-title" tabIndex={-1} onKeyDown={e=>{if(e.key==='Escape')setSelected(null);}} onClick={e=>e.stopPropagation()}><div className="demo-admin-form-heading"><h2 id="demo-admin-dispute-dialog-title">Dispute #{selected.disputeId}</h2><button type="button" aria-label="Close dispute details" onClick={()=>setSelected(null)}>×</button></div><p><strong>Order:</strong> #{selected.orderId}</p><p><strong>Reason:</strong> {selected.reason}</p><label>Decision<select value={status} onChange={e=>setStatus(e.target.value)}><option>Under Review</option><option>Resolved</option><option>Rejected</option></select></label><label>Admin notes<textarea rows="4" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Record the decision and reasoning."/></label><div className="demo-admin-form-actions"><button className="demo-admin-primary" onClick={save}>Save decision</button><button onClick={()=>setSelected(null)}>Cancel</button></div></section></div>}
-  </DemoAdminPage>;
-}
-
-
-export function DemoAdminReports() {
-  const {demoState}=useAdminState();
-  const dateBounds = useMemo(() => {
-    const dates = (demoState.orders || []).map(order => String(order.orderDate || '').slice(0, 10)).filter(value => /^\d{4}-\d{2}-\d{2}$/.test(value)).sort();
-    return { from: dates[0] || '2026-01-01', to: dates[dates.length - 1] || '2026-12-31' };
-  }, [demoState.orders]);
-  const [grouping,setGrouping]=useState('monthly');
-  const [fromDate,setFromDate]=useState(dateBounds.from);
-  const [toDate,setToDate]=useState(dateBounds.to);
-  const report=useMemo(()=>getAdminReport(demoState,fromDate,toDate,grouping),[demoState,fromDate,toDate,grouping]);
-  const topProducts=getAdminTopProducts(demoState);
-  const topVendors=getAdminTopVendors(demoState);
-  const overview=getAdminOverview(demoState);
-  const max=Math.max(1,...report.map(row=>row.totalRevenue));
-  const exportCsv=()=>{
-    const rows=[['Period','Orders','Revenue','Subtotal','Shipping','Tax','Average order value'],...report.map(r=>[r.period,r.totalOrders,r.totalRevenue,r.totalSubTotal,r.totalShipping,r.totalTax,r.averageOrderValue])];
-    const csv=rows.map(row=>row.map(value=>`"${String(value).replace(/"/g,'""')}"`).join(',')).join('\n');
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
-    const link=document.createElement('a');link.href=url;link.download='sellpoint_demo_sales_report.csv';link.click();URL.revokeObjectURL(url);
-  };
-  return <DemoAdminPage active="reports" eyebrow="MARKETPLACE PERFORMANCE" title="Reports & analytics" description="Explore sales activity and marketplace performance using the current demo dataset.">
-    <StatCards items={[['Total sales',money(overview.totalRevenue),'Excludes cancelled and refunded orders'],['Total orders',overview.totalOrders,'All demo orders'],['Active vendors',demoState.vendors.filter(v=>v.status==='Approved'&&v.isActive).length,'Approved and active'],['Active products',overview.activeProducts,'Visible catalogue products']]}/>
-    <div className="demo-admin-report-toolbar"><div className="demo-admin-filter">{[['daily','Daily'],['monthly','Monthly'],['yearly','Yearly']].map(([key,label])=><button key={key} className={grouping===key?'active':''} onClick={()=>setGrouping(key)}>{label}</button>)}</div><label>From <input type="date" value={fromDate} onChange={e=>setFromDate(e.target.value)}/></label><label>To <input type="date" value={toDate} onChange={e=>setToDate(e.target.value)}/></label><button onClick={exportCsv} disabled={fromDate>toDate || report.length===0}>Export CSV</button><button onClick={()=>window.print()}>Print</button></div>
-    {fromDate>toDate&&<p className="demo-admin-error">The start date must be earlier than or equal to the end date.</p>}
-    <section className="demo-admin-report-card"><h2>Sales by {grouping === 'daily'?'day':grouping==='yearly'?'year':'month'}</h2>{report.length===0||fromDate>toDate?<p>No sales records for this date range.</p>:<div className="demo-admin-chart">{report.map(row=><div key={row.period}><strong>{money(row.totalRevenue)}</strong><span style={{height:`${Math.max(8,row.totalRevenue/max*170)}px`}}/><small>{row.period}</small></div>)}</div>}</section>
-    <div className="demo-admin-report-columns"><section className="demo-admin-report-card"><h2>Top products</h2>{topProducts.length ? topProducts.map(p=><p key={p.productId}><strong>{p.productName}</strong><span>{p.unitsSold} sold · {money(p.revenue)}</span></p>) : <p className="demo-admin-empty">No product sales in the demo data.</p>}</section><section className="demo-admin-report-card"><h2>Top vendors</h2>{topVendors.length ? topVendors.map(v=><p key={v.vendorId}><strong>{v.businessName}</strong><span>{v.unitsSold} sold · {money(v.revenue)}</span></p>) : <p className="demo-admin-empty">No vendor sales in the demo data.</p>}</section></div>
-    <section className="demo-admin-report-card"><h2>Sales report details</h2><div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Period</th><th>Orders</th><th>Revenue</th><th>Subtotal</th><th>Shipping</th><th>Average order</th></tr></thead><tbody>{report.map(r=><tr key={r.period}><td>{r.period}</td><td>{r.totalOrders}</td><td>{money(r.totalRevenue)}</td><td>{money(r.totalSubTotal)}</td><td>{money(r.totalShipping)}</td><td>{money(r.averageOrderValue)}</td></tr>)}</tbody></table></div></section>
   </DemoAdminPage>;
 }

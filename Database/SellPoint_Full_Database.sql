@@ -2123,47 +2123,61 @@ GO
 
 -- SP: Get Sales Report Data
 CREATE PROCEDURE sp_GetSalesReportData
-    @ReportType NVARCHAR(20) = 'daily'
+    @ReportType NVARCHAR(20) = 'daily',
+    @FromDate DATE = NULL,
+    @ToDate DATE = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @FromDate DATE;
-    DECLARE @ToDate DATE = CAST(GETDATE() AS DATE);
+    IF @ReportType NOT IN ('daily', 'weekly', 'monthly', 'yearly')
+        THROW 51060, 'Invalid sales report grouping.', 1;
 
-    IF @ReportType = 'daily'
-        SET @FromDate = DATEADD(DAY, -30, @ToDate);
-    ELSE IF @ReportType = 'weekly'
-        SET @FromDate = DATEADD(WEEK, -12, @ToDate);
-    ELSE IF @ReportType = 'monthly'
-        SET @FromDate = DATEADD(MONTH, -12, @ToDate);
-    ELSE
-        SET @FromDate = DATEADD(DAY, -30, @ToDate);
+    SET @ToDate = ISNULL(@ToDate, CAST(GETDATE() AS DATE));
+    IF @FromDate IS NULL
+    BEGIN
+        IF @ReportType = 'daily' SET @FromDate = DATEADD(DAY, -30, @ToDate);
+        ELSE IF @ReportType = 'weekly' SET @FromDate = DATEADD(WEEK, -12, @ToDate);
+        ELSE IF @ReportType = 'monthly' SET @FromDate = DATEADD(MONTH, -12, @ToDate);
+        ELSE SET @FromDate = DATEADD(YEAR, -5, @ToDate);
+    END
 
-    SELECT 
-        CASE 
-            WHEN @ReportType = 'daily' THEN CAST(o.OrderDate AS DATE)
-            WHEN @ReportType = 'weekly' THEN DATEADD(WEEK, DATEDIFF(WEEK, 0, o.OrderDate), 0)
-            WHEN @ReportType = 'monthly' THEN DATEADD(MONTH, DATEDIFF(MONTH, 0, o.OrderDate), 0)
-        END AS Period,
-        COUNT(DISTINCT o.OrderID) AS TotalOrders,
-        SUM(o.TotalAmount) AS TotalRevenue,
-        SUM(o.SubTotal) AS TotalSubTotal,
-        SUM(o.ShippingCost) AS TotalShipping,
-        SUM(o.TaxAmount) AS TotalTax,
-        SUM(o.DiscountAmount) AS TotalDiscounts,
-        AVG(o.TotalAmount) AS AverageOrderValue,
-        COUNT(DISTINCT o.CustomerID) AS UniqueCustomers
-    FROM Orders o
-    WHERE o.OrderStatus NOT IN ('Cancelled', 'Refunded')
-      AND CAST(o.OrderDate AS DATE) BETWEEN @FromDate AND @ToDate
-    GROUP BY 
-        CASE 
-            WHEN @ReportType = 'daily' THEN CAST(o.OrderDate AS DATE)
-            WHEN @ReportType = 'weekly' THEN DATEADD(WEEK, DATEDIFF(WEEK, 0, o.OrderDate), 0)
-            WHEN @ReportType = 'monthly' THEN DATEADD(MONTH, DATEDIFF(MONTH, 0, o.OrderDate), 0)
-        END
-    ORDER BY Period;
+    IF @FromDate > @ToDate
+        THROW 51061, 'The start date must not be later than the end date.', 1;
+
+    ;WITH ReportOrders AS
+    (
+        SELECT
+            o.OrderID,
+            o.CustomerID,
+            o.TotalAmount,
+            o.SubTotal,
+            o.ShippingCost,
+            o.TaxAmount,
+            CASE
+                WHEN @ReportType = 'daily' THEN CAST(o.OrderDate AS DATE)
+                WHEN @ReportType = 'weekly' THEN DATEADD(DAY, -(DATEDIFF(DAY, 0, CAST(o.OrderDate AS DATE)) % 7), CAST(o.OrderDate AS DATE))
+                WHEN @ReportType = 'monthly' THEN DATEFROMPARTS(YEAR(o.OrderDate), MONTH(o.OrderDate), 1)
+                WHEN @ReportType = 'yearly' THEN DATEFROMPARTS(YEAR(o.OrderDate), 1, 1)
+            END AS PeriodDate
+        FROM Orders o
+        WHERE o.OrderDate >= @FromDate
+          AND o.OrderDate < DATEADD(DAY, 1, @ToDate)
+          AND o.OrderStatus NOT IN ('Cancelled', 'Refunded')
+          AND ISNULL(o.PaymentStatus, '') <> 'Refunded'
+    )
+    SELECT
+        CONVERT(VARCHAR(10), PeriodDate, 23) AS Period,
+        COUNT(DISTINCT OrderID) AS TotalOrders,
+        SUM(TotalAmount) AS TotalRevenue,
+        SUM(SubTotal) AS TotalSubTotal,
+        SUM(ShippingCost) AS TotalShipping,
+        SUM(TaxAmount) AS TotalTax,
+        AVG(TotalAmount) AS AverageOrderValue,
+        COUNT(DISTINCT CustomerID) AS UniqueCustomers
+    FROM ReportOrders
+    GROUP BY PeriodDate
+    ORDER BY PeriodDate;
 END;
 GO
 
@@ -2190,6 +2204,7 @@ BEGIN
     INNER JOIN VendorProfiles vp ON oi.VendorID = vp.UserID
     INNER JOIN Users u ON vp.UserID = u.UserID
     WHERE o.OrderStatus NOT IN ('Cancelled', 'Refunded')
+      AND ISNULL(o.PaymentStatus, '') <> 'Refunded'
       AND CAST(o.OrderDate AS DATE) BETWEEN @FromDate AND @ToDate
     GROUP BY vp.UserID, vp.BusinessName, u.FirstName, u.LastName
     ORDER BY TotalRevenue DESC;
@@ -2222,6 +2237,7 @@ BEGIN
     INNER JOIN Categories c ON p.CategoryID = c.CategoryID
     INNER JOIN VendorProfiles vp ON p.VendorID = vp.UserID
     WHERE o.OrderStatus NOT IN ('Cancelled', 'Refunded')
+      AND ISNULL(o.PaymentStatus, '') <> 'Refunded'
       AND CAST(o.OrderDate AS DATE) BETWEEN @FromDate AND @ToDate
     GROUP BY p.ProductID, p.ProductName, p.SKU, c.CategoryName, vp.BusinessName
     ORDER BY TotalQuantitySold DESC;
