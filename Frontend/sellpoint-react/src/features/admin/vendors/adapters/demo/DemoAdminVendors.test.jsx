@@ -1,0 +1,46 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import DemoAdminVendors from './DemoAdminVendors';
+import { useDemo } from '../../../../../demo/DemoProvider';
+import api from '../../../../../services/api';
+
+jest.mock('../../../../../demo/DemoProvider', () => ({ useDemo: jest.fn() }));
+jest.mock('../../../../../demo/DemoDashboardChrome', () => ({ DemoDashboardChrome: () => <div>Demo navigation</div> }));
+jest.mock('../../../../../services/api', () => ({ get: jest.fn(), post: jest.fn(), put: jest.fn() }));
+
+let state;
+const updateDemoState = jest.fn(updater => { state = updater(state); });
+const seed = {
+  vendors: [
+    { vendorId: 4, userId: 204, businessName: 'The Style Corner', ownerName: 'Ayesha Noor', email: 'style@example.test', status: 'Pending', isActive: true, joinedAt: '2026-03-04' },
+    { vendorId: 1, userId: 201, businessName: 'Nova Tech Store', ownerName: 'Hamza Ali', email: 'nova@example.test', status: 'Approved', isActive: true, joinedAt: '2026-01-12' }
+  ]
+};
+
+beforeEach(() => { jest.clearAllMocks(); state = seed; useDemo.mockReturnValue({ demoState: state, updateDemoState }); });
+
+describe('DemoAdminVendors', () => {
+  test('renders demo vendors and rejects with a reason without API requests', async () => {
+    render(<DemoAdminVendors/>);
+    expect(screen.getByText('The Style Corner')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /reject/i }));
+    fireEvent.change(screen.getByLabelText('Rejection reason'), { target: { value: 'Missing documents' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
+    await waitFor(() => expect(state.vendors[0]).toMatchObject({ status: 'Rejected', rejectionReason: 'Missing documents' }));
+    expect(api.get).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(api.put).not.toHaveBeenCalled();
+  });
+
+  test('approves and toggles vendors in browser-local state without API calls', async () => {
+    render(<DemoAdminVendors/>);
+    fireEvent.click(screen.getByRole('button', { name: /approve/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm approval' }));
+    await waitFor(() => expect(state.vendors[0].status).toBe('Approved'));
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+    await waitFor(() => expect(state.vendors[1].isActive).toBe(false));
+    expect(api.get).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(api.put).not.toHaveBeenCalled();
+  });
+});
