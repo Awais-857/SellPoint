@@ -34,7 +34,7 @@ describe('AdminVendorsView', () => {
     render(<AdminVendorsView {...props}/>);
     fireEvent.click(screen.getAllByRole('button', { name: 'View' })[0]);
     expect(screen.getByRole('dialog', { name: 'Pending Store' })).toBeTruthy();
-    expect(screen.getByText('sam@example.test')).toBeTruthy();
+    expect(screen.getAllByText('sam@example.test').length).toBeGreaterThan(1);
   });
 
   test('uses a rejection form and requires a reason instead of showing approval', async () => {
