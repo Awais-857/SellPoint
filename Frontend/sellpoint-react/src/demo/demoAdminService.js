@@ -54,17 +54,58 @@ export const toggleVendorActive = (state, vendorId) => {
 export const saveAdminCategory = (state, values, categoryId = null) => {
   const categoryName = String(values.categoryName || '').trim();
   const description = String(values.description || '').trim();
+  const imageUrl = String(values.imageUrl || '').trim() || null;
+  const parentCategoryId = values.parentCategoryId === '' || values.parentCategoryId == null
+    ? null
+    : Number(values.parentCategoryId);
+
   if (!categoryName) throw new Error('Category name is required.');
-  const duplicate = state.categories.some(item => item.categoryName.toLowerCase() === categoryName.toLowerCase() && item.categoryId !== Number(categoryId));
+  if (categoryName.length > 100) throw new Error('Category name cannot exceed 100 characters.');
+  if (description.length > 500) throw new Error('Description cannot exceed 500 characters.');
+  if (imageUrl && imageUrl.length > 255) throw new Error('Image URL cannot exceed 255 characters.');
+
+  const editingId = categoryId === null ? null : Number(categoryId);
+  const duplicate = state.categories.some(item =>
+    item.categoryName.toLowerCase() === categoryName.toLowerCase() && item.categoryId !== editingId
+  );
   if (duplicate) throw new Error('A category with this name already exists.');
 
-  if (categoryId !== null) {
-    const existing = state.categories.find(item => item.categoryId === Number(categoryId));
+  if (parentCategoryId !== null) {
+    if (!Number.isInteger(parentCategoryId) || parentCategoryId <= 0) {
+      throw new Error('Choose a valid parent category.');
+    }
+
+    const parent = state.categories.find(item => item.categoryId === parentCategoryId);
+    if (!parent || !parent.isActive) throw new Error('The selected parent category must exist and be active.');
+    if (editingId !== null) {
+      if (parentCategoryId === editingId) {
+        throw new Error('A category cannot be its own parent or one of its descendants.');
+      }
+
+      const descendants = new Set();
+      const pending = [editingId];
+      while (pending.length) {
+        const currentId = pending.pop();
+        state.categories
+          .filter(item => Number(item.parentCategoryId) === currentId && !descendants.has(item.categoryId))
+          .forEach(item => {
+            descendants.add(item.categoryId);
+            pending.push(item.categoryId);
+          });
+      }
+      if (descendants.has(parentCategoryId)) {
+        throw new Error('A category cannot be its own parent or one of its descendants.');
+      }
+    }
+  }
+
+  if (editingId !== null) {
+    const existing = state.categories.find(item => item.categoryId === editingId);
     if (!existing) throw new Error('Category not found.');
     return {
       ...state,
       categories: state.categories.map(item => item.categoryId === existing.categoryId
-        ? { ...item, categoryName, description }
+        ? { ...item, categoryName, description, parentCategoryId, imageUrl }
         : item)
     };
   }
@@ -72,7 +113,14 @@ export const saveAdminCategory = (state, values, categoryId = null) => {
   const nextId = Math.max(0, ...state.categories.map(item => Number(item.categoryId) || 0)) + 1;
   return {
     ...state,
-    categories: [...state.categories, { categoryId: nextId, categoryName, description, isActive: true }]
+    categories: [...state.categories, {
+      categoryId: nextId,
+      categoryName,
+      description,
+      parentCategoryId,
+      imageUrl,
+      isActive: true
+    }]
   };
 };
 
@@ -81,6 +129,9 @@ export const toggleCategoryActive = (state, categoryId) => {
   if (!category) throw new Error('Category not found.');
   if (category.isActive && state.products.some(item => item.categoryId === category.categoryId && item.isActive)) {
     throw new Error('Pause or move active products in this category before deactivating it.');
+  }
+  if (category.isActive && state.categories.some(item => Number(item.parentCategoryId) === category.categoryId && item.isActive)) {
+    throw new Error('Deactivate or move active subcategories before deactivating this category.');
   }
   return {
     ...state,
