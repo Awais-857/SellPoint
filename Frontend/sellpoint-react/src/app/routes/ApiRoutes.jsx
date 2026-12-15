@@ -19,7 +19,7 @@ import ApiOrderHistory from '../../features/orders/adapters/api/ApiOrderHistory'
 import ApiOrderDetail from '../../features/orders/adapters/api/ApiOrderDetail';
 import ApiStoreListing from '../../features/stores/adapters/api/ApiStoreListing';
 import ApiStoreDetail from '../../features/stores/adapters/api/ApiStoreDetail';
-import VendorProducts from '../../components/VendorProducts';
+import ApiVendorProducts from '../../features/vendor/products/adapters/api/ApiVendorProducts';
 import ApiVendorOrders from '../../features/vendor/orders/adapters/api/ApiVendorOrders';
 import ApiVendorRevenue from '../../features/vendor/revenue/adapters/api/ApiVendorRevenue';
 import AdminVendors from '../../components/AdminVendors';
@@ -62,7 +62,7 @@ export default function ApiRoutes() {
         <Route path="/order-history" element={<ProtectedRoute allowedRoles={['Customer']}><ApiOrderHistory /></ProtectedRoute>} />
         <Route path="/product/:id/review" element={<ProtectedRoute allowedRoles={['Customer']}><ReviewForm /></ProtectedRoute>} />
         <Route path="/order-detail/:id" element={<ProtectedRoute allowedRoles={['Customer']}><ApiOrderDetail /></ProtectedRoute>} />
-        <Route path="/vendor/products" element={<ProtectedRoute allowedRoles={['Vendor']}><VendorProducts /></ProtectedRoute>} />
+        <Route path="/vendor/products" element={<ProtectedRoute allowedRoles={['Vendor']}><ApiVendorProducts /></ProtectedRoute>} />
         <Route path="/vendor/orders" element={<ProtectedRoute allowedRoles={['Vendor']}><ApiVendorOrders /></ProtectedRoute>} />
         <Route path="/vendor/revenue" element={<ProtectedRoute allowedRoles={['Vendor']}><ApiVendorRevenue /></ProtectedRoute>} />
         <Route path="/admin/vendors" element={<ProtectedRoute allowedRoles={['Admin']}><AdminVendors /></ProtectedRoute>} />
