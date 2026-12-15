@@ -2299,7 +2299,7 @@ BEGIN
         o.PaymentStatus,
         o.TotalAmount,
         COUNT(oi.OrderItemID) AS ItemCount,
-        CASE WHEN EXISTS (SELECT 1 FROM Disputes d WHERE d.OrderID = o.OrderID AND d.Status = 'Pending') 
+        CASE WHEN EXISTS (SELECT 1 FROM Disputes d WHERE d.OrderID = o.OrderID AND d.Status IN ('Pending', 'Open', 'Under Review')) 
              THEN 1 ELSE 0 END AS HasDispute
     FROM Orders o
     INNER JOIN Users u ON o.CustomerID = u.UserID

@@ -36,7 +36,7 @@ namespace SellPoint.API.Models
         public int ProductId { get; set; }
         public string ProductName { get; set; }
         public int VendorId { get; set; }
-        public string VendorName { get; set; }
+        public string? VendorName { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal TotalPrice { get; set; }

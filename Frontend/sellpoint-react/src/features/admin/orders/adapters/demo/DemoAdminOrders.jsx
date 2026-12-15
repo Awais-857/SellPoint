@@ -14,7 +14,7 @@ export default function DemoAdminOrders() {
   const orders = useMemo(() => demoState.orders.map(order => ({
     ...order,
     itemCount: order.itemCount ?? order.items?.length ?? 0,
-    hasDispute: demoState.disputes.some(dispute => Number(dispute.orderId) === Number(order.orderId) && ['Pending', 'Open'].includes(dispute.status))
+    hasDispute: demoState.disputes.some(dispute => Number(dispute.orderId) === Number(order.orderId) && ['Pending', 'Open', 'Under Review'].includes(dispute.status))
   })).filter(order => filter === 'All' || (order.orderStatus === 'Processing' ? 'Confirmed' : order.orderStatus) === filter)
     .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate)), [demoState.orders, demoState.disputes, filter]);
   const detail = demoState.orders.find(order => Number(order.orderId) === Number(selectedId)) || null;
