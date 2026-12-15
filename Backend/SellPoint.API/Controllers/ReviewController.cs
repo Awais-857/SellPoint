@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using SellPoint.API.Services;
 using System.Security.Claims;
 
@@ -40,7 +41,7 @@ namespace SellPoint.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Failed to add review", error = ex.Message });
+                return StatusCode(500, new { message = "Failed to add review." });
             }
         }
     }
