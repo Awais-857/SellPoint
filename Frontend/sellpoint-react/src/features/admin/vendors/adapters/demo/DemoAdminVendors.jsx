@@ -30,10 +30,9 @@ export default function DemoAdminVendors() {
   const toggle = vendor => {
     try {
       updateDemoState(current => toggleVendorActive(current, vendor.vendorId));
-      setActionError('');
       setMessage(vendor.isActive ? 'Vendor suspended.' : 'Vendor activated.');
       return Promise.resolve();
-    } catch (error) { setActionError(error.message); return Promise.reject(error); }
+    } catch (error) { return Promise.reject(error); }
   };
 
   return <div className="demo-admin-page">
