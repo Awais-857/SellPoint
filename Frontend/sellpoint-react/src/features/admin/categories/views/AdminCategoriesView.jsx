@@ -62,6 +62,7 @@ export default function AdminCategoriesView({
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const visibleCategories = useMemo(
@@ -98,6 +99,11 @@ export default function AdminCategoriesView({
     setForm(emptyForm);
     setFormError('');
   };
+  const toggle = async category => {
+    setActionError('');
+    try { await onToggleStatus(category); }
+    catch (err) { setActionError(err.message || 'The category status could not be updated.'); }
+  };
   const submit = async event => {
     event.preventDefault();
     if (!form.categoryName.trim()) {
@@ -132,6 +138,7 @@ export default function AdminCategoriesView({
 
     {error && <Alert tone="danger" role="alert">{error} {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}><RefreshCw size={14}/> Retry</Button>}</Alert>}
     {message && <Alert tone="success">{message}</Alert>}
+    {actionError && <Alert tone="danger" role="alert">{actionError}</Alert>}
 
     {loading ? <div className={styles.state} role="status">Loading categories…</div> :
       hierarchy.length === 0 ? <EmptyState title={showInactive ? 'No categories yet' : 'No active categories'} description="Add a category to organise products in the marketplace." action={<Button onClick={openAdd}><Plus size={16}/> Add category</Button>} /> :
@@ -152,7 +159,7 @@ export default function AdminCategoriesView({
             <td><span className={category.isActive ? styles.activeBadge : styles.inactiveBadge}>{category.isActive ? 'Active' : 'Inactive'}</span></td>
             <td><div className={styles.actions}>
               <Button size="sm" variant="secondary" onClick={() => openEdit(category)}><Pencil size={14}/> Edit</Button>
-              <Button size="sm" variant="secondary" onClick={() => onToggleStatus(category)} disabled={submitting}>
+              <Button size="sm" variant="secondary" onClick={() => toggle(category)} disabled={submitting}>
                 <Power size={14}/>{category.isActive ? 'Deactivate' : 'Activate'}
               </Button>
               {onDelete && <Button size="sm" variant="danger" onClick={() => setDeleteTarget(category)} disabled={submitting}><Trash2 size={14}/> Delete</Button>}
@@ -179,7 +186,7 @@ export default function AdminCategoriesView({
       <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="category-delete-title">
         <header><div><p className={styles.eyebrow}>CONFIRM ACTION</p><h2 id="category-delete-title">Deactivate category?</h2></div><button type="button" onClick={() => setDeleteTarget(null)} disabled={submitting} aria-label="Close confirmation"><X size={19}/></button></header>
         <p><strong>{deleteTarget.categoryName}</strong> will be deactivated. It remains in your records and can be activated again later.</p>
-        <footer><Button variant="secondary" disabled={submitting} onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" disabled={submitting} onClick={async () => { try { await onDelete(deleteTarget); setDeleteTarget(null); } catch (err) { setFormError(err.message || 'Could not deactivate category.'); setDeleteTarget(null); } }}>Confirm deactivation</Button></footer>
+        <footer><Button variant="secondary" disabled={submitting} onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" disabled={submitting} onClick={async () => { try { await onDelete(deleteTarget); setDeleteTarget(null); } catch (err) { setActionError(err.message || 'Could not deactivate category.'); setDeleteTarget(null); } }}>Confirm deactivation</Button></footer>
       </section>
     </div>}
   </main>;
