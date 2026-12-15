@@ -16,7 +16,7 @@ export default function DemoAdminOrders() {
     itemCount: order.itemCount ?? order.items?.length ?? 0,
     hasDispute: demoState.disputes.some(dispute => Number(dispute.orderId) === Number(order.orderId) && ['Pending', 'Open'].includes(dispute.status))
   })).filter(order => filter === 'All' || (order.orderStatus === 'Processing' ? 'Confirmed' : order.orderStatus) === filter)
-    .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate)), [demoState.orders, filter]);
+    .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate)), [demoState.orders, demoState.disputes, filter]);
   const detail = demoState.orders.find(order => Number(order.orderId) === Number(selectedId)) || null;
 
   const updateStatus = async (orderId, status) => {
