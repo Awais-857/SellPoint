@@ -20,4 +20,89 @@
 .state,.empty{padding:34px 14px;text-align:center;color:var(--sp-text-muted);font-size:13px}.empty{display:grid;gap:6px;border:1px dashed var(--sp-border);border-radius:10px}.empty strong{color:var(--sp-text)}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rankings{grid-template-columns:1fr}}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr;gap:8px}.statCard{padding:13px}.statCard strong{font-size:18px}.filterControls{align-items:stretch;flex-direction:column}.filterControls input,.filterControls select{width:100%;box-sizing:border-box}.actions{margin:0}.actions button{flex:1}.filters,.chartCard,.panel{padding:15px}.chart{gap:7px}}
-@media print{.filters,.actions{display:none!important}.page{color:#111}.stats,.chartCard,.panel{break-inside:avoid;box-shadow:none}}
+@media print {
+  @page { margin: 14mm; }
+
+  :global(.demo-dashboard-chrome) { display: none !important; }
+  :global(.demo-admin-page) {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  :global(.sp-admin-content) {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .filters,
+  .actions { display: none !important; }
+
+  .page {
+    width: 100%;
+    color: #111;
+  }
+
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .statCard,
+  .chartCard,
+  .panel {
+    color: #111;
+    background: #fff !important;
+    border: 1px solid #ddd;
+    box-shadow: none;
+  }
+
+  .statCard,
+  .chartCard,
+  .panel {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .statCard,
+  .chartCard,
+  .sectionHeading,
+  .rankingList li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .chart {
+    min-height: 220px;
+    overflow: visible;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .barColumn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .barTrack i {
+    background: #2563eb !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .tableWrap { overflow: visible; }
+  .table { width: 100%; min-width: 0; }
+  .table th,
+  .table td {
+    padding: 6px;
+    font-size: 9px;
+    white-space: normal;
+  }
+
+  .table th {
+    background: #f1f5f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
