@@ -998,34 +998,19 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
         }
 
         public async Task<bool> UpdateOrderItemStatus(int orderItemId, int vendorId, string status)
-{
-    using (SqlConnection conn = new SqlConnection(_connectionString))
-    {
-        // First verify this order item belongs to the vendor (security check)
-        using (SqlCommand verifyCmd = new SqlCommand(@"
-            SELECT COUNT(1) FROM OrderItems oi 
-            INNER JOIN Products p ON oi.ProductID = p.ProductID 
-            WHERE oi.OrderItemID = @OrderItemID AND p.VendorID = @VendorID", conn))
         {
-            verifyCmd.Parameters.AddWithValue("@OrderItemID", orderItemId);
-            verifyCmd.Parameters.AddWithValue("@VendorID", vendorId);
-            await conn.OpenAsync();
-            int count = (int)await verifyCmd.ExecuteScalarAsync();
-            if (count == 0) return false;
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("sp_UpdateOrderItemStatus", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@OrderItemID", orderItemId);
+                cmd.Parameters.AddWithValue("@VendorID", vendorId);
+                cmd.Parameters.AddWithValue("@NewStatus", status);
+                await conn.OpenAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result != null && result != DBNull.Value && Convert.ToInt32(result) > 0;
+            }
         }
-
-        // Execute the stored procedure to update status
-        using (SqlCommand cmd = new SqlCommand("sp_UpdateOrderItemStatus", conn))
-        {
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@OrderItemID", orderItemId);
-            cmd.Parameters.AddWithValue("@NewStatus", status);
-            
-            var result = await cmd.ExecuteScalarAsync();
-            return result != null && Convert.ToInt32(result) > 0;
-        }
-    }
-}
 
         // ========== VENDOR REVENUE ==========
 

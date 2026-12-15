@@ -142,9 +142,19 @@ namespace SellPoint.API.Controllers
                 var vendorId = await GetCurrentUserId();
                 if (vendorId == 0 || User.FindFirst("userType")?.Value != "Vendor")
                     return Unauthorized();
+                if (model == null || string.IsNullOrWhiteSpace(model.Status))
+                    return BadRequest(new { message = "Choose a valid order status." });
 
-                var result = await _databaseService.UpdateOrderItemStatus(orderItemId, vendorId, model.Status);
-                return result ? Ok(new { message = "Order status updated" }) : NotFound();
+                var status = model.Status.Trim();
+                if (string.Equals(status, "Processing", StringComparison.OrdinalIgnoreCase))
+                    status = "Confirmed";
+                var allowed = new[] { "Pending", "Confirmed", "Shipped", "Delivered" };
+                var canonical = Array.Find(allowed, value => string.Equals(value, status, StringComparison.OrdinalIgnoreCase));
+                if (canonical == null)
+                    return BadRequest(new { message = "Unsupported order status." });
+
+                var result = await _databaseService.UpdateOrderItemStatus(orderItemId, vendorId, canonical);
+                return result ? Ok(new { message = "Order item status updated" }) : NotFound();
             }
             catch (Exception ex)
             {
