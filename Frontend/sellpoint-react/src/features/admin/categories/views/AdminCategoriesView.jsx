@@ -175,7 +175,7 @@ export default function AdminCategoriesView({
           <label>Category name<input required maxLength="100" value={form.categoryName} onChange={event => setForm(current => ({ ...current, categoryName: event.target.value }))}/></label>
           <label>Description<textarea rows="3" maxLength="500" value={form.description} onChange={event => setForm(current => ({ ...current, description: event.target.value }))}/></label>
           <label>Parent category<select value={form.parentCategoryId ?? ''} onChange={event => setForm(current => ({ ...current, parentCategoryId: event.target.value }))}><option value="">No parent category</option>{parentOptions.map(category => <option key={category.categoryId} value={category.categoryId}>{category.categoryName}</option>)}</select></label>
-          <label>Image URL<input type="url" maxLength="255" value={form.imageUrl} onChange={event => setForm(current => ({ ...current, imageUrl: event.target.value }))} placeholder="https://example.com/category.jpg"/></label>
+          <label>Image URL<input type="text" maxLength="255" value={form.imageUrl} onChange={event => setForm(current => ({ ...current, imageUrl: event.target.value }))} placeholder="https://example.com/category.jpg"/></label>
           {formError && <Alert tone="danger" role="alert">{formError}</Alert>}
           <footer><Button type="button" variant="secondary" disabled={submitting} onClick={closeForm}>Cancel</Button><Button type="submit" disabled={submitting}>{submitting ? 'Saving…' : 'Save category'}</Button></footer>
         </form>
