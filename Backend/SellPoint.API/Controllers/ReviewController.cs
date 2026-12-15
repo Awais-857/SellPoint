@@ -48,9 +48,16 @@ namespace SellPoint.API.Controllers
 
     public class CreateReviewModel
     {
+        [Range(1, int.MaxValue)]
         public int ProductId { get; set; }
+
+        [Range(1, int.MaxValue)]
         public int OrderItemId { get; set; }
+
+        [Range(1, 5)]
         public int Rating { get; set; }
+
+        [StringLength(1000)]
         public string? Comment { get; set; }
     }
 }
