@@ -46,6 +46,7 @@ describe('DemoAdminVendors', () => {
   test('suspends an approved vendor in browser-local state without API calls', async () => {
     render(<DemoAdminVendors/>);
     fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(state.vendors[1].isActive).toBe(false));
     expect(api.get).not.toHaveBeenCalled();
     expect(api.post).not.toHaveBeenCalled();
