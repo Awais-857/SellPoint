@@ -24,7 +24,7 @@ describe('DemoAdminVendors', () => {
   test('renders demo vendors and rejects with a reason without API requests', async () => {
     render(<DemoAdminVendors/>);
     expect(screen.getByText('The Style Corner')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /reject/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
     fireEvent.change(screen.getByLabelText('Rejection reason'), { target: { value: 'Missing documents' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
     await waitFor(() => expect(state.vendors[0]).toMatchObject({ status: 'Rejected', rejectionReason: 'Missing documents' }));
@@ -35,7 +35,7 @@ describe('DemoAdminVendors', () => {
 
   test('approves a pending vendor in browser-local state without API calls', async () => {
     render(<DemoAdminVendors/>);
-    fireEvent.click(screen.getByRole('button', { name: /approve/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm approval' }));
     await waitFor(() => expect(state.vendors[0]).toMatchObject({ status: 'Approved', isActive: true }));
     expect(api.get).not.toHaveBeenCalled();
