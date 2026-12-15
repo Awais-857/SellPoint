@@ -45,9 +45,22 @@ describe('ApiAdminVendors', () => {
     await waitFor(() => expect(api.put).toHaveBeenCalledWith('/admin/vendors/204/toggle-status'));
   });
 
-  test('shows load and action errors', async () => {
+  test('shows load errors and retries the existing endpoint', async () => {
     api.get.mockRejectedValueOnce({ response: { data: { message: 'Vendor load failed' } } });
     render(<ApiAdminVendors/>);
     expect(await screen.findByRole('alert')).toHaveTextContent('Vendor load failed');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
+  });
+
+  test('keeps the rejection dialog open and reports API decision errors', async () => {
+    api.post.mockRejectedValueOnce({ response: { data: { message: 'Rejection was not saved' } } });
+    render(<ApiAdminVendors/>);
+    await screen.findByText('The Style Corner');
+    fireEvent.click(screen.getByRole('button', { name: /reject/i }));
+    fireEvent.change(screen.getByLabelText('Rejection reason'), { target: { value: 'Incomplete paperwork' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
+    expect(await screen.findByText('Rejection was not saved')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Reject vendor application' })).toBeInTheDocument();
   });
 });
