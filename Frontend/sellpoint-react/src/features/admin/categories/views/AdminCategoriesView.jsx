@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Pencil, Power, Trash2, RefreshCw } from 'lucide-react';
+import { Plus, Pencil, Power, Trash2, RefreshCw, X } from 'lucide-react';
 import { Alert, Button, EmptyState, PageHeading, Dialog } from '../../../../components/common/ui';
 import styles from './AdminCategoriesView.module.css';
 

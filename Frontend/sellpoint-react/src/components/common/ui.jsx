@@ -38,9 +38,15 @@ export function Dialog({ title, eyebrow, onClose, closeDisabled = false, childre
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    }
     return () => {
-      if (dialog.open) dialog.close();
+      if (dialog.open) {
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+      }
     };
   }, []);
 
