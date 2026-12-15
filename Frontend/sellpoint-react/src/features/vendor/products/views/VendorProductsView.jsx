@@ -91,6 +91,12 @@ export default function VendorProductsView({
           <div className={styles.formActions}><Button type="submit" disabled={submitting || saving || !categories.length}>{submitting || saving ? 'Saving…' : 'Save product'}</Button><Button variant="secondary" onClick={closeProductForm}>Cancel</Button></div>
         </form>
       </section>}
+      {demo && selectedStockProduct && <section className={styles.formPanel} aria-labelledby="stock-title">
+        <div className={styles.panelHeading}><div><h2 id="stock-title">Manage option inventory</h2><p>{selectedStockProduct.productName} · Total stock updates automatically</p></div><button type="button" className={styles.iconButton} onClick={onCloseStock} aria-label="Close inventory editor"><X size={19}/></button></div>
+        <div className={styles.stockGrid}>{selectedStockProduct.variants.map(variant => <label key={variant.variantId}>{variant.variantName}<input type="number" min="0" step="1" value={stockDraft[variant.variantId] ?? variant.stockQuantity} onChange={event => onStockDraftChange(variant.variantId, event.target.value)}/></label>)}</div>
+        <p className={styles.stockTotal}>Total available stock: <strong>{selectedStockProduct.variants.reduce((sum, variant) => sum + Number(stockDraft[variant.variantId] ?? variant.stockQuantity), 0)}</strong></p>
+        <div className={styles.formActions}><Button onClick={() => onSaveStock(selectedStockProduct.productId)}>Save inventory</Button><Button variant="secondary" onClick={onCloseStock}>Cancel</Button></div>
+      </section>}
       <section className={styles.listPanel} aria-label="Your products">
         <div className={styles.listHeading}><div><h2>Your products</h2><p>{products.length} {products.length === 1 ? 'product' : 'products'} in your store</p></div><input className={styles.search} type="search" placeholder="Search products…" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search products"/></div>
         {loading ? <div className={styles.state} role="status">Loading products…</div>
@@ -111,12 +117,7 @@ export default function VendorProductsView({
             })}
           </tbody></table></div>}
       </section>
-      {demo && selectedStockProduct && <section className={styles.formPanel} aria-labelledby="stock-title">
-        <div className={styles.panelHeading}><div><h2 id="stock-title">Manage option inventory</h2><p>{selectedStockProduct.productName} · Total stock updates automatically</p></div><button type="button" className={styles.iconButton} onClick={onCloseStock} aria-label="Close inventory editor"><X size={19}/></button></div>
-        <div className={styles.stockGrid}>{selectedStockProduct.variants.map(variant => <label key={variant.variantId}>{variant.variantName}<input type="number" min="0" step="1" value={stockDraft[variant.variantId] ?? variant.stockQuantity} onChange={event => onStockDraftChange(variant.variantId, event.target.value)}/></label>)}</div>
-        <p className={styles.stockTotal}>Total available stock: <strong>{selectedStockProduct.variants.reduce((sum, variant) => sum + Number(stockDraft[variant.variantId] ?? variant.stockQuantity), 0)}</strong></p>
-        <div className={styles.formActions}><Button onClick={() => onSaveStock(selectedStockProduct.productId)}>Save inventory</Button><Button variant="secondary" onClick={onCloseStock}>Cancel</Button></div>
-      </section>}
+
     </main>
   );
 }
