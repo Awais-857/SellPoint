@@ -11,7 +11,9 @@ const categories = [
   { categoryId: 5, categoryName: 'Beauty & Personal Care', description: 'Personal care essentials', isActive: true },
   { categoryId: 6, categoryName: 'Books & Stationery', description: 'Books and work essentials', isActive: true },
   { categoryId: 7, categoryName: 'Gaming', description: 'Gaming accessories and gear', isActive: true },
-  { categoryId: 8, categoryName: 'Office', description: 'Products for productive workspaces', isActive: true }
+  { categoryId: 8, categoryName: 'Office', description: 'Products for productive workspaces', isActive: true },
+  { categoryId: 9, categoryName: 'Audio', description: 'Headphones, speakers and personal audio devices', parentCategoryId: 1, isActive: true },
+  { categoryId: 10, categoryName: 'Computer Accessories', description: 'Keyboards, hubs and useful computer add-ons', parentCategoryId: 1, isActive: true }
 ];
 
 const vendors = [
@@ -38,11 +40,11 @@ const addresses = [
 ];
 
 const productTemplates = [
-  ['Wireless Headphones', 1, 101, 89.99, 12, 'Electronics'],
+  ['Wireless Headphones', 9, 101, 89.99, 12, 'Audio'],
   ['Smart Watch', 1, 101, 129.00, 8, 'Electronics'],
-  ['Bluetooth Speaker', 1, 101, 54.50, 18, 'Electronics'],
-  ['USB-C Hub', 1, 101, 34.99, 25, 'Electronics'],
-  ['Mechanical Keyboard', 1, 101, 79.00, 14, 'Electronics'],
+  ['Bluetooth Speaker', 9, 101, 54.50, 18, 'Audio'],
+  ['USB-C Hub', 10, 101, 34.99, 25, 'Computer Accessories'],
+  ['Mechanical Keyboard', 10, 101, 79.00, 14, 'Computer Accessories'],
   ['Desk Lamp', 2, 102, 32.00, 20, 'Home & Kitchen'],
   ['Ceramic Dinner Set', 2, 102, 65.00, 9, 'Home & Kitchen'],
   ['Cotton Bedsheet Set', 2, 102, 48.00, 16, 'Home & Kitchen'],
