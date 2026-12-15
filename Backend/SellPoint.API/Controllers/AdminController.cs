@@ -73,8 +73,6 @@ namespace SellPoint.API.Controllers
                 return BadRequest(new { message = "A valid review ID is required." });
             if (model == null)
                 return BadRequest(new { message = "A moderation decision is required." });
-            if (model.Decision == "Rejected" && string.IsNullOrWhiteSpace(model.Reason))
-                return BadRequest(new { message = "A rejection reason is required." });
 
             try
             {
