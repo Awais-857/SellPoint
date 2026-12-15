@@ -71,7 +71,7 @@ describe('AdminVendorsView', () => {
   test('keeps the Demo rejected-vendor re-approval action available when supplied', async () => {
     const onReapproveRejected = vi.fn().mockResolvedValue();
     render(<AdminVendorsView {...props} onReapproveRejected={onReapproveRejected}/>);
-    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Approve' })[1]);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm approval' }));
     await waitFor(() => expect(onReapproveRejected).toHaveBeenCalledWith(vendors[3]));
   });
