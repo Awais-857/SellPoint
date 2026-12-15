@@ -1627,7 +1627,7 @@ public async Task<List<AdminOrderListItem>> GetAllOrders(string? status = null, 
                     PaymentStatus = reader.GetString(reader.GetOrdinal("PaymentStatus")),
                     TotalAmount = reader.GetDecimal(reader.GetOrdinal("TotalAmount")),
                     ItemCount = reader.GetInt32(reader.GetOrdinal("ItemCount")),
-                    HasDispute = reader.GetBoolean(reader.GetOrdinal("HasDispute"))
+                    HasDispute = Convert.ToBoolean(reader["HasDispute"])
                 });
             }
         }
