@@ -49,10 +49,10 @@ export default function ApiAdminVendors() {
   const reject = (vendor, rejectionReason) => runAction(() => api.post('/admin/vendors/reject', { userId: vendor.userId, status: 'Rejected', rejectionReason }), 'Vendor rejected successfully.');
   const toggleStatus = vendor => runAction(() => api.put(`/admin/vendors/${vendor.userId}/toggle-status`), vendor.isActive ? 'Vendor suspended.' : 'Vendor activated.');
 
-  return <div className="admin-dashboard-page">
+  return <div className="demo-admin-page">
     <DashboardShell role="admin" active="vendors" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} navigationItems={navigationItems} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
-    <div className="sp-admin-page"><section className="sp-admin-content">
+    <section className="sp-admin-content">
       <AdminVendorsView vendors={vendors} loading={loading} error={error} actionError={actionError} message={message} actionLoading={actionLoading} onRetry={loadVendors} onApprove={approve} onReject={reject} onToggleStatus={toggleStatus}/>
-    </section></div>
+    </section>
   </div>;
 }
