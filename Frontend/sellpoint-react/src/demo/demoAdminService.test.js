@@ -278,6 +278,9 @@ describe('demoAdminService', () => {
 
 
 describe('Admin report date filtering', () => {
+  let state;
+  beforeEach(() => { state = createDemoState(); });
+
   const reportOrders = [
     {
       orderId: 1, orderDate: '2025-02-10T12:00:00.000Z', orderStatus: 'Delivered', paymentStatus: 'Paid',
