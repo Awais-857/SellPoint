@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import VendorProductsView from './VendorProductsView';
 
@@ -24,7 +24,7 @@ describe('VendorProductsView', () => {
     fireEvent.change(screen.getByLabelText(/stock quantity/i), { target: { value: '8' } });
     fireEvent.click(screen.getByRole('button', { name: /save product/i }));
 
-    await vi.waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
       productName: 'USB Hub', categoryId: '1', price: '18.50', stockQuantity: '8'
     }), null));
   });
