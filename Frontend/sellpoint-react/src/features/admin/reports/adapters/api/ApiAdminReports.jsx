@@ -37,6 +37,7 @@ export default function ApiAdminReports() {
 
   useEffect(() => {
     if (filters.fromDate && filters.toDate && filters.fromDate > filters.toDate) {
+      setError('');
       setReportData([]); setTopProducts([]); setTopVendors([]); setLoading(false);
       return undefined;
     }
