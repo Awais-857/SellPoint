@@ -79,6 +79,48 @@ export function DemoAdminVendors() {
   </DemoAdminPage>;
 }
 
+export function DemoAdminProducts() {
+  const { demoState, updateDemoState } = useAdminState();
+  const [filter, setFilter] = useState('Pending');
+  const [message, setMessage] = useState('');
+  const products = demoState.products
+    .map(product => ({ ...product, moderationStatus: product.moderationStatus || 'Approved' }))
+    .filter(product => filter === 'All' || product.moderationStatus === filter)
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const decide = (productId, decision) => {
+    let reason = '';
+    if (decision === 'Rejected') {
+      reason = window.prompt('Enter a reason for rejecting this product:') || '';
+      if (!reason.trim()) {
+        setMessage('A rejection reason is required. No changes were made.');
+        return;
+      }
+    }
+    try {
+      updateDemoState(currentState => moderateAdminProduct(currentState, productId, decision, reason));
+      setMessage(`Product ${decision.toLowerCase()}.`);
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  return <DemoAdminPage active="products" eyebrow="PRODUCT LISTING REVIEW" title="Product moderation" description="Review vendor submissions before they become visible in the public marketplace.">
+    <div className="demo-admin-filter">{['Pending','Approved','Rejected','All'].map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
+    {message && <p className="demo-admin-message" role="status">{message}</p>}
+    {products.length === 0 ? <div className="demo-admin-empty">No products match this filter.</div> :
+      <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Product</th><th>Vendor</th><th>Category</th><th>Price</th><th>Stock</th><th>Moderation</th><th>Reason</th><th>Actions</th></tr></thead><tbody>
+        {products.map(product => <tr key={product.productId}>
+          <td><strong>{product.productName}</strong><small>#{product.productId}</small></td>
+          <td>{product.businessName}</td><td>{product.categoryName}</td><td>{money(product.price)}</td><td>{product.stockQuantity}</td>
+          <td><span className={`demo-admin-pill ${product.moderationStatus.toLowerCase()}`}>{product.moderationStatus}</span></td>
+          <td>{product.moderationReason || '—'}</td>
+          <td><div className="demo-admin-row-actions">{product.moderationStatus === 'Pending' && <><button onClick={() => decide(product.productId, 'Approved')}>Approve</button><button className="danger" onClick={() => decide(product.productId, 'Rejected')}>Reject</button></>}</div></td>
+        </tr>)}
+      </tbody></table></div>}
+  </DemoAdminPage>;
+}
+
 const emptyCategory = { categoryName: '', description: '', parentCategoryId: '', imageUrl: '' };
 
 export function DemoAdminCategories() {
