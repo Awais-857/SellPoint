@@ -501,14 +501,21 @@ public async Task<IActionResult> GetAllDisputes([FromQuery] string? status = nul
 [HttpPost("disputes/resolve/{disputeId}")]
 public async Task<IActionResult> ResolveDispute(int disputeId, [FromBody] ResolveDisputeModel model)
 {
+    if (model == null || string.IsNullOrWhiteSpace(model.AdminNotes))
+        return BadRequest(new { message = "Admin notes are required." });
+    if (model.AdminNotes.Trim().Length > 2000)
+        return BadRequest(new { message = "Admin notes cannot exceed 2,000 characters." });
+    if (!new[] { "UnderReview", "Resolve", "Reject", "CancelOrder", "Refund" }.Contains(model.Action))
+        return BadRequest(new { message = "Choose a valid dispute decision." });
+
     try
     {
         var result = await _databaseService.ResolveDispute(disputeId, model);
-        return result ? Ok(new { message = "Dispute resolved successfully" }) : BadRequest(new { message = "Failed to resolve dispute" });
+        return result ? Ok(new { message = "Dispute decision saved successfully" }) : BadRequest(new { message = "The dispute is no longer open or the selected action is not permitted." });
     }
     catch (Exception ex)
     {
-        return StatusCode(500, new { message = "Failed to resolve dispute", error = ex.Message });
+        return StatusCode(500, new { message = "Failed to save the dispute decision." });
     }
 }
     }
