@@ -38,10 +38,10 @@ export default function DemoAdminVendors() {
     } catch (error) { setActionError(error.message); return Promise.reject(error); }
   };
 
-  return <div className="vendor-dashboard-page">
+  return <div className="demo-admin-page">
     <DemoDashboardChrome role="admin" active="vendors"/>
-    <div className="sp-admin-page demo-admin-page"><section className="sp-admin-content">
+    <section className="sp-admin-content">
       <AdminVendorsView vendors={vendors} loading={false} message={message} actionError={actionError} onApprove={vendor => decide(vendor, 'Approved')} onReject={(vendor, reason) => decide(vendor, 'Rejected', reason)} onToggleStatus={toggle}/>
-    </section></div>
+    </section>
   </div>;
 }
