@@ -204,15 +204,39 @@ export const updateAdminOrderStatus = (state, orderId, status, now = new Date())
   };
 };
 
-export const updateAdminDispute = (state, disputeId, status, adminNotes) => {
-  if (!['Under Review', 'Resolved', 'Rejected'].includes(status)) throw new Error('Choose a valid dispute status.');
-  const dispute = state.disputes.find(item => item.disputeId === Number(disputeId));
+export const updateAdminDispute = (state, disputeId, action, adminNotes, now = new Date()) => {
+  const allowed = ['UnderReview', 'Resolve', 'Reject', 'Refund', 'CancelOrder'];
+  if (!allowed.includes(action)) throw new Error('Choose a valid dispute decision.');
+  const dispute = state.disputes.find(item => Number(item.disputeId) === Number(disputeId));
   if (!dispute) throw new Error('Dispute not found.');
-  if (!String(adminNotes || '').trim()) throw new Error('Add an admin note before saving the decision.');
+  if (!['Pending', 'Open', 'Under Review'].includes(dispute.status)) throw new Error('Only open disputes can be updated.');
+  const notes = String(adminNotes || '').trim();
+  if (!notes) throw new Error('Add an admin note before saving the decision.');
+  if (notes.length > 2000) throw new Error('Admin notes cannot exceed 2,000 characters.');
+
+  let nextState = state;
+  if (action === 'Refund') {
+    const payment = (state.payments || []).find(item => Number(item.orderId) === Number(dispute.orderId));
+    if (!payment) throw new Error('The original payment record could not be found.');
+    const remaining = money(Number(payment.amount) - Number(payment.refundedAmount || 0));
+    nextState = recordDemoRefund(state, dispute.orderId, remaining, `dispute-${dispute.disputeId}`, now);
+    const updatedPayment = nextState.payments.find(item => Number(item.orderId) === Number(dispute.orderId));
+    nextState = {
+      ...nextState,
+      orders: nextState.orders.map(order => Number(order.orderId) === Number(dispute.orderId)
+        ? { ...order, paymentStatus: updatedPayment.status }
+        : order)
+    };
+  } else if (action === 'CancelOrder') {
+    nextState = updateAdminOrderStatus(state, dispute.orderId, 'Cancelled', now);
+  }
+
+  const status = action === 'UnderReview' ? 'Under Review' : action === 'Reject' ? 'Rejected' : 'Resolved';
   return {
-    ...state,
-    disputes: state.disputes.map(item => item.disputeId === dispute.disputeId
-      ? { ...item, status, adminNotes: String(adminNotes).trim(), resolvedAt: ['Resolved', 'Rejected'].includes(status) ? new Date().toISOString() : null }
+    ...nextState,
+    disputes: nextState.disputes.map(item => Number(item.disputeId) === Number(dispute.disputeId)
+      ? { ...item, status, resolutionAction: action === 'UnderReview' ? null : action, adminNotes: notes,
+          resolvedAt: action === 'UnderReview' ? null : new Date(now).toISOString() }
       : item)
   };
 };

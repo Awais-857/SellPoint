@@ -123,10 +123,30 @@ describe('demoAdminService', () => {
     expect(() => updateAdminOrderStatus(state, 9999, 'Shipped')).toThrow(/not found/);
   });
 
-  test('records dispute decisions with notes', () => {
-    const updated = updateAdminDispute(state, 9001, 'Resolved', 'Refund approved in demo.');
-    expect(updated.disputes[0]).toMatchObject({ status: 'Resolved', adminNotes: 'Refund approved in demo.' });
-    expect(() => updateAdminDispute(state, 9001, 'Resolved', '  ')).toThrow(/admin note/);
+  test('records dispute review, resolution and rejection decisions', () => {
+    const reviewing = updateAdminDispute(state, 9001, 'UnderReview', 'We are reviewing the evidence.');
+    expect(reviewing.disputes.find(item => item.disputeId === 9001)).toMatchObject({ status: 'Under Review', resolutionAction: null });
+    const resolved = updateAdminDispute(state, 9001, 'Resolve', 'Issue addressed.');
+    expect(resolved.disputes.find(item => item.disputeId === 9001)).toMatchObject({ status: 'Resolved', resolutionAction: 'Resolve' });
+    const rejected = updateAdminDispute(state, 9001, 'Reject', 'The claim was not supported.');
+    expect(rejected.disputes.find(item => item.disputeId === 9001)).toMatchObject({ status: 'Rejected', resolutionAction: 'Reject' });
+    expect(() => updateAdminDispute(state, 9001, 'Resolve', '  ')).toThrow(/admin note/);
+    expect(() => updateAdminDispute(resolved, 9001, 'Reject', 'Already closed.')).toThrow(/open disputes/);
+  });
+
+  test('simulates dispute refunds and synchronises order payment status', () => {
+    const order = state.orders.find(item => item.orderId === 5007);
+    const payment = state.payments.find(item => item.orderId === 5007);
+    const prepared = {
+      ...state,
+      orders: state.orders.map(item => item.orderId === 5007 ? { ...item, paymentStatus: 'Paid' } : item),
+      payments: state.payments.map(item => item.orderId === 5007 ? { ...item, status: 'Paid', paidAt: order.orderDate } : item)
+    };
+    const refunded = updateAdminDispute(prepared, 9003, 'Refund', 'Simulated refund approved.');
+    expect(refunded.disputes.find(item => item.disputeId === 9003)).toMatchObject({ status: 'Resolved', resolutionAction: 'Refund' });
+    expect(refunded.payments.find(item => item.orderId === 5007).status).toBe('Refunded');
+    expect(refunded.orders.find(item => item.orderId === 5007).paymentStatus).toBe('Refunded');
+    expect(payment).toBeDefined();
   });
 
   test('approves, rejects and removes reviews from public display', () => {
