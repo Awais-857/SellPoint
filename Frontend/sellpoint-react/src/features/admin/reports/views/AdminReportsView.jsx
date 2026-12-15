@@ -35,7 +35,7 @@ export default function AdminReportsView({
       ...reportData.map(row => [row.period, row.totalOrders, row.totalRevenue, row.totalSubTotal, row.totalShipping, row.totalTax, row.averageOrderValue])
     ];
     const csv = rows.map(row => row.map(value => '"' + String(value ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }));
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = `sellpoint_sales_report_${filters.grouping}_${filters.fromDate}_to_${filters.toDate}.csv`;
