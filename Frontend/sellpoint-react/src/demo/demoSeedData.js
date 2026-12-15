@@ -14,7 +14,8 @@ const categories = [
   { categoryId: 7, categoryName: 'Gaming', description: 'Gaming accessories and gear', isActive: true },
   { categoryId: 8, categoryName: 'Office', description: 'Products for productive workspaces', isActive: true },
   { categoryId: 9, categoryName: 'Audio', description: 'Headphones, speakers and personal audio devices', parentCategoryId: 1, isActive: true },
-  { categoryId: 10, categoryName: 'Computer Accessories', description: 'Keyboards, hubs and useful computer add-ons', parentCategoryId: 1, isActive: true }
+  { categoryId: 10, categoryName: 'Computer Accessories', description: 'Keyboards, hubs and useful computer add-ons', parentCategoryId: 1, isActive: true },
+  { categoryId: 11, categoryName: 'Seasonal', description: 'Limited-time and seasonal products', isActive: false }
 ];
 
 const vendors = [
