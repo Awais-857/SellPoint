@@ -34,7 +34,7 @@ describe('DashboardShell Admin navigation', () => {
 
   it('shows the full Admin destination set in Demo Mode', () => {
     renderShell({ isDemo: true });
-    const navigation = within(screen.getByRole('navigation', { name: 'Admin navigation' }));
+    const navigation = within(screen.getByRole('complementary', { name: 'Admin navigation' }));
     for (const label of ['Overview', 'Vendors', 'Products', 'Categories', 'Orders', 'Payments', 'Coupons', 'Disputes', 'Reviews', 'Returns', 'Reports']) {
       expect(navigation.getByRole('button', { name: label })).toBeTruthy();
     }
