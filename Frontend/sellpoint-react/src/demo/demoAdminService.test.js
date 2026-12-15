@@ -46,22 +46,23 @@ describe('demoAdminService', () => {
       parentCategoryId: 1,
       imageUrl: 'https://example.demo/garden.jpg'
     });
-    expect(added.categories).toHaveLength(9);
-    expect(added.categories[8]).toMatchObject({
+    const addedCategory = added.categories.find(category => category.categoryName === 'Garden');
+    expect(addedCategory).toMatchObject({
       categoryName: 'Garden',
       parentCategoryId: 1,
       imageUrl: 'https://example.demo/garden.jpg',
       isActive: true
     });
-    expect(() => saveAdminCategory(state, { categoryName: 'electronics' })).toThrow(/already exists/);
+    const withDuplicate = saveAdminCategory(state, { categoryName: 'Unique Validation Category' });
+    expect(() => saveAdminCategory(withDuplicate, { categoryName: 'unique validation category' })).toThrow(/already exists/);
 
     const edited = saveAdminCategory(added, {
       categoryName: 'Garden & Patio',
       description: 'Outdoor goods',
       parentCategoryId: 1,
       imageUrl: 'https://example.demo/patio.jpg'
-    }, added.categories[8].categoryId);
-    expect(edited.categories[8]).toMatchObject({
+    }, addedCategory.categoryId);
+    expect(edited.categories.find(category => category.categoryId === addedCategory.categoryId)).toMatchObject({
       categoryName: 'Garden & Patio',
       parentCategoryId: 1,
       imageUrl: 'https://example.demo/patio.jpg',
@@ -70,13 +71,13 @@ describe('demoAdminService', () => {
   });
 
   test('rejects invalid parents and circular category hierarchies', () => {
-    const withChild = saveAdminCategory(state, { categoryName: 'Audio', parentCategoryId: 1 });
-    const childId = withChild.categories.at(-1).categoryId;
-    const withGrandchild = saveAdminCategory(withChild, { categoryName: 'Headphones', parentCategoryId: childId });
-    const grandchildId = withGrandchild.categories.at(-1).categoryId;
+    const withChild = saveAdminCategory(state, { categoryName: 'Test Audio Child', parentCategoryId: 1 });
+    const childId = withChild.categories.find(category => category.categoryName === 'Test Audio Child').categoryId;
+    const withGrandchild = saveAdminCategory(withChild, { categoryName: 'Test Headphones', parentCategoryId: childId });
+    const grandchildId = withGrandchild.categories.find(category => category.categoryName === 'Test Headphones').categoryId;
 
     expect(() => saveAdminCategory(withGrandchild, { categoryName: 'Electronics', parentCategoryId: grandchildId }, 1)).toThrow(/descendants/);
-    expect(() => saveAdminCategory(withGrandchild, { categoryName: 'Audio', parentCategoryId: childId }, childId)).toThrow(/descendants/);
+    expect(() => saveAdminCategory(withGrandchild, { categoryName: 'Test Audio Child', parentCategoryId: childId }, childId)).toThrow(/descendants/);
     expect(() => saveAdminCategory(state, { categoryName: 'Invalid child', parentCategoryId: 9999 })).toThrow(/must exist and be active/);
 
     const inactiveParentState = {
@@ -88,8 +89,21 @@ describe('demoAdminService', () => {
 
   test('prevents deactivating categories with active products or active subcategories', () => {
     expect(() => toggleCategoryActive(state, 1)).toThrow(/active products/);
-    const safeState = { ...state, products: state.products.map(p => p.categoryId === 1 ? { ...p, isActive: false } : p) };
-    expect(toggleCategoryActive(safeState, 1).categories[0].isActive).toBe(false);
+    const withoutActiveProducts = {
+      ...state,
+      products: state.products.map(product => product.categoryId === 1
+        ? { ...product, isActive: false }
+        : product)
+    };
+    expect(() => toggleCategoryActive(withoutActiveProducts, 1)).toThrow(/active subcategories/);
+
+    const safeState = {
+      ...state,
+      products: [],
+      categories: [{ categoryId: 80, categoryName: 'Standalone', isActive: true, parentCategoryId: null }]
+    };
+    const deactivated = toggleCategoryActive(safeState, 80);
+    expect(deactivated.categories.find(category => category.categoryId === 80).isActive).toBe(false);
 
     const parentWithChild = {
       ...state,
