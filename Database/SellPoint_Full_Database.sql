@@ -1998,8 +1998,7 @@ BEGIN
     FROM Reviews r
     INNER JOIN Users u ON r.CustomerID = u.UserID
     WHERE r.ProductID = @ProductID
-      AND r.ReviewStatus = 'Approved'
-      AND (@OnlyApproved = 0 OR r.IsApproved = 1)
+      AND (@OnlyApproved = 0 OR (r.IsApproved = 1 AND r.ReviewStatus = 'Approved'))
     ORDER BY r.CreatedDate DESC;
 END;
 GO
