@@ -4,15 +4,6 @@ import api from '../../../../../services/api';
 import DashboardShell from '../../../../../components/DashboardShell';
 import AdminOrdersView, { ORDER_FILTERS } from '../../views/AdminOrdersView';
 
-const navigationItems = [
-  { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
-  { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
-  { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
-  { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
-  { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
-  { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
-  { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
-];
 
 export default function ApiAdminOrders() {
   const navigate = useNavigate();
@@ -55,7 +46,7 @@ export default function ApiAdminOrders() {
   };
 
   return <div className="demo-admin-page">
-    <DashboardShell role="admin" active="orders" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} navigationItems={navigationItems} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
+    <DashboardShell role="admin" active="orders" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
     <section className="sp-admin-content">
       <AdminOrdersView
         orders={orders} filter={filter} loading={loading} error={error} detail={detail} detailError={detailError}
