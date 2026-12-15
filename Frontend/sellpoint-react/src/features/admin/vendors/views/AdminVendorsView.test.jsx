@@ -39,7 +39,7 @@ describe('AdminVendorsView', () => {
 
   test('uses a rejection form and requires a reason instead of showing approval', async () => {
     render(<AdminVendorsView {...props}/>);
-    fireEvent.click(screen.getAllByRole('button', { name: /reject/i })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
     expect(screen.getByRole('heading', { name: 'Reject vendor application' })).toBeTruthy();
     expect(screen.getByLabelText('Rejection reason')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
@@ -51,7 +51,7 @@ describe('AdminVendorsView', () => {
 
   test('confirms approval with the correct action', async () => {
     render(<AdminVendorsView {...props}/>);
-    fireEvent.click(screen.getAllByRole('button', { name: /approve/i })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     expect(screen.getByRole('heading', { name: 'Approve vendor' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm approval' }));
     await waitFor(() => expect(props.onApprove).toHaveBeenCalledWith(vendors[0]));
