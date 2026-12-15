@@ -43,7 +43,7 @@ describe('AdminVendorsView', () => {
     expect(screen.getByRole('heading', { name: 'Reject vendor application' })).toBeTruthy();
     expect(screen.getByLabelText('Rejection reason')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Please provide a rejection reason.');
+    expect(screen.getByRole('alert').textContent).toContain('Please provide a rejection reason.');
     fireEvent.change(screen.getByLabelText('Rejection reason'), { target: { value: 'Incomplete verification' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
     await waitFor(() => expect(props.onReject).toHaveBeenCalledWith(vendors[0], 'Incomplete verification'));
