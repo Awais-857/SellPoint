@@ -263,21 +263,32 @@ export const moderateAdminReview = (state, reviewId, decision, reason = '') => {
   };
 };
 
+const getReportOrders = (state, fromDate, toDate) => (state.orders || []).filter(order => {
+  const date = String(order.orderDate || '').slice(0, 10);
+  return (!fromDate || date >= fromDate) &&
+    (!toDate || date <= toDate) &&
+    !['Cancelled', 'Refunded'].includes(order.orderStatus) &&
+    order.paymentStatus !== 'Refunded';
+});
+
 export const getAdminReport = (state, fromDate, toDate, grouping = 'monthly') => {
-  const start = fromDate ? new Date(`${fromDate}T00:00:00`) : new Date('2000-01-01T00:00:00');
-  const end = toDate ? new Date(`${toDate}T23:59:59`) : new Date('2999-12-31T23:59:59');
-  const orders = state.orders.filter(order => {
-    const date = new Date(order.orderDate);
-    return date >= start && date <= end && order.orderStatus !== 'Cancelled' && order.paymentStatus !== 'Refunded';
-  });
+  const orders = getReportOrders(state, fromDate, toDate);
   const groups = {};
   orders.forEach(order => {
-    const date = new Date(order.orderDate);
+    const date = String(order.orderDate || '').slice(0, 10);
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
     const key = grouping === 'daily'
-      ? date.toISOString().slice(0, 10)
+      ? date
       : grouping === 'yearly'
-        ? String(date.getFullYear())
-        : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        ? date.slice(0, 4)
+        : grouping === 'weekly'
+          ? (() => {
+              const value = new Date(date + 'T00:00:00Z');
+              const day = (value.getUTCDay() + 6) % 7;
+              value.setUTCDate(value.getUTCDate() - day);
+              return value.toISOString().slice(0, 10);
+            })()
+          : date.slice(0, 7);
     if (!groups[key]) groups[key] = { period: key, totalOrders: 0, totalRevenue: 0, totalSubTotal: 0, totalShipping: 0, totalTax: 0 };
     groups[key].totalOrders += 1;
     groups[key].totalRevenue += Number(order.totalAmount || 0);
@@ -295,25 +306,23 @@ export const getAdminReport = (state, fromDate, toDate, grouping = 'monthly') =>
   }));
 };
 
-export const getAdminTopProducts = state => {
+export const getAdminTopProducts = (state, fromDate, toDate) => {
   const totals = {};
-  state.orders.filter(order => order.orderStatus !== 'Cancelled' && order.paymentStatus !== 'Refunded')
-    .forEach(order => (order.items || []).forEach(item => {
-      if (!totals[item.productId]) totals[item.productId] = { productId: item.productId, productName: item.productName, unitsSold: 0, revenue: 0 };
-      totals[item.productId].unitsSold += Number(item.quantity || 0);
-      totals[item.productId].revenue += Number(item.itemTotal || 0);
-    }));
+  getReportOrders(state, fromDate, toDate).forEach(order => (order.items || []).forEach(item => {
+    if (!totals[item.productId]) totals[item.productId] = { productId: item.productId, productName: item.productName, unitsSold: 0, revenue: 0 };
+    totals[item.productId].unitsSold += Number(item.quantity || 0);
+    totals[item.productId].revenue += Number(item.itemTotal || 0);
+  }));
   return Object.values(totals).map(item => ({ ...item, revenue: money(item.revenue) })).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
 };
 
-export const getAdminTopVendors = state => {
+export const getAdminTopVendors = (state, fromDate, toDate) => {
   const totals = {};
-  state.orders.filter(order => order.orderStatus !== 'Cancelled' && order.paymentStatus !== 'Refunded')
-    .forEach(order => (order.items || []).forEach(item => {
-      const vendor = state.vendors.find(entry => entry.vendorId === item.vendorId);
-      if (!totals[item.vendorId]) totals[item.vendorId] = { vendorId: item.vendorId, businessName: vendor?.businessName || 'Unknown vendor', unitsSold: 0, revenue: 0 };
-      totals[item.vendorId].unitsSold += Number(item.quantity || 0);
-      totals[item.vendorId].revenue += Number(item.itemTotal || 0);
-    }));
+  getReportOrders(state, fromDate, toDate).forEach(order => (order.items || []).forEach(item => {
+    const vendor = state.vendors.find(entry => entry.vendorId === item.vendorId);
+    if (!totals[item.vendorId]) totals[item.vendorId] = { vendorId: item.vendorId, businessName: vendor?.businessName || 'Unknown vendor', unitsSold: 0, revenue: 0 };
+    totals[item.vendorId].unitsSold += Number(item.quantity || 0);
+    totals[item.vendorId].revenue += Number(item.itemTotal || 0);
+  }));
   return Object.values(totals).map(item => ({ ...item, revenue: money(item.revenue) })).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
 };
