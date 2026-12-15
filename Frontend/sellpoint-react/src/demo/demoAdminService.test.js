@@ -275,3 +275,55 @@ describe('demoAdminService', () => {
     expect(cancelled.coupons[0]).toMatchObject({ usageCount: 0, redemptions: [] });
   });
 });
+
+
+describe('Admin report date filtering', () => {
+  const reportOrders = [
+    {
+      orderId: 1, orderDate: '2025-02-10T12:00:00.000Z', orderStatus: 'Delivered', paymentStatus: 'Paid',
+      totalAmount: 120, subtotal: 100, shipping: 10, tax: 10,
+      items: [{ productId: 501, productName: 'Desk Lamp', vendorId: 101, quantity: 2, itemTotal: 100 }]
+    },
+    {
+      orderId: 2, orderDate: '2025-03-10T12:00:00.000Z', orderStatus: 'Delivered', paymentStatus: 'Paid',
+      totalAmount: 80, subtotal: 70, shipping: 5, tax: 5,
+      items: [{ productId: 502, productName: 'Running Bottle', vendorId: 102, quantity: 1, itemTotal: 70 }]
+    },
+    {
+      orderId: 3, orderDate: '2025-02-15T12:00:00.000Z', orderStatus: 'Cancelled', paymentStatus: 'Paid',
+      totalAmount: 200, subtotal: 180, shipping: 10, tax: 10,
+      items: [{ productId: 503, productName: 'Cancelled product', vendorId: 101, quantity: 3, itemTotal: 180 }]
+    },
+    {
+      orderId: 4, orderDate: '2025-02-20T12:00:00.000Z', orderStatus: 'Refunded', paymentStatus: 'Refunded',
+      totalAmount: 300, subtotal: 270, shipping: 15, tax: 15,
+      items: [{ productId: 504, productName: 'Refunded product', vendorId: 102, quantity: 4, itemTotal: 270 }]
+    }
+  ];
+
+  test('applies the selected date range and grouping to sales, products and vendors', () => {
+    const testState = { ...state, orders: reportOrders };
+    const report = getAdminReport(testState, '2025-02-01', '2025-02-28', 'monthly');
+    const products = getAdminTopProducts(testState, '2025-02-01', '2025-02-28');
+    const vendors = getAdminTopVendors(testState, '2025-02-01', '2025-02-28');
+
+    expect(report).toHaveLength(1);
+    expect(report[0]).toMatchObject({ period: '2025-02', totalOrders: 1, totalRevenue: 120 });
+    expect(products).toHaveLength(1);
+    expect(products[0]).toMatchObject({ productName: 'Desk Lamp', unitsSold: 2 });
+    expect(vendors).toHaveLength(1);
+    expect(vendors[0]).toMatchObject({ vendorId: 101, unitsSold: 2 });
+  });
+
+  test('supports weekly and yearly grouping', () => {
+    const testState = { ...state, orders: reportOrders.slice(0, 2) };
+    expect(getAdminReport(testState, '2025-01-01', '2025-12-31', 'weekly').map(row => row.period)).toEqual(['2025-02-10', '2025-03-10']);
+    expect(getAdminReport(testState, '2025-01-01', '2025-12-31', 'yearly').map(row => row.period)).toEqual(['2025']);
+  });
+
+  test('excludes cancelled and refunded orders from every report section', () => {
+    const testState = { ...state, orders: reportOrders };
+    expect(getAdminReport(testState, '2025-02-01', '2025-02-28', 'daily').reduce((sum, row) => sum + row.totalOrders, 0)).toBe(1);
+    expect(getAdminTopProducts(testState, '2025-02-01', '2025-02-28').some(item => item.productName.includes('Refunded'))).toBe(false);
+  });
+});
