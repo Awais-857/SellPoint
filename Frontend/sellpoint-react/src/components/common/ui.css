@@ -12,3 +12,14 @@
 .sp-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px}.sp-page-heading h1{margin:0;color:var(--sp-text);font-size:clamp(25px,3vw,34px)}.sp-page-eyebrow{margin:0 0 7px;color:var(--sp-color-primary);font-size:10px;font-weight:800;letter-spacing:1.2px}.sp-page-description{margin:8px 0 0;color:var(--sp-text-muted);font-size:13px}.sp-page-action{flex:0 0 auto}
 .sp-table-wrap{overflow:auto;border:1px solid var(--sp-border);border-radius:var(--sp-radius-lg);background:var(--sp-surface)}.sp-table{width:100%;border-collapse:collapse;text-align:left}.sp-table th,.sp-table td{padding:12px 15px;border-bottom:1px solid var(--sp-border);font-size:13px}.sp-table th{background:var(--sp-surface-muted);color:var(--sp-text-muted);font-size:10px;letter-spacing:.5px;text-transform:uppercase}.sp-table td{color:var(--sp-text)}.sp-table tr:last-child td{border-bottom:0}
 @media(max-width:600px){.sp-page-heading{align-items:flex-start;flex-direction:column}.sp-page-action{width:100%}}
+
+
+/* Shared native modal dialog */
+.sp-dialog{width:min(100% - 36px,520px);max-width:520px;max-height:min(85vh,760px);overflow:auto;margin:auto;padding:22px;border:1px solid var(--sp-border);border-radius:16px;background:var(--sp-surface);color:var(--sp-text);box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.sp-dialog::backdrop{background:rgba(15,23,42,.58)}
+.sp-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.sp-dialog-header h2{margin:0;color:var(--sp-text);font-size:19px}
+.sp-dialog-eyebrow{margin:0 0 6px;color:var(--sp-text-muted);font-size:10px;font-weight:750;letter-spacing:.08em}
+.sp-dialog-close{display:grid;place-items:center;flex:none;width:34px;height:34px;border:0;border-radius:8px;background:var(--sp-surface-muted);color:var(--sp-text);font:inherit;font-size:22px;cursor:pointer}
+.sp-dialog :is(button,input,textarea,select):focus-visible{outline:3px solid var(--sp-color-primary);outline-offset:2px}
+@media(max-width:600px){.sp-dialog{padding:18px}}
