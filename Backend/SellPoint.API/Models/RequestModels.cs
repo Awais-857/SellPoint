@@ -105,7 +105,6 @@ namespace SellPoint.API.Models
         [StringLength(500)]
         public string? Reason { get; set; }
     }
-
     public class UpdateStatusModel
     {
         public string Status { get; set; }
