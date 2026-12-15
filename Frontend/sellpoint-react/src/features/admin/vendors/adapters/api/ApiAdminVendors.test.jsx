@@ -43,6 +43,7 @@ describe('ApiAdminVendors', () => {
     render(<ApiAdminVendors/>);
     await screen.findByText('The Style Corner');
     fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(api.put).toHaveBeenCalledWith('/admin/vendors/204/toggle-status'));
   });
 
