@@ -1716,6 +1716,57 @@ public async Task<bool> ApproveReview(int reviewId)
     return false;
 }
 
+public async Task<List<PendingReview>> GetAdminReviews(string status)
+{
+    var reviews = new List<PendingReview>();
+    using (SqlConnection conn = new SqlConnection(_connectionString))
+    using (SqlCommand cmd = new SqlCommand("sp_GetAdminReviews", conn))
+    {
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = status;
+        await conn.OpenAsync();
+        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                reviews.Add(new PendingReview
+                {
+                    ReviewId = reader.GetInt32(reader.GetOrdinal("ReviewID")),
+                    ProductId = reader.GetInt32(reader.GetOrdinal("ProductID")),
+                    OrderItemId = reader.IsDBNull(reader.GetOrdinal("OrderItemID")) ? null : reader.GetInt32(reader.GetOrdinal("OrderItemID")),
+                    ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                    Rating = reader.GetInt32(reader.GetOrdinal("Rating")),
+                    Comment = reader.IsDBNull(reader.GetOrdinal("Comment")) ? null : reader.GetString(reader.GetOrdinal("Comment")),
+                    CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
+                    CreatedDate = reader.GetDateTime(reader.GetOrdinal("CreatedDate")),
+                    Status = reader.GetString(reader.GetOrdinal("Status")),
+                    ModerationReason = reader.IsDBNull(reader.GetOrdinal("ModerationReason")) ? null : reader.GetString(reader.GetOrdinal("ModerationReason"))
+                });
+            }
+        }
+    }
+    return reviews;
+}
+
+public async Task<(bool Success, string Message)> ModerateReview(int reviewId, string decision, string? reason)
+{
+    using (SqlConnection conn = new SqlConnection(_connectionString))
+    using (SqlCommand cmd = new SqlCommand("sp_ModerateReview", conn))
+    {
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.Add("@ReviewID", SqlDbType.Int).Value = reviewId;
+        cmd.Parameters.Add("@Decision", SqlDbType.NVarChar, 20).Value = decision;
+        cmd.Parameters.Add("@Reason", SqlDbType.NVarChar, 500).Value = (object?)reason ?? DBNull.Value;
+        await conn.OpenAsync();
+        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+        {
+            if (await reader.ReadAsync())
+                return (Convert.ToInt32(reader["Success"]) == 1, Convert.ToString(reader["Message"]) ?? "Review moderation failed.");
+        }
+    }
+    return (false, "Review moderation failed.");
+}
+
 // ========== ORDER TRACKING ==========
 public async Task<OrderTrackingInfo?> GetOrderTrackingInfo(int orderId, int userId, string userType)
 {
