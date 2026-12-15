@@ -159,13 +159,13 @@ function AdminCategories() {
             return;
         }
 
-        if (!window.confirm('Are you sure you want to delete this category? This action cannot be undone.')) {
+        if (!window.confirm('Deactivate this category? It will remain in your records and can be activated again later.')) {
             return;
         }
 
         try {
             await api.delete(`/admin/categories/${categoryId}`);
-            alert('Category deleted successfully');
+            alert('Category deactivated successfully');
             fetchCategories();
         } catch (err) {
             console.error('Failed to delete category', err);
@@ -181,7 +181,7 @@ function AdminCategories() {
             fetchCategories();
         } catch (err) {
             console.error('Failed to toggle category status', err);
-            alert('Failed to update category status');
+            alert(err.response?.data?.message || 'Failed to update category status');
         }
     };
 
