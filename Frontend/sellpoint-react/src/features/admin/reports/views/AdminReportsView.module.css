@@ -105,4 +105,25 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
+  /* Keep the report overview, rankings and detailed table on separate pages. */
+  .rankings {
+    break-before: page;
+    page-break-before: always;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .rankings .panel {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 0;
+  }
+
+  .page > .panel:last-child {
+    break-before: page;
+    page-break-before: always;
+  }
 }
