@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Eye, Check, X, ShieldCheck, ShieldOff } from 'lucide-react';
-import { Alert, Button, PageHeading } from '../../../../components/common/ui';
+import { Alert, Button, PageHeading, Dialog } from '../../../../components/common/ui';
 import styles from './AdminVendorsView.module.css';
 
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -64,24 +64,24 @@ export default function AdminVendorsView({ vendors = [], loading, error, actionE
           </div></td>
         </tr>)}
       </tbody></table></div>}
-    {selected && <div className={styles.backdrop} onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }}>
-      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="vendor-detail-title">
-        <header><h2 id="vendor-detail-title">{selected.businessName || 'Vendor details'}</h2><button type="button" onClick={() => setSelected(null)} aria-label="Close details">×</button></header>
-        <dl>{[['Business name',selected.businessName],['Owner',selected.ownerName],['Email',selected.email],['Tax ID',selected.taxId],['Business phone',selected.businessPhone],['Registered',dateLabel(selected.registeredDate)],['Approval status',selected.approvalStatus],['Account status',selected.approvalStatus === 'Approved' ? (selected.isActive ? 'Active' : 'Suspended') : '—'],['Rejection reason',selected.rejectionReason]].filter(([,value]) => value).map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        <footer><Button variant="secondary" onClick={() => setSelected(null)}>Close</Button></footer>
-      </section>
-    </div>}
-    {decision && <div className={styles.backdrop} onMouseDown={event => { if (event.target === event.currentTarget && !actionLoading) setDecision(null); }}>
-      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="vendor-decision-title">
-        <header><h2 id="vendor-decision-title">{decision.type === 'approve' || decision.type === 'reapprove' ? 'Approve vendor' : decision.type === 'toggle' ? (decision.vendor.isActive ? 'Suspend vendor' : 'Activate vendor') : 'Reject vendor application'}</h2><button type="button" disabled={actionLoading} onClick={() => setDecision(null)} aria-label="Close decision">×</button></header>
-        <p>{decision.type === 'approve' || decision.type === 'reapprove' ? <>Approve <strong>{decision.vendor.businessName}</strong>? This vendor will be able to manage their store.</> : decision.type === 'toggle' ? <>{decision.vendor.isActive ? 'Suspend' : 'Activate'} <strong>{decision.vendor.businessName}</strong>?</> : <>Reject the application from <strong>{decision.vendor.businessName}</strong>. A reason is required.</>}</p>
-        {decision.type === 'reject' && <form onSubmit={submitDecision}>
-          <label className={styles.reasonLabel}>Rejection reason<textarea autoFocus rows="4" maxLength="1000" value={reason} onChange={event => setReason(event.target.value)} placeholder="Explain why this application is being rejected." required /></label>
-          {localError && <p className={styles.formError} role="alert">{localError}</p>}
-          <footer><Button type="button" variant="secondary" disabled={actionLoading} onClick={() => setDecision(null)}>Cancel</Button><Button type="submit" variant="danger" disabled={actionLoading}>{actionLoading ? 'Saving…' : 'Confirm rejection'}</Button></footer>
-        </form>}
-        {decision.type !== 'reject' && <footer><Button variant="secondary" disabled={actionLoading} onClick={() => setDecision(null)}>Cancel</Button><Button disabled={actionLoading} onClick={submitDecision}>{actionLoading ? 'Saving…' : decision.type === 'toggle' ? 'Confirm' : 'Confirm approval'}</Button></footer>}
-      </section>
-    </div>}
+    {selected && <Dialog title={selected.businessName || 'Vendor details'} onClose={() => setSelected(null)} className={styles.dialog}>
+      <dl>{[['Business name',selected.businessName],['Owner',selected.ownerName],['Email',selected.email],['Tax ID',selected.taxId],['Business phone',selected.businessPhone],['Registered',dateLabel(selected.registeredDate)],['Approval status',selected.approvalStatus],['Account status',selected.approvalStatus === 'Approved' ? (selected.isActive ? 'Active' : 'Suspended') : '—'],['Rejection reason',selected.rejectionReason]].filter(([,value]) => value).map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <footer><Button variant="secondary" onClick={() => setSelected(null)}>Close</Button></footer>
+    </Dialog>}
+    {decision && <Dialog
+      title={decision.type === 'approve' || decision.type === 'reapprove' ? 'Approve vendor' : decision.type === 'toggle' ? (decision.vendor.isActive ? 'Suspend vendor' : 'Activate vendor') : 'Reject vendor application'}
+      onClose={() => setDecision(null)}
+      closeDisabled={actionLoading}
+      className={styles.dialog}
+    >
+      <p>{decision.type === 'approve' || decision.type === 'reapprove' ? <>Approve <strong>{decision.vendor.businessName}</strong>? This vendor will be able to manage their store.</> : decision.type === 'toggle' ? <>{decision.vendor.isActive ? 'Suspend' : 'Activate'} <strong>{decision.vendor.businessName}</strong>?</> : <>Reject the application from <strong>{decision.vendor.businessName}</strong>. A reason is required.</>}</p>
+      {decision.type === 'reject' && <form onSubmit={submitDecision}>
+        <label className={styles.reasonLabel}>Rejection reason<textarea autoFocus rows="4" maxLength="1000" value={reason} onChange={event => setReason(event.target.value)} placeholder="Explain why this application is being rejected." required /></label>
+        {localError && <p className={styles.formError} role="alert">{localError}</p>}
+        <footer><Button type="button" variant="secondary" disabled={actionLoading} onClick={() => setDecision(null)}>Cancel</Button><Button type="submit" variant="danger" disabled={actionLoading}>{actionLoading ? 'Saving…' : 'Confirm rejection'}</Button></footer>
+      </form>}
+      {decision.type !== 'reject' && <footer><Button variant="secondary" disabled={actionLoading} onClick={() => setDecision(null)}>Cancel</Button><Button disabled={actionLoading} onClick={submitDecision}>{actionLoading ? 'Saving…' : decision.type === 'toggle' ? 'Confirm' : 'Confirm approval'}</Button></footer>}
+    </Dialog>}
+
   </main>;
 }

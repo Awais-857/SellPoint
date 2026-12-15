@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Pencil, Power, Trash2, RefreshCw, X } from 'lucide-react';
-import { Alert, Button, EmptyState, PageHeading } from '../../../../components/common/ui';
+import { Alert, Button, EmptyState, PageHeading, Dialog } from '../../../../components/common/ui';
 import styles from './AdminCategoriesView.module.css';
 
 const emptyForm = { categoryName: '', description: '', parentCategoryId: '', imageUrl: '' };
@@ -168,26 +168,32 @@ export default function AdminCategoriesView({
         </table>
       </div>}
 
-    {showForm && <div className={styles.backdrop} onMouseDown={event => { if (event.target === event.currentTarget && !submitting) closeForm(); }}>
-      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="category-form-title">
-        <header><div><p className={styles.eyebrow}>CATEGORY DETAILS</p><h2 id="category-form-title">{editing == null ? 'Add category' : 'Edit category'}</h2></div><button type="button" onClick={closeForm} disabled={submitting} aria-label="Close form"><X size={19}/></button></header>
-        <form onSubmit={submit}>
-          <label>Category name<input required maxLength="100" value={form.categoryName} onChange={event => setForm(current => ({ ...current, categoryName: event.target.value }))}/></label>
-          <label>Description<textarea rows="3" maxLength="500" value={form.description} onChange={event => setForm(current => ({ ...current, description: event.target.value }))}/></label>
-          <label>Parent category<select value={form.parentCategoryId ?? ''} onChange={event => setForm(current => ({ ...current, parentCategoryId: event.target.value }))}><option value="">No parent category</option>{parentOptions.map(category => <option key={category.categoryId} value={category.categoryId}>{category.categoryName}</option>)}</select></label>
-          <label>Image URL<input type="text" maxLength="255" value={form.imageUrl} onChange={event => setForm(current => ({ ...current, imageUrl: event.target.value }))} placeholder="https://example.com/category.jpg"/></label>
-          {formError && <Alert tone="danger" role="alert">{formError}</Alert>}
-          <footer><Button type="button" variant="secondary" disabled={submitting} onClick={closeForm}>Cancel</Button><Button type="submit" disabled={submitting}>{submitting ? 'Saving…' : 'Save category'}</Button></footer>
-        </form>
-      </section>
-    </div>}
+    {showForm && <Dialog
+      eyebrow="CATEGORY DETAILS"
+      title={editing == null ? 'Add category' : 'Edit category'}
+      onClose={closeForm}
+      closeDisabled={submitting}
+      className={styles.dialog}
+    >
+      <form onSubmit={submit}>
+        <label>Category name<input required maxLength="100" value={form.categoryName} onChange={event => setForm(current => ({ ...current, categoryName: event.target.value }))}/></label>
+        <label>Description<textarea rows="3" maxLength="500" value={form.description} onChange={event => setForm(current => ({ ...current, description: event.target.value }))}/></label>
+        <label>Parent category<select value={form.parentCategoryId ?? ''} onChange={event => setForm(current => ({ ...current, parentCategoryId: event.target.value }))}><option value="">No parent category</option>{parentOptions.map(category => <option key={category.categoryId} value={category.categoryId}>{category.categoryName}</option>)}</select></label>
+        <label>Image URL<input type="text" maxLength="255" value={form.imageUrl} onChange={event => setForm(current => ({ ...current, imageUrl: event.target.value }))} placeholder="https://example.com/category.jpg"/></label>
+        {formError && <Alert tone="danger" role="alert">{formError}</Alert>}
+        <footer><Button type="button" variant="secondary" disabled={submitting} onClick={closeForm}>Cancel</Button><Button type="submit" disabled={submitting}>{submitting ? 'Saving…' : 'Save category'}</Button></footer>
+      </form>
+    </Dialog>}
+    {deleteTarget && <Dialog
+      eyebrow="CONFIRM ACTION"
+      title="Deactivate category?"
+      onClose={() => setDeleteTarget(null)}
+      closeDisabled={submitting}
+      className={styles.dialog}
+    >
+      <p><strong>{deleteTarget.categoryName}</strong> will be deactivated. It remains in your records and can be activated again later.</p>
+      <footer><Button variant="secondary" disabled={submitting} onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" disabled={submitting} onClick={async () => { try { await onDelete(deleteTarget); setDeleteTarget(null); } catch (err) { setActionError(err.message || 'Could not deactivate category.'); setDeleteTarget(null); } }}>Confirm deactivation</Button></footer>
+    </Dialog>}
 
-    {deleteTarget && <div className={styles.backdrop} onMouseDown={event => { if (event.target === event.currentTarget && !submitting) setDeleteTarget(null); }}>
-      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="category-delete-title">
-        <header><div><p className={styles.eyebrow}>CONFIRM ACTION</p><h2 id="category-delete-title">Deactivate category?</h2></div><button type="button" onClick={() => setDeleteTarget(null)} disabled={submitting} aria-label="Close confirmation"><X size={19}/></button></header>
-        <p><strong>{deleteTarget.categoryName}</strong> will be deactivated. It remains in your records and can be activated again later.</p>
-        <footer><Button variant="secondary" disabled={submitting} onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" disabled={submitting} onClick={async () => { try { await onDelete(deleteTarget); setDeleteTarget(null); } catch (err) { setActionError(err.message || 'Could not deactivate category.'); setDeleteTarget(null); } }}>Confirm deactivation</Button></footer>
-      </section>
-    </div>}
   </main>;
 }

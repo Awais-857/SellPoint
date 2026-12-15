@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, X, Trash2, Star, RefreshCw, ShieldCheck } from 'lucide-react';
-import { Button, Alert, PageHeading, EmptyState } from '../../../../components/common/ui';
+import { Button, Alert, PageHeading, EmptyState, Dialog } from '../../../../components/common/ui';
 import styles from './AdminReviewsView.module.css';
 
 const STATUSES = ['Pending', 'Approved', 'Rejected', 'Removed', 'All'];
@@ -97,15 +97,18 @@ export default function AdminReviewsView({
         </article>)}
       </div>}
 
-    {decision && <div className={styles.backdrop} onMouseDown={event => { if (event.target === event.currentTarget) closeDecision(); }}>
-      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="moderation-title">
-        <header><div><p>CONFIRM MODERATION</p><h2 id="moderation-title">{decision.type === 'Approved' ? 'Approve review?' : decision.type === 'Rejected' ? 'Reject review?' : 'Remove review?'}</h2></div><button type="button" onClick={closeDecision} disabled={actionLoading} aria-label="Close dialog"><X size={19}/></button></header>
-        <p><strong>{decision.review.productName || 'This review'}</strong> by {decision.review.customerName || 'the customer'}.</p>
-        {decision.type === 'Rejected' && <label className={styles.reasonField}>Reason (optional)<textarea rows="3" maxLength="500" value={reason} onChange={event => setReason(event.target.value)} placeholder="Add a short explanation for the rejection." /></label>}
-        {decision.type === 'Removed' && <p>This review will no longer be displayed as public marketplace feedback.</p>}
-        {formError && <Alert tone="danger" role="alert">{formError}</Alert>}
-        <footer><Button variant="secondary" disabled={actionLoading} onClick={closeDecision}>Cancel</Button><Button variant={decision.type === 'Rejected' || decision.type === 'Removed' ? 'danger' : 'primary'} disabled={actionLoading} onClick={submitDecision}>{actionLoading ? 'Saving…' : `Confirm ${decision.type.toLowerCase()}`}</Button></footer>
-      </section>
-    </div>}
+    {decision && <Dialog
+      eyebrow="CONFIRM MODERATION"
+      title={decision.type === 'Approved' ? 'Approve review?' : decision.type === 'Rejected' ? 'Reject review?' : 'Remove review?'}
+      onClose={closeDecision}
+      closeDisabled={actionLoading}
+      className={styles.dialog}
+    >
+      <p><strong>{decision.review.productName || 'This review'}</strong> by {decision.review.customerName || 'the customer'}.</p>
+      {decision.type === 'Rejected' && <label className={styles.reasonField}>Reason (optional)<textarea rows="3" maxLength="500" value={reason} onChange={event => setReason(event.target.value)} placeholder="Add a short explanation for the rejection." /></label>}
+      {decision.type === 'Removed' && <p>This review will no longer be displayed as public marketplace feedback.</p>}
+      {formError && <Alert tone="danger" role="alert">{formError}</Alert>}
+      <footer className={styles.dialogActions}><Button variant="secondary" disabled={actionLoading} onClick={closeDecision}>Cancel</Button><Button variant={decision.type === 'Rejected' || decision.type === 'Removed' ? 'danger' : 'primary'} disabled={actionLoading} onClick={submitDecision}>{actionLoading ? 'Saving…' : `Confirm ${decision.type.toLowerCase()}`}</Button></footer>
+    </Dialog>}
   </main>;
 }
