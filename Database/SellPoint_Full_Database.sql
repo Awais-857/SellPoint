@@ -2262,11 +2262,16 @@ BEGIN
         AdminNotes NVARCHAR(MAX),
         CreatedDate DATETIME DEFAULT GETDATE(),
         ResolvedDate DATETIME NULL,
+        ResolutionAction NVARCHAR(20) NULL,
         CONSTRAINT FK_Disputes_Order FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
         CONSTRAINT FK_Disputes_Customer FOREIGN KEY (CustomerID) REFERENCES Users(UserID),
         CONSTRAINT FK_Disputes_Vendor FOREIGN KEY (VendorID) REFERENCES Users(UserID)
     );
 END
+GO
+
+IF COL_LENGTH('dbo.Disputes', 'ResolutionAction') IS NULL
+    ALTER TABLE Disputes ADD ResolutionAction NVARCHAR(20) NULL;
 GO
 
 -- =============================================
@@ -2328,64 +2333,81 @@ CREATE OR ALTER PROCEDURE sp_GetAllDisputes
     @Status NVARCHAR(20) = NULL
 AS
 BEGIN
-    SELECT 
-        d.DisputeID,
-        d.OrderID,
-        CONCAT('ORD-', d.OrderID) AS OrderNumber,
-        d.CustomerID,
-        CONCAT(cu.FirstName, ' ', cu.LastName) AS CustomerName,
-        d.VendorID,
-        vp.BusinessName AS VendorName,
-        d.Reason,
-        d.Status,
-        d.CreatedDate,
-        d.AdminNotes,
+    SET NOCOUNT ON;
+    SELECT d.DisputeID, d.OrderID, CONCAT('ORD-', d.OrderID) AS OrderNumber,
+        d.CustomerID, NULLIF(LTRIM(RTRIM(CONCAT(cu.FirstName, ' ', cu.LastName))), '') AS CustomerName,
+        d.VendorID, vp.BusinessName AS VendorName, d.Reason,
+        CASE WHEN d.Status IN ('CancelOrder', 'Refund') THEN 'Resolved' ELSE d.Status END AS Status,
+        d.CreatedDate, d.AdminNotes,
+        COALESCE(d.ResolutionAction, CASE WHEN d.Status IN ('CancelOrder', 'Refund') THEN d.Status END) AS ResolutionAction,
         d.ResolvedDate
     FROM Disputes d
     LEFT JOIN Users cu ON d.CustomerID = cu.UserID
     LEFT JOIN VendorProfiles vp ON d.VendorID = vp.UserID
-    WHERE (@Status IS NULL OR d.Status = @Status)
+    WHERE (@Status IS NULL OR CASE WHEN d.Status IN ('CancelOrder', 'Refund') THEN 'Resolved' ELSE d.Status END = @Status)
     ORDER BY d.CreatedDate DESC;
 END;
 GO
 
 -- SP: Resolve Dispute
+-- Refunds are recorded as pending manual processing; SellPoint has no live payment gateway.
 CREATE OR ALTER PROCEDURE sp_ResolveDispute
-    @DisputeID INT,
-    @AdminNotes NVARCHAR(MAX),
-    @Action NVARCHAR(20) -- 'Resolve', 'CancelOrder', 'Refund'
+    @DisputeID INT, @AdminNotes NVARCHAR(MAX), @Action NVARCHAR(20)
 AS
 BEGIN
     SET NOCOUNT ON;
-    BEGIN TRANSACTION;
-
-    UPDATE Disputes 
-    SET Status = CASE 
-                    WHEN @Action IN ('CancelOrder', 'Refund') THEN @Action
-                    ELSE 'Resolved'
-                 END,
-        AdminNotes = @AdminNotes,
-        ResolvedDate = GETDATE()
-    WHERE DisputeID = @DisputeID;
-
-    -- If action is CancelOrder, update order status
-    IF @Action = 'CancelOrder'
-    BEGIN
-        DECLARE @OrderID INT;
-        SELECT @OrderID = OrderID FROM Disputes WHERE DisputeID = @DisputeID;
-        UPDATE Orders SET OrderStatus = 'Cancelled', ModifiedDate = GETDATE() WHERE OrderID = @OrderID;
-    END
-
-    -- If action is Refund, update order and payment status
-    IF @Action = 'Refund'
-    BEGIN
-        DECLARE @OrderID2 INT;
-        SELECT @OrderID2 = OrderID FROM Disputes WHERE DisputeID = @DisputeID;
-        UPDATE Orders SET OrderStatus = 'Refunded', PaymentStatus = 'Refunded', ModifiedDate = GETDATE() WHERE OrderID = @OrderID2;
-    END
-
-    COMMIT TRANSACTION;
-    SELECT @@ROWCOUNT AS RowsAffected;
+    SET XACT_ABORT ON;
+    IF @Action NOT IN ('UnderReview', 'Resolve', 'Reject', 'CancelOrder', 'Refund')
+        THROW 51020, 'Unsupported dispute action.', 1;
+    IF NULLIF(LTRIM(RTRIM(@AdminNotes)), '') IS NULL
+        THROW 51021, 'Admin notes are required.', 1;
+    DECLARE @OrderID INT, @CustomerID INT, @CurrentStatus NVARCHAR(20);
+    DECLARE @CancelResult TABLE (RowsAffected INT);
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        SELECT @OrderID = OrderID, @CurrentStatus = Status
+        FROM Disputes WITH (UPDLOCK, HOLDLOCK) WHERE DisputeID = @DisputeID;
+        IF @OrderID IS NULL OR @CurrentStatus NOT IN ('Pending', 'Open', 'Under Review')
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+        SELECT @CustomerID = CustomerID FROM Orders WHERE OrderID = @OrderID;
+        IF @Action = 'CancelOrder'
+        BEGIN
+            INSERT INTO @CancelResult EXEC sp_CancelCustomerOrder @OrderID = @OrderID, @CustomerID = @CustomerID;
+            IF NOT EXISTS (SELECT 1 FROM @CancelResult WHERE RowsAffected = 1)
+                THROW 51022, 'This order is no longer eligible for cancellation.', 1;
+            UPDATE Payments SET PaymentStatus = CASE
+                WHEN PaymentStatus IN ('Pending', 'Failed') THEN 'Cancelled'
+                WHEN PaymentStatus IN ('Completed', 'Paid') THEN 'Refund Pending'
+                ELSE PaymentStatus END WHERE OrderID = @OrderID;
+            UPDATE Orders SET PaymentStatus = CASE
+                WHEN EXISTS (SELECT 1 FROM Payments WHERE OrderID = @OrderID AND PaymentStatus = 'Refund Pending') THEN 'Refund Pending'
+                WHEN EXISTS (SELECT 1 FROM Payments WHERE OrderID = @OrderID AND PaymentStatus = 'Cancelled') THEN 'Cancelled'
+                ELSE PaymentStatus END WHERE OrderID = @OrderID;
+        END
+        ELSE IF @Action = 'Refund'
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM Payments WHERE OrderID = @OrderID AND PaymentStatus IN ('Completed', 'Paid'))
+                THROW 51023, 'A refund can only be requested for a captured payment.', 1;
+            UPDATE Payments SET PaymentStatus = 'Refund Pending' WHERE OrderID = @OrderID AND PaymentStatus IN ('Completed', 'Paid');
+            UPDATE Orders SET PaymentStatus = 'Refund Pending', ModifiedDate = GETDATE() WHERE OrderID = @OrderID;
+        END;
+        UPDATE Disputes
+        SET Status = CASE WHEN @Action = 'UnderReview' THEN 'Under Review' WHEN @Action = 'Reject' THEN 'Rejected' ELSE 'Resolved' END,
+            ResolutionAction = CASE WHEN @Action = 'UnderReview' THEN NULL ELSE @Action END,
+            AdminNotes = @AdminNotes,
+            ResolvedDate = CASE WHEN @Action = 'UnderReview' THEN NULL ELSE GETDATE() END
+        WHERE DisputeID = @DisputeID;
+        COMMIT TRANSACTION;
+        SELECT 1 AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
