@@ -515,6 +515,7 @@ public async Task<IActionResult> ResolveDispute(int disputeId, [FromBody] Resolv
             ? Ok(new { message = "Dispute decision saved successfully" })
             : BadRequest(new { message = "The dispute is no longer open or the selected action is not permitted." });
     }
+    // Stored-procedure validation errors are safe to return as client-facing 400 responses.
     catch (SqlException ex) when (ex.Number >= 51020)
     {
         return BadRequest(new { message = ex.Message });
