@@ -2051,12 +2051,6 @@ BEGIN
         SELECT 0 AS Success, 'Invalid moderation decision' AS Message;
         RETURN;
     END
-    IF @Decision = 'Rejected' AND NULLIF(LTRIM(RTRIM(@Reason)), '') IS NULL
-    BEGIN
-        SELECT 0 AS Success, 'A rejection reason is required' AS Message;
-        RETURN;
-    END
-
     UPDATE Reviews
     SET ReviewStatus = @Decision,
         IsApproved = CASE WHEN @Decision = 'Approved' THEN 1 ELSE 0 END,
