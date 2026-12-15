@@ -196,6 +196,21 @@ public async Task<IActionResult> ApproveReview(int reviewId)
         }
 
         // ========== Category Management ==========
+
+        private IActionResult HandleCategorySqlException(SqlException exception, string operation)
+        {
+            return exception.Number switch
+            {
+                2601 or 2627 => Conflict(new { message = "A category with this name already exists." }),
+                51001 => BadRequest(new { message = "The selected parent category must exist and be active." }),
+                51002 => BadRequest(new { message = "A category with active products cannot be deactivated." }),
+                51003 => BadRequest(new { message = "A category cannot be its own parent or one of its descendants." }),
+                51004 => NotFound(new { message = "Category not found." }),
+                51005 => BadRequest(new { message = "A category with active subcategories cannot be deactivated." }),
+                _ => StatusCode(500, new { message = $"Failed to {operation} category.", error = "A database error occurred." })
+            };
+        }
+
         [HttpGet("categories")]
         public async Task<IActionResult> GetCategories([FromQuery] int? parentId = null, [FromQuery] bool includeInactive = false)
         {
@@ -204,118 +219,105 @@ public async Task<IActionResult> ApproveReview(int reviewId)
                 var categories = await _databaseService.GetCategories(parentId, includeInactive);
                 return Ok(categories);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, new { message = "Failed to get categories", error = ex.Message });
+                return StatusCode(500, new { message = "Failed to get categories." });
             }
         }
 
         [HttpPost("categories")]
         public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryModel model)
         {
+            if (model == null || string.IsNullOrWhiteSpace(model.CategoryName))
+            {
+                return BadRequest(new { message = "Category name is required." });
+            }
+
+            model.CategoryName = model.CategoryName.Trim();
+
             try
             {
-                // Log the incoming request
-                Console.WriteLine($"CreateCategory called with: Name={model.CategoryName}, ParentId={model.ParentCategoryId}");
-
-                // Validate input
-                if (string.IsNullOrWhiteSpace(model.CategoryName))
-                {
-                    return BadRequest(new { message = "Category name is required" });
-                }
-
                 var categoryId = await _databaseService.CreateCategory(model);
-
-                Console.WriteLine($"Category created successfully with ID: {categoryId}");
-
-                return Ok(new { categoryId, message = "Category created successfully" });
+                return Ok(new { categoryId, message = "Category created successfully." });
             }
-            catch (SqlException sqlEx)
+            catch (SqlException exception)
             {
-                Console.WriteLine($"SQL Exception: {sqlEx.Number} - {sqlEx.Message}");
-
-                if (sqlEx.Number == 2627) // Duplicate key error
-                {
-                    return BadRequest(new { message = "A category with this name already exists" });
-                }
-                return StatusCode(500, new { message = "Database error", error = sqlEx.Message });
+                return HandleCategorySqlException(exception, "create");
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Console.WriteLine($"Exception: {ex.Message}");
-                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
-
-                return StatusCode(500, new { message = "Failed to create category", error = ex.Message });
+                return StatusCode(500, new { message = "Failed to create category." });
             }
         }
 
         [HttpPut("categories/{id}")]
         public async Task<IActionResult> UpdateCategory(int id, [FromBody] UpdateCategoryModel model)
         {
+            if (id <= 0 || model == null || string.IsNullOrWhiteSpace(model.CategoryName))
+            {
+                return BadRequest(new { message = "A valid category ID and category name are required." });
+            }
+
+            model.CategoryName = model.CategoryName.Trim();
+
             try
             {
-                Console.WriteLine($"=== UpdateCategory Debug ===");
-                Console.WriteLine($"ID received: {id}");
-                Console.WriteLine($"CategoryName: {model?.CategoryName}");
-                Console.WriteLine($"Description: {model?.Description}");
-                Console.WriteLine($"ParentCategoryId: {model?.ParentCategoryId}");
-                Console.WriteLine($"IsActive: {model?.IsActive}");
-                Console.WriteLine($"ImageUrl: {model?.ImageUrl}");
-
-                if (model == null)
-                {
-                    return BadRequest(new { message = "Invalid category data" });
-                }
-
-                if (string.IsNullOrWhiteSpace(model.CategoryName))
-                {
-                    return BadRequest(new { message = "Category name is required" });
-                }
-
                 var result = await _databaseService.UpdateCategory(id, model);
-
-                if (result)
-                {
-                    return Ok(new { success = true, message = "Category updated successfully" });
-                }
-                else
-                {
-                    return NotFound(new { message = $"Category with ID {id} not found" });
-                }
+                return result
+                    ? Ok(new { success = true, message = "Category updated successfully." })
+                    : NotFound(new { message = $"Category with ID {id} was not found." });
             }
-            catch (Exception ex)
+            catch (SqlException exception)
             {
-                Console.WriteLine($"Error in UpdateCategory: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
-                return StatusCode(500, new { message = "Failed to update category", error = ex.Message });
+                return HandleCategorySqlException(exception, "update");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to update category." });
             }
         }
 
         [HttpDelete("categories/{id}")]
         public async Task<IActionResult> DeleteCategory(int id)
         {
+            if (id <= 0) return BadRequest(new { message = "A valid category ID is required." });
+
             try
             {
                 var result = await _databaseService.DeleteCategory(id);
-                return result ? Ok(new { message = "Category deleted successfully" }) : BadRequest(new { message = "Cannot delete category with active products" });
+                return result
+                    ? Ok(new { message = "Category deactivated successfully." })
+                    : NotFound(new { message = "Category not found." });
             }
-            catch (Exception ex)
+            catch (SqlException exception)
             {
-                return StatusCode(500, new { message = "Failed to delete category", error = ex.Message });
+                return HandleCategorySqlException(exception, "deactivate");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to deactivate category." });
             }
         }
 
         [HttpPut("categories/{id}/toggle-status")]
         public async Task<IActionResult> ToggleCategoryStatus(int id)
         {
+            if (id <= 0) return BadRequest(new { message = "A valid category ID is required." });
+
             try
             {
                 var result = await _databaseService.ToggleCategoryStatus(id);
-                return result ? Ok(new { message = "Category status updated" }) : NotFound();
+                return result
+                    ? Ok(new { message = "Category status updated successfully." })
+                    : NotFound(new { message = "Category not found." });
             }
-            catch (Exception ex)
+            catch (SqlException exception)
             {
-                return StatusCode(500, new { message = "Failed to update category status", error = ex.Message });
+                return HandleCategorySqlException(exception, "update status for");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to update category status." });
             }
         }
 

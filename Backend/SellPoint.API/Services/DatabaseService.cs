@@ -908,7 +908,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                 cmd.Parameters.AddWithValue("@DiscountPercent", (object)model.DiscountPercent ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ImageUrl", (object)model.ImageUrl ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@SKU", (object)model.Sku ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@IsActive", (object)model.IsActive ?? DBNull.Value);
+                cmd.Parameters.Add("@IsActive", SqlDbType.Bit).Value = (object?)model.IsActive ?? DBNull.Value;
                 await conn.OpenAsync();
                 var rowsAffected = await cmd.ExecuteScalarAsync();
                 return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
@@ -1432,7 +1432,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             using (SqlCommand cmd = new SqlCommand("sp_CreateCategory", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@CategoryName", model.CategoryName);
+                cmd.Parameters.AddWithValue("@CategoryName", model.CategoryName.Trim());
                 cmd.Parameters.AddWithValue("@Description", (object)model.Description ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ParentCategoryID", (object)model.ParentCategoryId ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ImageUrl", (object)model.ImageUrl ?? DBNull.Value);
@@ -1448,13 +1448,14 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@CategoryID", categoryId);
-                cmd.Parameters.AddWithValue("@CategoryName", model.CategoryName);
+                cmd.Parameters.AddWithValue("@CategoryName", model.CategoryName.Trim());
                 cmd.Parameters.AddWithValue("@Description", (object)model.Description ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ParentCategoryID", (object)model.ParentCategoryId ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ImageUrl", (object)model.ImageUrl ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@IsActive", model.IsActive);
+                cmd.Parameters.AddWithValue("@IsActive", (object)model.IsActive ?? DBNull.Value);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync() > 0;
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
@@ -1474,21 +1475,13 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
         public async Task<bool> ToggleCategoryStatus(int categoryId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("sp_ToggleCategoryStatus", conn))
             {
-                using (SqlCommand cmd = new SqlCommand("SELECT IsActive FROM Categories WHERE CategoryID = @CategoryID", conn))
-                {
-                    cmd.Parameters.AddWithValue("@CategoryID", categoryId);
-                    await conn.OpenAsync();
-                    var currentStatus = (bool?)await cmd.ExecuteScalarAsync();
-                    if (!currentStatus.HasValue) return false;
-
-                    using (SqlCommand updateCmd = new SqlCommand("UPDATE Categories SET IsActive = @IsActive, ModifiedDate = GETDATE() WHERE CategoryID = @CategoryID", conn))
-                    {
-                        updateCmd.Parameters.AddWithValue("@IsActive", !currentStatus.Value);
-                        updateCmd.Parameters.AddWithValue("@CategoryID", categoryId);
-                        return await updateCmd.ExecuteNonQueryAsync() > 0;
-                    }
-                }
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@CategoryID", categoryId);
+                await conn.OpenAsync();
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
