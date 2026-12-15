@@ -26,7 +26,7 @@ describe('AdminVendorsView', () => {
     render(<AdminVendorsView {...props}/>);
     fireEvent.click(screen.getByRole('button', { name: new RegExp(filter, 'i') }));
     expect(screen.getByText(name)).toBeInTheDocument();
-    expect(screen.queryByText('Pending Store') && name !== 'Pending Store').not.toBeInTheDocument();
+    if (name !== 'Pending Store') expect(screen.queryByText('Pending Store')).not.toBeInTheDocument();
   });
 
   test('opens details using only available vendor data', () => {
