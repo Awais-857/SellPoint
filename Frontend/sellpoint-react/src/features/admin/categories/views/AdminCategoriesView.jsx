@@ -162,7 +162,7 @@ export default function AdminCategoriesView({
               <Button size="sm" variant="secondary" onClick={() => toggle(category)} disabled={submitting}>
                 <Power size={14}/>{category.isActive ? 'Deactivate' : 'Activate'}
               </Button>
-              {onDelete && <Button size="sm" variant="danger" onClick={() => setDeleteTarget(category)} disabled={submitting}><Trash2 size={14}/> Delete</Button>}
+              {onDelete && <Button size="sm" variant="danger" onClick={() => setDeleteTarget(category)} disabled={submitting || Number(category.productCount || 0) > 0}><Trash2 size={14}/> Delete</Button>}
             </div></td>
           </tr>)}</tbody>
         </table>
