@@ -138,6 +138,10 @@ describe('demoAdminService', () => {
     const removed = moderateAdminReview(approved, pending.reviewId, 'Removed');
     expect(removed.reviews.find(r => r.reviewId === pending.reviewId).status).toBe('Removed');
     expect(() => moderateAdminReview(approved, pending.reviewId, 'Rejected')).toThrow(/Only pending/);
+    const rejectedWithoutReason = moderateAdminReview(state, pending.reviewId, 'Rejected');
+    expect(rejectedWithoutReason.reviews.find(r => r.reviewId === pending.reviewId)).toMatchObject({ status: 'Rejected', moderationReason: '' });
+    expect(() => moderateAdminReview(state, pending.reviewId, 'Removed')).toThrow(/Only approved or rejected/);
+    expect(() => moderateAdminReview(rejected, pending.reviewId, 'Approved')).toThrow(/Only pending/);
   });
 
   test('manages coupon records and preserves redemption history when edited', () => {

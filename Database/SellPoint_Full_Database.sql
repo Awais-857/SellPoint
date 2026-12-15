@@ -271,12 +271,15 @@ CREATE TABLE Reviews (
     OrderItemID INT NOT NULL,
     Rating INT NOT NULL, -- 1-5
     Comment NVARCHAR(MAX),
-    IsApproved BIT DEFAULT 0,
+    IsApproved BIT NOT NULL CONSTRAINT DF_Reviews_IsApproved DEFAULT 0,
+    ReviewStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_Reviews_ReviewStatus DEFAULT 'Pending',
+    ModerationReason NVARCHAR(500) NULL,
     CreatedDate DATETIME DEFAULT GETDATE(),
     CONSTRAINT FK_Reviews_Product FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
     CONSTRAINT FK_Reviews_Customer FOREIGN KEY (CustomerID) REFERENCES Users(UserID),
     CONSTRAINT FK_Reviews_OrderItem FOREIGN KEY (OrderItemID) REFERENCES OrderItems(OrderItemID),
-    CONSTRAINT CHK_Rating CHECK (Rating >= 1 AND Rating <= 5)
+    CONSTRAINT CHK_Rating CHECK (Rating >= 1 AND Rating <= 5),
+    CONSTRAINT CHK_Reviews_ReviewStatus CHECK (ReviewStatus IN ('Pending', 'Approved', 'Rejected', 'Removed'))
 );
 GO
 
@@ -321,6 +324,8 @@ GO
 -- =============================================
 -- INDEXES
 -- =============================================
+-- Enforce one review per purchased order item, including concurrent submissions.
+CREATE UNIQUE INDEX UX_Reviews_OrderItemID ON Reviews(OrderItemID);
 CREATE INDEX IX_Users_Email ON Users(Email);
 CREATE INDEX IX_Users_Username ON Users(Username);
 CREATE INDEX IX_Users_UserType ON Users(UserType);
@@ -1932,22 +1937,31 @@ CREATE PROCEDURE sp_AddReview
 AS
 BEGIN
     SET NOCOUNT ON;
-    IF NOT EXISTS (SELECT 1 FROM OrderItems oi 
-                   INNER JOIN Orders o ON oi.OrderID = o.OrderID 
-                   WHERE oi.OrderItemID = @OrderItemID AND o.CustomerID = @CustomerID AND oi.ItemStatus = 'Delivered')
+    IF @Rating < 1 OR @Rating > 5 OR (@Comment IS NOT NULL AND LEN(@Comment) > 1000)
     BEGIN
-        SELECT 0 AS Success, 'You can only review delivered products you purchased' AS Message;
+        SELECT 0 AS Success, 'Rating must be 1 to 5 and comment cannot exceed 1000 characters' AS Message;
         RETURN;
     END
 
-    IF EXISTS (SELECT 1 FROM Reviews WHERE OrderItemID = @OrderItemID)
+    IF NOT EXISTS (SELECT 1 FROM OrderItems oi
+                   INNER JOIN Orders o ON oi.OrderID = o.OrderID
+                   WHERE oi.OrderItemID = @OrderItemID
+                     AND oi.ProductID = @ProductID
+                     AND o.CustomerID = @CustomerID
+                     AND oi.ItemStatus = 'Delivered')
     BEGIN
-        SELECT 0 AS Success, 'You have already reviewed this product' AS Message;
+        SELECT 0 AS Success, 'You can only review the delivered product you purchased' AS Message;
         RETURN;
     END
 
-    INSERT INTO Reviews (ProductID, CustomerID, OrderItemID, Rating, Comment)
-    VALUES (@ProductID, @CustomerID, @OrderItemID, @Rating, @Comment);
+    IF EXISTS (SELECT 1 FROM Reviews WITH (UPDLOCK, HOLDLOCK) WHERE OrderItemID = @OrderItemID)
+    BEGIN
+        SELECT 0 AS Success, 'You have already reviewed this purchase' AS Message;
+        RETURN;
+    END
+
+    INSERT INTO Reviews (ProductID, CustomerID, OrderItemID, Rating, Comment, IsApproved, ReviewStatus)
+    VALUES (@ProductID, @CustomerID, @OrderItemID, @Rating, @Comment, 0, 'Pending');
 
     SELECT 1 AS Success, 'Review submitted successfully' AS Message, SCOPE_IDENTITY() AS ReviewID;
 END;
@@ -1959,9 +1973,13 @@ CREATE PROCEDURE sp_ApproveReview
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE Reviews SET IsApproved = 1 WHERE ReviewID = @ReviewID;
+    UPDATE Reviews
+    SET IsApproved = 1, ReviewStatus = 'Approved', ModerationReason = NULL
+    WHERE ReviewID = @ReviewID AND ReviewStatus = 'Pending';
     IF @@ROWCOUNT > 0
         SELECT 1 AS Success, 'Review approved' AS Message;
+    ELSE IF EXISTS (SELECT 1 FROM Reviews WHERE ReviewID = @ReviewID)
+        SELECT 0 AS Success, 'Only pending reviews can be approved' AS Message;
     ELSE
         SELECT 0 AS Success, 'Review not found' AS Message;
 END;
@@ -1980,7 +1998,7 @@ BEGIN
     FROM Reviews r
     INNER JOIN Users u ON r.CustomerID = u.UserID
     WHERE r.ProductID = @ProductID
-      AND (@OnlyApproved = 0 OR r.IsApproved = 1)
+      AND (@OnlyApproved = 0 OR (r.IsApproved = 1 AND r.ReviewStatus = 'Approved'))
     ORDER BY r.CreatedDate DESC;
 END;
 GO
@@ -1997,8 +2015,55 @@ BEGIN
     FROM Reviews r
     INNER JOIN Products p ON r.ProductID = p.ProductID
     INNER JOIN Users u ON r.CustomerID = u.UserID
-    WHERE r.IsApproved = 0
+    WHERE r.ReviewStatus = 'Pending'
     ORDER BY r.CreatedDate DESC;
+END;
+GO
+
+-- SP: Get Admin Reviews by Status
+CREATE PROCEDURE sp_GetAdminReviews
+    @Status NVARCHAR(20) = 'All'
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT r.ReviewID, r.ProductID, r.OrderItemID, r.Rating, r.Comment,
+           r.CreatedDate, r.ReviewStatus AS Status, r.ModerationReason,
+           p.ProductName, CONCAT(u.FirstName, ' ', u.LastName) AS CustomerName
+    FROM Reviews r
+    INNER JOIN Products p ON r.ProductID = p.ProductID
+    INNER JOIN Users u ON r.CustomerID = u.UserID
+    WHERE @Status = 'All' OR r.ReviewStatus = @Status
+    ORDER BY r.CreatedDate DESC;
+END;
+GO
+
+-- SP: Moderate a review (approve, reject or remove)
+CREATE PROCEDURE sp_ModerateReview
+    @ReviewID INT,
+    @Decision NVARCHAR(20),
+    @Reason NVARCHAR(500) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @Decision NOT IN ('Approved', 'Rejected', 'Removed')
+    BEGIN
+        SELECT 0 AS Success, 'Invalid moderation decision' AS Message;
+        RETURN;
+    END
+    UPDATE Reviews
+    SET ReviewStatus = @Decision,
+        IsApproved = CASE WHEN @Decision = 'Approved' THEN 1 ELSE 0 END,
+        ModerationReason = CASE WHEN @Decision = 'Rejected' THEN LTRIM(RTRIM(@Reason)) ELSE NULL END
+    WHERE ReviewID = @ReviewID
+      AND ((@Decision IN ('Approved', 'Rejected') AND ReviewStatus = 'Pending')
+           OR (@Decision = 'Removed' AND ReviewStatus IN ('Approved', 'Rejected')));
+
+    IF @@ROWCOUNT > 0
+        SELECT 1 AS Success, 'Review moderation updated' AS Message;
+    ELSE IF NOT EXISTS (SELECT 1 FROM Reviews WHERE ReviewID = @ReviewID)
+        SELECT 0 AS Success, 'Review not found' AS Message;
+    ELSE
+        SELECT 0 AS Success, 'This review cannot be moved to the requested status' AS Message;
 END;
 GO
 

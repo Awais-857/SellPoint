@@ -96,6 +96,15 @@ namespace SellPoint.API.Models
         public bool? IsActive { get; set; }
     }
 
+    public class ModerateReviewModel
+    {
+        [Required]
+        [RegularExpression("^(Approved|Rejected|Removed)$")]
+        public string Decision { get; set; } = string.Empty;
+
+        [StringLength(500)]
+        public string? Reason { get; set; }
+    }
     public class UpdateStatusModel
     {
         public string Status { get; set; }

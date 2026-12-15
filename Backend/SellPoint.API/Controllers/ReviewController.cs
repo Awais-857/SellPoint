@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using System.ComponentModel.DataAnnotations;
 using SellPoint.API.Services;
 using System.Security.Claims;
 
@@ -38,18 +40,29 @@ namespace SellPoint.API.Controllers
                 else
                     return BadRequest(new { message = result.Message });
             }
-            catch (Exception ex)
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
             {
-                return StatusCode(500, new { message = "Failed to add review", error = ex.Message });
+                return Conflict(new { message = "You have already reviewed this purchase." });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to add review." });
             }
         }
     }
 
     public class CreateReviewModel
     {
+        [Range(1, int.MaxValue)]
         public int ProductId { get; set; }
+
+        [Range(1, int.MaxValue)]
         public int OrderItemId { get; set; }
+
+        [Range(1, 5)]
         public int Rating { get; set; }
+
+        [StringLength(1000)]
         public string? Comment { get; set; }
     }
 }

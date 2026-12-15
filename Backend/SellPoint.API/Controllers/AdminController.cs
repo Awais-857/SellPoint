@@ -45,6 +45,52 @@ namespace SellPoint.API.Controllers
             }
         }
 
+        // GET: api/admin/reviews?status=All|Pending|Approved|Rejected|Removed
+        [HttpGet("reviews")]
+        public async Task<IActionResult> GetAdminReviews([FromQuery] string status = "All")
+        {
+            var allowedStatuses = new[] { "All", "Pending", "Approved", "Rejected", "Removed" };
+            if (!allowedStatuses.Contains(status, StringComparer.OrdinalIgnoreCase))
+                return BadRequest(new { message = "Invalid review status." });
+
+            try
+            {
+                var reviews = await _databaseService.GetAdminReviews(
+                    allowedStatuses.First(value => value.Equals(status, StringComparison.OrdinalIgnoreCase)));
+                return Ok(reviews);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to get reviews." });
+            }
+        }
+
+        // PUT: api/admin/reviews/{reviewId}/moderate
+        [HttpPut("reviews/{reviewId}/moderate")]
+        public async Task<IActionResult> ModerateReview(int reviewId, [FromBody] ModerateReviewModel model)
+        {
+            if (reviewId <= 0)
+                return BadRequest(new { message = "A valid review ID is required." });
+            if (model == null)
+                return BadRequest(new { message = "A moderation decision is required." });
+
+            try
+            {
+                var result = await _databaseService.ModerateReview(
+                    reviewId, model.Decision, model.Decision == "Rejected" ? model.Reason?.Trim() : null);
+                if (result.Success)
+                    return Ok(new { message = result.Message });
+
+                if (result.Message == "Review not found")
+                    return NotFound(new { message = result.Message });
+                return Conflict(new { message = result.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to moderate review." });
+            }
+        }
+
         // GET: api/admin/reviews/pending
 [HttpGet("reviews/pending")]
 public async Task<IActionResult> GetPendingReviews()
