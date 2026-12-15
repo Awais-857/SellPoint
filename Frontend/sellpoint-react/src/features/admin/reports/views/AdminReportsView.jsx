@@ -9,7 +9,7 @@ const dateLabel = (value, grouping) => {
   if (grouping === 'yearly') return String(value).slice(0, 4);
   const date = new Date(String(value).length === 7 ? value + '-01T00:00:00' : String(value) + 'T00:00:00');
   if (Number.isNaN(date.getTime())) return value;
-  return grouping === 'daily' ? date.toLocaleDateString() : date.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  return grouping === 'daily' ? date.toLocaleDateString() : grouping === 'weekly' ? `Week of ${date.toLocaleDateString()}` : date.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 };
 
 const statIcons = [Users, Store, Package, ShoppingCart];
