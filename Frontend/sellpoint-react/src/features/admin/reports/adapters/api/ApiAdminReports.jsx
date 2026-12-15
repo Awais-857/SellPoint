@@ -37,7 +37,7 @@ export default function ApiAdminReports() {
 
   useEffect(() => {
     if (filters.fromDate && filters.toDate && filters.fromDate > filters.toDate) {
-      setLoading(false);
+      setReportData([]); setTopProducts([]); setTopVendors([]); setLoading(false);
       return undefined;
     }
     let active = true;
@@ -63,6 +63,7 @@ export default function ApiAdminReports() {
         setDashboardStats(stats.data || {});
       } catch (err) {
         if (!active) return;
+        setReportData([]); setTopProducts([]); setTopVendors([]);
         setError(err.response?.data?.message || 'We could not load the reports. Please try again.');
       } finally {
         if (active) setLoading(false);
