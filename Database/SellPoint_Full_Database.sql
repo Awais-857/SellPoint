@@ -2134,7 +2134,13 @@ BEGIN
         THROW 51060, 'Invalid sales report grouping.', 1;
 
     SET @ToDate = ISNULL(@ToDate, CAST(GETDATE() AS DATE));
-    SET @FromDate = ISNULL(@FromDate, DATEADD(DAY, -30, @ToDate));
+    IF @FromDate IS NULL
+    BEGIN
+        IF @ReportType = 'daily' SET @FromDate = DATEADD(DAY, -30, @ToDate);
+        ELSE IF @ReportType = 'weekly' SET @FromDate = DATEADD(WEEK, -12, @ToDate);
+        ELSE IF @ReportType = 'monthly' SET @FromDate = DATEADD(MONTH, -12, @ToDate);
+        ELSE SET @FromDate = DATEADD(YEAR, -5, @ToDate);
+    END
 
     IF @FromDate > @ToDate
         THROW 51061, 'The start date must not be later than the end date.', 1;
