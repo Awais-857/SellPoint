@@ -4,15 +4,6 @@ import api from '../../../../../services/api';
 import DashboardShell from '../../../../../components/DashboardShell';
 import AdminVendorsView from '../../views/AdminVendorsView';
 
-const navigationItems = [
-  { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
-  { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
-  { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
-  { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
-  { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
-  { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
-  { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
-];
 
 export default function ApiAdminVendors() {
   const navigate = useNavigate();
@@ -48,7 +39,7 @@ export default function ApiAdminVendors() {
   const toggleStatus = vendor => runAction(() => api.put(`/admin/vendors/${vendor.userId}/toggle-status`), vendor.isActive ? 'Vendor suspended.' : 'Vendor activated.');
 
   return <div className="demo-admin-page">
-    <DashboardShell role="admin" active="vendors" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} navigationItems={navigationItems} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
+    <DashboardShell role="admin" active="vendors" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
     <section className="sp-admin-content">
       <AdminVendorsView vendors={vendors} loading={loading} error={error} message={message} actionLoading={actionLoading} onRetry={loadVendors} onApprove={approve} onReject={reject} onToggleStatus={toggleStatus}/>
     </section>

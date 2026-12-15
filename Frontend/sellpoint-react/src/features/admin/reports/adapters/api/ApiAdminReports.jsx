@@ -4,15 +4,6 @@ import api from '../../../../../services/api';
 import DashboardShell from '../../../../../components/DashboardShell';
 import AdminReportsView from '../../views/AdminReportsView';
 
-const navigationItems = [
-  { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
-  { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
-  { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
-  { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
-  { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
-  { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
-  { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
-];
 
 const localDate = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 const initialFilters = () => {
@@ -82,7 +73,7 @@ export default function ApiAdminReports() {
   ];
 
   return <div className="demo-admin-page">
-    <DashboardShell role="admin" active="reports" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} navigationItems={navigationItems} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
+    <DashboardShell role="admin" active="reports" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
     <section className="sp-admin-content">
       <AdminReportsView filters={filters} onFiltersChange={setFilters} stats={stats} reportData={reportData} topProducts={topProducts} topVendors={topVendors} loading={loading} error={error} onRetry={retry} />
     </section>
