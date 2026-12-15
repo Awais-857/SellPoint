@@ -6,7 +6,7 @@ import api from '../../../../../services/api';
 
 vi.mock('../../../../../services/api', () => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
-vi.mock('../../../../../components/DashboardShell', () => () => <div>Admin navigation</div>);
+vi.mock('../../../../../components/DashboardShell', () => ({ default: () => <div>Admin navigation</div> }));
 
 const vendor = { userId: 204, businessName: 'The Style Corner', ownerName: 'Ayesha Noor', email: 'style@example.test', approvalStatus: 'Pending', isActive: true };
 
