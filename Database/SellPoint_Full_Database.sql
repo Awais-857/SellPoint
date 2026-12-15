@@ -1954,7 +1954,7 @@ BEGIN
         RETURN;
     END
 
-    IF EXISTS (SELECT 1 FROM Reviews WHERE OrderItemID = @OrderItemID)
+    IF EXISTS (SELECT 1 FROM Reviews WITH (UPDLOCK, HOLDLOCK) WHERE OrderItemID = @OrderItemID)
     BEGIN
         SELECT 0 AS Success, 'You have already reviewed this purchase' AS Message;
         RETURN;
