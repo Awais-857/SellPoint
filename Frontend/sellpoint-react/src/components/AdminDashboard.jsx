@@ -80,15 +80,6 @@ function AdminDashboard() {
         active="dashboard"
         displayName={localStorage.getItem('username') || 'Admin'}
         accountEmail={localStorage.getItem('userEmail') || ''}
-        navigationItems={[
-          { key: 'dashboard', label: 'Overview', path: '/admin-dashboard', icon: 'layout' },
-          { key: 'vendors', label: 'Vendors', path: '/admin/vendors', icon: 'users' },
-          { key: 'categories', label: 'Categories', path: '/admin/categories', icon: 'grid' },
-          { key: 'orders', label: 'Orders', path: '/admin/orders', icon: 'orders' },
-          { key: 'disputes', label: 'Disputes', path: '/admin/disputes', icon: 'scale' },
-          { key: 'reviews', label: 'Reviews', path: '/admin/reviews', icon: 'star' },
-          { key: 'reports', label: 'Reports', path: '/admin/reports', icon: 'chart' }
-        ]}
         onSignOut={signOut}
       />}
     />
