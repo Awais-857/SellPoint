@@ -1620,8 +1620,8 @@ public async Task<List<AdminOrderListItem>> GetAllOrders(string? status = null, 
                 orders.Add(new AdminOrderListItem
                 {
                     OrderId = reader.GetInt32(reader.GetOrdinal("OrderID")),
-                    CustomerId = reader.GetInt32(reader.GetOrdinal("CustomerID")),
-                    CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
+                    CustomerId = reader.IsDBNull(reader.GetOrdinal("CustomerID")) ? null : reader.GetInt32(reader.GetOrdinal("CustomerID")),
+                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
                     OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
                     OrderStatus = reader.GetString(reader.GetOrdinal("OrderStatus")),
                     PaymentStatus = reader.GetString(reader.GetOrdinal("PaymentStatus")),
@@ -1962,6 +1962,7 @@ public async Task<List<DisputeListItem>> GetAllDisputes(string? status = null)
                     Status = reader.GetString(reader.GetOrdinal("Status")),
                     CreatedDate = reader.GetDateTime(reader.GetOrdinal("CreatedDate")),
                     AdminNotes = reader.IsDBNull(reader.GetOrdinal("AdminNotes")) ? null : reader.GetString(reader.GetOrdinal("AdminNotes")),
+                    ResolutionAction = reader.IsDBNull(reader.GetOrdinal("ResolutionAction")) ? null : reader.GetString(reader.GetOrdinal("ResolutionAction")),
                     ResolvedDate = reader.IsDBNull(reader.GetOrdinal("ResolvedDate")) ? null : reader.GetDateTime(reader.GetOrdinal("ResolvedDate"))
                 });
             }
@@ -1980,8 +1981,8 @@ public async Task<bool> ResolveDispute(int disputeId, ResolveDisputeModel model)
         cmd.Parameters.AddWithValue("@AdminNotes", model.AdminNotes);
         cmd.Parameters.AddWithValue("@Action", model.Action);
         await conn.OpenAsync();
-        int rows = await cmd.ExecuteNonQueryAsync();
-        return rows > 0;
+        var result = await cmd.ExecuteScalarAsync();
+        return result != null && result != DBNull.Value && Convert.ToInt32(result) == 1;
     }
 }
 
