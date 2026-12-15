@@ -188,7 +188,7 @@ export function DemoAdminCategories() {
         </select>
       </label>
       <label>Image URL
-        <input type="url" maxLength="255" value={form.imageUrl} onChange={event => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://example.com/category.jpg" />
+        <input type="text" maxLength="255" value={form.imageUrl} onChange={event => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://example.com/category.jpg" />
       </label>
       <div className="demo-admin-form-actions">
         <button className="demo-admin-primary" type="submit">Save category</button>
