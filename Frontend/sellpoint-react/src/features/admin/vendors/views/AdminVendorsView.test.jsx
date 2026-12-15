@@ -60,8 +60,20 @@ describe('AdminVendorsView', () => {
   test('calls suspend and activate actions for approved vendors', async () => {
     render(<AdminVendorsView {...props}/>);
     fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+    expect(screen.getByRole('heading', { name: 'Suspend vendor' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(props.onToggleStatus).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole('button', { name: 'Activate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(props.onToggleStatus).toHaveBeenCalledTimes(2));
+  });
+
+  test('keeps the Demo rejected-vendor re-approval action available when supplied', async () => {
+    const onReapproveRejected = vi.fn().mockResolvedValue();
+    render(<AdminVendorsView {...props} onReapproveRejected={onReapproveRejected}/>);
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm approval' }));
+    await waitFor(() => expect(onReapproveRejected).toHaveBeenCalledWith(vendors[3]));
   });
 
   test('shows loading, empty and retry states', () => {
