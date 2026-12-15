@@ -46,8 +46,14 @@ describe('VendorProductsView', () => {
   });
 
   it('keeps the product form and stock editor mutually exclusive above the product list', () => {
-    render(<VendorProductsView products={[product]} categories={categories} mode="demo"
-      onSave={vi.fn()} onManageStock={vi.fn()} onCloseStock={vi.fn()}/>);
+    const Harness = () => {
+      const [stockProductId, setStockProductId] = React.useState(null);
+      return <VendorProductsView products={[product]} categories={categories} mode="demo"
+        stockProductId={stockProductId} stockDraft={{ 11: '2' }}
+        onSave={vi.fn()} onManageStock={item => setStockProductId(item.productId)}
+        onCloseStock={() => setStockProductId(null)} onStockDraftChange={vi.fn()}/>;
+    };
+    render(<Harness/>);
 
     fireEvent.click(screen.getByRole('button', { name: /^edit$/i }));
     expect(screen.getByRole('heading', { name: 'Edit product' })).toBeTruthy();
