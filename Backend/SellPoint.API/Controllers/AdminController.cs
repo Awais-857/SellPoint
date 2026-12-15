@@ -541,7 +541,6 @@ public async Task<IActionResult> ResolveDispute(int disputeId, [FromBody] Resolv
         return StatusCode(500, new { message = "Failed to save the dispute decision." });
     }
 }
-    }
         private IActionResult? ValidateReportDateRange(string? fromDate, string? toDate)
         {
             var validFrom = string.IsNullOrWhiteSpace(fromDate) ||
@@ -561,5 +560,5 @@ public async Task<IActionResult> ResolveDispute(int disputeId, [FromBody] Resolv
 
             return null;
         }
-
+    }
 }
