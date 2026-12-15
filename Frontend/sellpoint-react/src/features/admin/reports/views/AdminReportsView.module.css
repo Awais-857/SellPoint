@@ -58,19 +58,19 @@
     box-shadow: none;
   }
 
-  .statCard,
-  .chartCard,
-  .panel {
-    break-inside: auto;
-    page-break-inside: auto;
-  }
-
+  /* Let sections flow naturally instead of reserving fixed pages. */
   .statCard,
   .chartCard,
   .sectionHeading,
-  .rankingList li {
+  .rankingList li,
+  .table tr {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .sectionHeading {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   .chart {
@@ -91,8 +91,40 @@
     print-color-adjust: exact;
   }
 
+  .rankings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .rankings .panel {
+    min-width: 0;
+    margin-bottom: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .tableWrap { overflow: visible; }
-  .table { width: 100%; min-width: 0; }
+  .table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tfoot {
+    display: table-row-group;
+  }
+
+  .table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .table th,
   .table td {
     padding: 6px;
@@ -104,26 +136,5 @@
     background: #f1f5f9 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-  }
-
-  /* Keep the report overview, rankings and detailed table on separate pages. */
-  .rankings {
-    break-before: page;
-    page-break-before: always;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .rankings .panel {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    margin-bottom: 0;
-  }
-
-  .page > .panel:last-child {
-    break-before: page;
-    page-break-before: always;
   }
 }
