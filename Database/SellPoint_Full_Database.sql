@@ -270,7 +270,7 @@ CREATE TABLE Reviews (
     CustomerID INT NOT NULL,
     OrderItemID INT NOT NULL,
     Rating INT NOT NULL, -- 1-5
-    Comment NVARCHAR(1000),
+    Comment NVARCHAR(MAX),
     IsApproved BIT NOT NULL CONSTRAINT DF_Reviews_IsApproved DEFAULT 0,
     ReviewStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_Reviews_ReviewStatus DEFAULT 'Pending',
     ModerationReason NVARCHAR(500) NULL,
