@@ -22,7 +22,7 @@ import ApiStoreDetail from '../../features/stores/adapters/api/ApiStoreDetail';
 import ApiVendorProducts from '../../features/vendor/products/adapters/api/ApiVendorProducts';
 import ApiVendorOrders from '../../features/vendor/orders/adapters/api/ApiVendorOrders';
 import ApiVendorRevenue from '../../features/vendor/revenue/adapters/api/ApiVendorRevenue';
-import AdminVendors from '../../components/AdminVendors';
+import ApiAdminVendors from '../../features/admin/vendors/adapters/api/ApiAdminVendors';
 import AdminCategories from '../../components/AdminCategories';
 import AdminReports from '../../components/AdminReports';
 import AdminOrders from '../../components/AdminOrders';
@@ -65,7 +65,7 @@ export default function ApiRoutes() {
         <Route path="/vendor/products" element={<ProtectedRoute allowedRoles={['Vendor']}><ApiVendorProducts /></ProtectedRoute>} />
         <Route path="/vendor/orders" element={<ProtectedRoute allowedRoles={['Vendor']}><ApiVendorOrders /></ProtectedRoute>} />
         <Route path="/vendor/revenue" element={<ProtectedRoute allowedRoles={['Vendor']}><ApiVendorRevenue /></ProtectedRoute>} />
-        <Route path="/admin/vendors" element={<ProtectedRoute allowedRoles={['Admin']}><AdminVendors /></ProtectedRoute>} />
+        <Route path="/admin/vendors" element={<ProtectedRoute allowedRoles={['Admin']}><ApiAdminVendors /></ProtectedRoute>} />
         <Route path="/admin/categories" element={<ProtectedRoute allowedRoles={['Admin']}><AdminCategories /></ProtectedRoute>} />
         <Route path="/admin/reports" element={<ProtectedRoute allowedRoles={['Admin']}><AdminReports /></ProtectedRoute>} />
         <Route path="/admin/orders" element={<ProtectedRoute allowedRoles={['Admin']}><AdminOrders /></ProtectedRoute>} />
