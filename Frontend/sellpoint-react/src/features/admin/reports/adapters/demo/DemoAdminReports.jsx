@@ -8,7 +8,7 @@ export default function DemoAdminReports() {
   const { demoState } = useDemo();
   const dateBounds = useMemo(() => {
     const dates = (demoState.orders || []).map(order => String(order.orderDate || '').slice(0, 10))
-      .filter(value => /^\\d{4}-\\d{2}-\\d{2}$/.test(value)).sort();
+      .filter(value => /^\d{4}-\\d{2}-\\d{2}$/.test(value)).sort();
     return { from: dates[0] || '2026-01-01', to: dates[dates.length - 1] || '2026-12-31' };
   }, [demoState.orders]);
   const [filters, setFilters] = useState(() => ({ grouping: 'monthly', fromDate: dateBounds.from, toDate: dateBounds.to }));
