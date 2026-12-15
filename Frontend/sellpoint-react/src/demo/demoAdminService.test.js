@@ -136,17 +136,15 @@ describe('demoAdminService', () => {
 
   test('simulates dispute refunds and synchronises order payment status', () => {
     const order = state.orders.find(item => item.orderId === 5002);
-    const payment = state.payments.find(item => item.orderId === 5002);
-    const prepared = {
+        const prepared = {
       ...state,
       orders: state.orders.map(item => item.orderId === 5002 ? { ...item, paymentStatus: 'Paid' } : item),
       payments: state.payments.map(item => item.orderId === 5002 ? { ...item, status: 'Paid', paidAt: order.orderDate } : item)
     };
     const refunded = updateAdminDispute(prepared, 9001, 'Refund', 'Simulated refund approved.');
     expect(refunded.disputes.find(item => item.disputeId === 9001)).toMatchObject({ status: 'Resolved', resolutionAction: 'Refund' });
-    expect(refunded.payments.find(item => item.orderId === 5007).status).toBe('Refunded');
-    expect(refunded.orders.find(item => item.orderId === 5007).paymentStatus).toBe('Refunded');
-    expect(payment).toBeDefined();
+    expect(refunded.payments.find(item => item.orderId === 5002).status).toBe('Refunded');
+    expect(refunded.orders.find(item => item.orderId === 5002).paymentStatus).toBe('Refunded');
   });
 
   test('approves, rejects and removes reviews from public display', () => {
