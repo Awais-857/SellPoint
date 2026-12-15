@@ -727,10 +727,10 @@ END;
 GO
 
 -- =============================================
--- STORED PROCEDURES - CATEGORIES (UPDATED)
+-- STORED PROCEDURES - CATEGORIES
 -- =============================================
 
--- SP: Create Category (UPDATED - includes all columns)
+-- SP: Create Category
 CREATE PROCEDURE sp_CreateCategory
     @CategoryName NVARCHAR(100),
     @Description NVARCHAR(500) = NULL,
@@ -739,32 +739,105 @@ CREATE PROCEDURE sp_CreateCategory
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO Categories (CategoryName, Description, ParentCategoryID, ImageUrl, IsActive, CreatedDate, ModifiedDate)
-    VALUES (@CategoryName, @Description, @ParentCategoryID, @ImageUrl, 1, GETDATE(), GETDATE());
-    SELECT SCOPE_IDENTITY() AS CategoryID;
+
+    IF @ParentCategoryID IS NOT NULL
+       AND NOT EXISTS (
+            SELECT 1 FROM Categories
+            WHERE CategoryID = @ParentCategoryID AND IsActive = 1
+       )
+    BEGIN
+        THROW 51001, 'Parent category must exist and be active.', 1;
+    END;
+
+    INSERT INTO Categories
+        (CategoryName, Description, ParentCategoryID, ImageUrl, IsActive, CreatedDate, ModifiedDate)
+    VALUES
+        (@CategoryName, @Description, @ParentCategoryID, @ImageUrl, 1, GETDATE(), GETDATE());
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS CategoryID;
 END;
 GO
 
--- SP: Update Category (UPDATED)
+-- SP: Update Category
+-- A NULL @IsActive preserves the current status when editing category details.
 CREATE PROCEDURE sp_UpdateCategory
     @CategoryID INT,
     @CategoryName NVARCHAR(100),
     @Description NVARCHAR(500) = NULL,
     @ParentCategoryID INT = NULL,
     @ImageUrl NVARCHAR(255) = NULL,
-    @IsActive BIT = 1
+    @IsActive BIT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE Categories 
-    SET CategoryName = @CategoryName, 
-        Description = @Description, 
+
+    IF NOT EXISTS (SELECT 1 FROM Categories WHERE CategoryID = @CategoryID)
+    BEGIN
+        THROW 51004, 'Category not found.', 1;
+    END;
+
+    IF @ParentCategoryID IS NOT NULL
+    BEGIN
+        IF @ParentCategoryID = @CategoryID
+        BEGIN
+            THROW 51003, 'A category cannot be its own parent or one of its descendants.', 1;
+        END;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM Categories
+            WHERE CategoryID = @ParentCategoryID AND IsActive = 1
+        )
+        BEGIN
+            THROW 51001, 'Parent category must exist and be active.', 1;
+        END;
+
+        DECLARE @IsDescendant BIT = 0;
+
+        ;WITH Descendants AS
+        (
+            SELECT CategoryID
+            FROM Categories
+            WHERE ParentCategoryID = @CategoryID
+
+            UNION ALL
+
+            SELECT child.CategoryID
+            FROM Categories child
+            INNER JOIN Descendants parent ON child.ParentCategoryID = parent.CategoryID
+        )
+        SELECT @IsDescendant = 1
+        FROM Descendants
+        WHERE CategoryID = @ParentCategoryID
+        OPTION (MAXRECURSION 32767);
+
+        IF @IsDescendant = 1
+        BEGIN
+            THROW 51003, 'A category cannot be its own parent or one of its descendants.', 1;
+        END;
+    END;
+
+    IF @IsActive = 0
+    BEGIN
+        IF EXISTS (SELECT 1 FROM Products WHERE CategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51002, 'A category with active products cannot be deactivated.', 1;
+        END;
+
+        IF EXISTS (SELECT 1 FROM Categories WHERE ParentCategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51005, 'A category with active subcategories cannot be deactivated.', 1;
+        END;
+    END;
+
+    UPDATE Categories
+    SET CategoryName = @CategoryName,
+        Description = @Description,
         ParentCategoryID = @ParentCategoryID,
-        ImageUrl = @ImageUrl, 
-        IsActive = @IsActive, 
+        ImageUrl = @ImageUrl,
+        IsActive = COALESCE(@IsActive, IsActive),
         ModifiedDate = GETDATE()
     WHERE CategoryID = @CategoryID;
-    
+
     SELECT @@ROWCOUNT AS RowsAffected;
 END;
 GO
@@ -775,31 +848,109 @@ CREATE PROCEDURE sp_DeleteCategory
 AS
 BEGIN
     SET NOCOUNT ON;
-    -- Check if category has products
-    IF EXISTS (SELECT 1 FROM Products WHERE CategoryID = @CategoryID AND IsActive = 1)
-    BEGIN
-        SELECT 0 AS Success, 'Cannot delete category with active products' AS Message;
-        RETURN;
-    END
-    UPDATE Categories SET IsActive = 0, ModifiedDate = GETDATE() WHERE CategoryID = @CategoryID;
-    SELECT 1 AS Success, 'Category deleted successfully' AS Message;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM Categories WITH (UPDLOCK, HOLDLOCK)
+            WHERE CategoryID = @CategoryID
+        )
+        BEGIN
+            THROW 51004, 'Category not found.', 1;
+        END;
+
+        IF EXISTS (SELECT 1 FROM Products WHERE CategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51002, 'A category with active products cannot be deactivated.', 1;
+        END;
+
+        IF EXISTS (SELECT 1 FROM Categories WHERE ParentCategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51005, 'A category with active subcategories cannot be deactivated.', 1;
+        END;
+
+        UPDATE Categories
+        SET IsActive = 0, ModifiedDate = GETDATE()
+        WHERE CategoryID = @CategoryID;
+
+        DECLARE @RowsAffected INT = @@ROWCOUNT;
+        COMMIT TRANSACTION;
+        SELECT @RowsAffected AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
 END;
 GO
 
--- SP: Get All Categories (UPDATED - includes ProductCount)
+-- SP: Toggle Category Status
+-- Deactivation is blocked while the category has active products or active subcategories.
+CREATE PROCEDURE sp_ToggleCategoryStatus
+    @CategoryID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentIsActive BIT;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @CurrentIsActive = IsActive
+        FROM Categories WITH (UPDLOCK, HOLDLOCK)
+        WHERE CategoryID = @CategoryID;
+
+        IF @CurrentIsActive IS NULL
+        BEGIN
+            THROW 51004, 'Category not found.', 1;
+        END;
+
+        IF @CurrentIsActive = 1
+        BEGIN
+            IF EXISTS (SELECT 1 FROM Products WHERE CategoryID = @CategoryID AND IsActive = 1)
+            BEGIN
+                THROW 51002, 'A category with active products cannot be deactivated.', 1;
+            END;
+
+            IF EXISTS (SELECT 1 FROM Categories WHERE ParentCategoryID = @CategoryID AND IsActive = 1)
+            BEGIN
+                THROW 51005, 'A category with active subcategories cannot be deactivated.', 1;
+            END;
+        END;
+
+        UPDATE Categories
+        SET IsActive = CASE WHEN @CurrentIsActive = 1 THEN 0 ELSE 1 END,
+            ModifiedDate = GETDATE()
+        WHERE CategoryID = @CategoryID;
+
+        DECLARE @RowsAffected INT = @@ROWCOUNT;
+        COMMIT TRANSACTION;
+        SELECT @RowsAffected AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
+GO
+
+-- SP: Get All Categories
 CREATE PROCEDURE sp_GetCategories
     @ParentCategoryID INT = NULL,
     @IncludeInactive BIT = 0
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT 
-        c.CategoryID, 
-        c.CategoryName, 
-        c.Description, 
-        c.ParentCategoryID, 
-        c.ImageUrl, 
-        c.IsActive, 
+
+    SELECT
+        c.CategoryID,
+        c.CategoryName,
+        c.Description,
+        c.ParentCategoryID,
+        c.ImageUrl,
+        c.IsActive,
         c.CreatedDate,
         (SELECT COUNT(*) FROM Products p WHERE p.CategoryID = c.CategoryID AND p.IsActive = 1) AS ProductCount
     FROM Categories c
@@ -809,19 +960,20 @@ BEGIN
 END;
 GO
 
--- SP: Get Category By ID (UPDATED - includes ProductCount)
+-- SP: Get Category By ID
 CREATE PROCEDURE sp_GetCategoryById
     @CategoryID INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT 
-        c.CategoryID, 
-        c.CategoryName, 
-        c.Description, 
-        c.ParentCategoryID, 
-        c.ImageUrl, 
-        c.IsActive, 
+
+    SELECT
+        c.CategoryID,
+        c.CategoryName,
+        c.Description,
+        c.ParentCategoryID,
+        c.ImageUrl,
+        c.IsActive,
         c.CreatedDate,
         (SELECT COUNT(*) FROM Products p WHERE p.CategoryID = c.CategoryID AND p.IsActive = 1) AS ProductCount
     FROM Categories c
@@ -829,7 +981,6 @@ BEGIN
 END;
 GO
 
--- =============================================
 -- STORED PROCEDURES - PRODUCTS
 -- =============================================
 
