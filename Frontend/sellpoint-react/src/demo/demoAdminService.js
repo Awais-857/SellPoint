@@ -276,7 +276,7 @@ export const getAdminReport = (state, fromDate, toDate, grouping = 'monthly') =>
   const groups = {};
   orders.forEach(order => {
     const date = String(order.orderDate || '').slice(0, 10);
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
+    if (!/^\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
     const key = grouping === 'daily'
       ? date
       : grouping === 'yearly'
