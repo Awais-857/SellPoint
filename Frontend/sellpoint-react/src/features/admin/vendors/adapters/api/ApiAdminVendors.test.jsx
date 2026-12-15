@@ -59,7 +59,7 @@ describe('ApiAdminVendors', () => {
     api.post.mockRejectedValueOnce({ response: { data: { message: 'Rejection was not saved' } } });
     render(<ApiAdminVendors/>);
     await screen.findByText('The Style Corner');
-    fireEvent.click(screen.getByRole('button', { name: /reject/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
     fireEvent.change(screen.getByLabelText('Rejection reason'), { target: { value: 'Incomplete paperwork' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
     expect((await screen.findByText('Rejection was not saved')).textContent).toContain('Rejection was not saved');
