@@ -19,7 +19,6 @@ export default function ApiAdminVendors() {
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [actionError, setActionError] = useState('');
   const [message, setMessage] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -38,10 +37,9 @@ export default function ApiAdminVendors() {
 
   const runAction = async (action, successMessage) => {
     setActionLoading(true);
-    setActionError('');
     setMessage('');
     try { await action(); setMessage(successMessage); await loadVendors(); }
-    catch (err) { setActionError(err.response?.data?.message || 'The vendor action could not be completed. Please try again.'); throw err; }
+    catch (err) { throw err; }
     finally { setActionLoading(false); }
   };
 
@@ -52,7 +50,7 @@ export default function ApiAdminVendors() {
   return <div className="demo-admin-page">
     <DashboardShell role="admin" active="vendors" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} navigationItems={navigationItems} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
     <section className="sp-admin-content">
-      <AdminVendorsView vendors={vendors} loading={loading} error={error} actionError={actionError} message={message} actionLoading={actionLoading} onRetry={loadVendors} onApprove={approve} onReject={reject} onToggleStatus={toggleStatus}/>
+      <AdminVendorsView vendors={vendors} loading={loading} error={error} message={message} actionLoading={actionLoading} onRetry={loadVendors} onApprove={approve} onReject={reject} onToggleStatus={toggleStatus}/>
     </section>
   </div>;
 }
