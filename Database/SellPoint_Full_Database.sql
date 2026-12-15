@@ -858,16 +858,24 @@ BEGIN
         WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
           AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
     )
-        ;THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
 
     IF NOT EXISTS (SELECT 1 FROM Categories WHERE CategoryID = @CategoryID AND IsActive = 1)
-        ;THROW 51002, 'Choose an active product category.', 1;
+        BEGIN
+            THROW 51002, 'Choose an active product category.', 1;
+        END
 
     IF @ProductName IS NULL OR @ProductName = ''
-        ;THROW 51003, 'Product name is required.', 1;
+        BEGIN
+            THROW 51003, 'Product name is required.', 1;
+        END
 
     IF @Price <= 0 OR @StockQuantity < 0 OR @DiscountPercent < 0 OR @DiscountPercent > 90
-        ;THROW 51004, 'Enter a valid price, stock quantity, and discount (0-90%).', 1;
+        BEGIN
+            THROW 51004, 'Enter a valid price, stock quantity, and discount (0-90%).', 1;
+        END
 
     BEGIN TRY
         BEGIN TRANSACTION;
@@ -912,19 +920,27 @@ BEGIN
         WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
           AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
     )
-        ;THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
 
     IF @CategoryID IS NOT NULL
        AND NOT EXISTS (SELECT 1 FROM Categories WHERE CategoryID = @CategoryID AND IsActive = 1)
-        ;THROW 51002, 'Choose an active product category.', 1;
+        BEGIN
+            THROW 51002, 'Choose an active product category.', 1;
+        END
 
     IF @ProductName IS NOT NULL AND LTRIM(RTRIM(@ProductName)) = ''
-        ;THROW 51003, 'Product name cannot be empty.', 1;
+        BEGIN
+            THROW 51003, 'Product name cannot be empty.', 1;
+        END
 
     IF (@Price IS NOT NULL AND @Price <= 0)
        OR (@StockQuantity IS NOT NULL AND @StockQuantity < 0)
        OR (@DiscountPercent IS NOT NULL AND (@DiscountPercent < 0 OR @DiscountPercent > 90))
-        ;THROW 51004, 'Enter a valid price, stock quantity, and discount (0-90%).', 1;
+        BEGIN
+            THROW 51004, 'Enter a valid price, stock quantity, and discount (0-90%).', 1;
+        END
 
     UPDATE Products
     SET CategoryID = ISNULL(@CategoryID, CategoryID),
@@ -958,7 +974,9 @@ BEGIN
         WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
           AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
     )
-        ;THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
 
     UPDATE Products
     SET IsActive = 0, ModifiedDate = GETDATE()
@@ -983,7 +1001,9 @@ BEGIN
         WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
           AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
     )
-        ;THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
 
     UPDATE Products
     SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END,
