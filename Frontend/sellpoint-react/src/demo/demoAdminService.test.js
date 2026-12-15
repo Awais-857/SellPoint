@@ -223,7 +223,7 @@ describe('demoAdminService', () => {
   });
 
   test('does not allow cancellation after an order has shipped or been delivered', () => {
-    expect(() => updateAdminOrderStatus(state, 5001, 'Cancelled')).toThrow(/pending or processing/);
+    expect(() => updateAdminOrderStatus(state, 5001, 'Cancelled')).toThrow(/orders can be cancelled/);
   });
 
   test('includes stored order tax in admin report totals', () => {
