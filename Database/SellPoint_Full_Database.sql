@@ -2150,7 +2150,7 @@ BEGIN
             o.TaxAmount,
             CASE
                 WHEN @ReportType = 'daily' THEN CAST(o.OrderDate AS DATE)
-                WHEN @ReportType = 'weekly' THEN CAST(DATEADD(WEEK, DATEDIFF(WEEK, 0, o.OrderDate), 0) AS DATE)
+                WHEN @ReportType = 'weekly' THEN DATEADD(DAY, -(DATEDIFF(DAY, 0, CAST(o.OrderDate AS DATE)) % 7), CAST(o.OrderDate AS DATE))
                 WHEN @ReportType = 'monthly' THEN DATEFROMPARTS(YEAR(o.OrderDate), MONTH(o.OrderDate), 1)
                 WHEN @ReportType = 'yearly' THEN DATEFROMPARTS(YEAR(o.OrderDate), 1, 1)
             END AS PeriodDate
