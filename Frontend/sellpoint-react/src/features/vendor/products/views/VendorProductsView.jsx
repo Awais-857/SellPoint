@@ -27,8 +27,10 @@ export default function VendorProductsView({
       .some(value => String(value || '').toLowerCase().includes(term)));
   }, [products, search]);
 
-  const openAdd = () => { setEditingProduct(null); setForm(emptyForm); setFormError(''); setFormOpen(true); };
+  const closeProductForm = () => { setFormOpen(false); setEditingProduct(null); setFormError(''); };
+  const openAdd = () => { onCloseStock?.(); setEditingProduct(null); setForm(emptyForm); setFormError(''); setFormOpen(true); };
   const openEdit = product => {
+    onCloseStock?.();
     setEditingProduct(product);
     setForm({
       productName: product.productName || '',
@@ -72,7 +74,7 @@ export default function VendorProductsView({
       {!vendorEligible && <Alert tone="warning" className={styles.notice}>Product management is unavailable until your vendor account is approved and active.</Alert>}
       {error && <Alert tone="danger" className={styles.error} role="alert"><span>{error}</span>{onRetry && <button type="button" onClick={onRetry}>Retry</button>}</Alert>}
       {formOpen && <section className={styles.formPanel} aria-labelledby="product-form-title">
-        <div className={styles.panelHeading}><div><h2 id="product-form-title">{editingProduct ? 'Edit product' : 'Add a product'}</h2><p>Fields marked with * are required.</p></div><button type="button" className={styles.iconButton} onClick={() => setFormOpen(false)} aria-label="Close form"><X size={19}/></button></div>
+        <div className={styles.panelHeading}><div><h2 id="product-form-title">{editingProduct ? 'Edit product' : 'Add a product'}</h2><p>Fields marked with * are required.</p></div><button type="button" className={styles.iconButton} onClick={closeProductForm} aria-label="Close form"><X size={19}/></button></div>
         {demo && !editingProduct && <p className={styles.reviewNote}>New product submissions are saved as Pending and remain hidden from customers until an admin approves them.</p>}
         {formError && <Alert tone="danger" role="alert">{formError}</Alert>}
         <form onSubmit={submit}>
@@ -86,7 +88,7 @@ export default function VendorProductsView({
             <label className={styles.wide}>Image URL<input type="url" maxLength="500" value={form.imageUrl} onChange={e => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://example.com/product.jpg"/></label>
             <label className={styles.wide}>Description<textarea rows="4" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}/></label>
           </div>
-          <div className={styles.formActions}><Button type="submit" disabled={submitting || saving || !categories.length}>{submitting || saving ? 'Saving…' : 'Save product'}</Button><Button variant="secondary" onClick={() => setFormOpen(false)}>Cancel</Button></div>
+          <div className={styles.formActions}><Button type="submit" disabled={submitting || saving || !categories.length}>{submitting || saving ? 'Saving…' : 'Save product'}</Button><Button variant="secondary" onClick={closeProductForm}>Cancel</Button></div>
         </form>
       </section>}
       <section className={styles.listPanel} aria-label="Your products">
@@ -104,7 +106,7 @@ export default function VendorProductsView({
                 <td className={styles.price}>{money(product.price)}{Number(product.discountPercent) > 0 && <small>{product.discountPercent}% discount</small>}</td>
                 <td>{Number(product.stockQuantity) || 0}{Number(product.stockQuantity) <= 5 && <small className={styles.stockWarning}>{Number(product.stockQuantity) === 0 ? 'Out of stock' : 'Low stock'}</small>}{demo && product.variants?.length > 0 && <small>{product.variants.length} options</small>}</td>
                 <td><span className={`${styles.status} ${styles[String(statusLabel).toLowerCase()] || ''}`}>{statusLabel}</span>{demo && <small className={styles.statusNote}>{isApproved ? (product.isActive ? 'Public listing active' : 'Paused by vendor') : product.moderationReason || 'Awaiting admin review'}</small>}</td>
-                <td><div className={styles.actions}><button type="button" onClick={() => openEdit(product)} disabled={!vendorEligible}><Pencil size={15}/> Edit</button>{demo && product.variants?.length > 0 && isApproved && <button type="button" onClick={() => onManageStock(product)}><Boxes size={15}/> Stock</button>}{(!demo || isApproved) && <button type="button" onClick={() => onToggle(product)} disabled={!vendorEligible}><Power size={15}/> {product.isActive ? 'Pause' : 'Activate'}</button>}<button type="button" className={styles.danger} onClick={() => { if (window.confirm(demo ? 'Remove this product from your demo store?' : 'Deactivate this product?')) onDelete(product); }} disabled={!vendorEligible}><Trash2 size={15}/> {demo ? 'Delete' : 'Deactivate'}</button></div></td>
+                <td><div className={styles.actions}><button type="button" onClick={() => openEdit(product)} disabled={!vendorEligible}><Pencil size={15}/> Edit</button>{demo && product.variants?.length > 0 && isApproved && <button type="button" onClick={() => { closeProductForm(); onManageStock(product); }}><Boxes size={15}/> Stock</button>}{(!demo || isApproved) && <button type="button" onClick={() => onToggle(product)} disabled={!vendorEligible}><Power size={15}/> {product.isActive ? 'Pause' : 'Activate'}</button>}<button type="button" className={styles.danger} onClick={() => { if (window.confirm(demo ? 'Remove this product from your demo store?' : 'Deactivate this product?')) onDelete(product); }} disabled={!vendorEligible}><Trash2 size={15}/> {demo ? 'Delete' : 'Deactivate'}</button></div></td>
               </tr>;
             })}
           </tbody></table></div>}
