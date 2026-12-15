@@ -22,7 +22,7 @@ describe('ApiAdminVendors', () => {
   test('posts approval with the existing API contract and refreshes the list', async () => {
     render(<ApiAdminVendors/>);
     await screen.findByText('The Style Corner');
-    fireEvent.click(screen.getByRole('button', { name: /approve/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm approval' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admin/vendors/approve', { userId: 204, status: 'Approved' }));
     await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
@@ -31,7 +31,7 @@ describe('ApiAdminVendors', () => {
   test('posts rejection reason using the existing API contract and refreshes', async () => {
     render(<ApiAdminVendors/>);
     await screen.findByText('The Style Corner');
-    fireEvent.click(screen.getByRole('button', { name: /reject/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
     fireEvent.change(screen.getByLabelText('Rejection reason'), { target: { value: 'Incomplete paperwork' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admin/vendors/reject', { userId: 204, status: 'Rejected', rejectionReason: 'Incomplete paperwork' }));
