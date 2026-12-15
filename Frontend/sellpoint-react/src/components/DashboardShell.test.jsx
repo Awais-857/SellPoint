@@ -18,7 +18,7 @@ function renderShell(props) {
 describe('DashboardShell Admin navigation', () => {
   it('shows only supported API Admin destinations outside Demo Mode', () => {
     renderShell();
-    const navigation = within(screen.getByRole('navigation', { name: 'Admin navigation' }));
+    const navigation = within(screen.getByRole('complementary', { name: 'Admin navigation' }));
     expect(navigation.getByRole('button', { name: 'Overview' })).toBeTruthy();
     expect(navigation.getByRole('button', { name: 'Vendors' })).toBeTruthy();
     expect(navigation.getByRole('button', { name: 'Categories' })).toBeTruthy();
@@ -48,7 +48,7 @@ describe('DashboardShell Admin navigation', () => {
         </ThemeProvider>
       </MemoryRouter>
     );
-    const navigation = within(screen.getByRole('navigation', { name: 'Vendor navigation' }));
+    const navigation = within(screen.getByRole('complementary', { name: 'Vendor navigation' }));
     for (const label of ['Overview', 'Products', 'Store profile', 'Orders', 'Reviews', 'Returns', 'Revenue']) {
       expect(navigation.getByRole('button', { name: label })).toBeTruthy();
     }
