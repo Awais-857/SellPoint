@@ -39,19 +39,67 @@ describe('demoAdminService', () => {
     expect(() => moderateAdminProduct(approved, pending.productId, 'Rejected', 'Duplicate')).toThrow(/Only pending/);
   });
 
-  test('creates, edits and validates categories', () => {
-    const added = saveAdminCategory(state, { categoryName: 'Garden', description: 'Outdoor goods' });
+  test('creates, edits and validates categories with parent and image fields', () => {
+    const added = saveAdminCategory(state, {
+      categoryName: 'Garden',
+      description: 'Outdoor goods',
+      parentCategoryId: 1,
+      imageUrl: 'https://example.demo/garden.jpg'
+    });
     expect(added.categories).toHaveLength(9);
-    expect(added.categories[8].categoryName).toBe('Garden');
+    expect(added.categories[8]).toMatchObject({
+      categoryName: 'Garden',
+      parentCategoryId: 1,
+      imageUrl: 'https://example.demo/garden.jpg',
+      isActive: true
+    });
     expect(() => saveAdminCategory(state, { categoryName: 'electronics' })).toThrow(/already exists/);
-    const edited = saveAdminCategory(added, { categoryName: 'Garden & Patio', description: 'Outdoor goods' }, added.categories[8].categoryId);
-    expect(edited.categories[8].categoryName).toBe('Garden & Patio');
+
+    const edited = saveAdminCategory(added, {
+      categoryName: 'Garden & Patio',
+      description: 'Outdoor goods',
+      parentCategoryId: 1,
+      imageUrl: 'https://example.demo/patio.jpg'
+    }, added.categories[8].categoryId);
+    expect(edited.categories[8]).toMatchObject({
+      categoryName: 'Garden & Patio',
+      parentCategoryId: 1,
+      imageUrl: 'https://example.demo/patio.jpg',
+      isActive: true
+    });
   });
 
-  test('prevents deactivating a category that has active products', () => {
+  test('rejects invalid parents and circular category hierarchies', () => {
+    const withChild = saveAdminCategory(state, { categoryName: 'Audio', parentCategoryId: 1 });
+    const childId = withChild.categories.at(-1).categoryId;
+    const withGrandchild = saveAdminCategory(withChild, { categoryName: 'Headphones', parentCategoryId: childId });
+    const grandchildId = withGrandchild.categories.at(-1).categoryId;
+
+    expect(() => saveAdminCategory(withGrandchild, { categoryName: 'Electronics', parentCategoryId: grandchildId }, 1)).toThrow(/descendants/);
+    expect(() => saveAdminCategory(withGrandchild, { categoryName: 'Audio', parentCategoryId: childId }, childId)).toThrow(/descendants/);
+    expect(() => saveAdminCategory(state, { categoryName: 'Invalid child', parentCategoryId: 9999 })).toThrow(/must exist and be active/);
+
+    const inactiveParentState = {
+      ...state,
+      categories: state.categories.map(category => category.categoryId === 1 ? { ...category, isActive: false } : category)
+    };
+    expect(() => saveAdminCategory(inactiveParentState, { categoryName: 'Child', parentCategoryId: 1 })).toThrow(/must exist and be active/);
+  });
+
+  test('prevents deactivating categories with active products or active subcategories', () => {
     expect(() => toggleCategoryActive(state, 1)).toThrow(/active products/);
     const safeState = { ...state, products: state.products.map(p => p.categoryId === 1 ? { ...p, isActive: false } : p) };
     expect(toggleCategoryActive(safeState, 1).categories[0].isActive).toBe(false);
+
+    const parentWithChild = {
+      ...state,
+      products: [],
+      categories: [
+        { categoryId: 90, categoryName: 'Parent', isActive: true, parentCategoryId: null },
+        { categoryId: 91, categoryName: 'Child', isActive: true, parentCategoryId: 90 }
+      ]
+    };
+    expect(() => toggleCategoryActive(parentWithChild, 90)).toThrow(/active subcategories/);
   });
 
   test('updates order and item statuses together', () => {
