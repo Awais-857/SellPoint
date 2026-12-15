@@ -23,7 +23,7 @@ export default function DemoAdminVendors() {
 
   const decide = (vendor, status, reason = '') => {
     try {
-      updateDemoState(current => updateVendorApproval(current, vendor.userId, status, reason));
+      updateDemoState(current => updateVendorApproval(current, vendor.vendorId, status, reason));
       setActionError('');
       setMessage(status === 'Approved' ? 'Vendor approved successfully.' : 'Vendor rejected successfully.');
       return Promise.resolve();
@@ -31,7 +31,7 @@ export default function DemoAdminVendors() {
   };
   const toggle = vendor => {
     try {
-      updateDemoState(current => toggleVendorActive(current, vendor.userId));
+      updateDemoState(current => toggleVendorActive(current, vendor.vendorId));
       setActionError('');
       setMessage(vendor.isActive ? 'Vendor suspended.' : 'Vendor activated.');
       return Promise.resolve();
