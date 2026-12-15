@@ -313,7 +313,7 @@ export const getAdminTopProducts = (state, fromDate, toDate) => {
     totals[item.productId].unitsSold += Number(item.quantity || 0);
     totals[item.productId].revenue += Number(item.itemTotal || 0);
   }));
-  return Object.values(totals).map(item => ({ ...item, revenue: money(item.revenue) })).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
+  return Object.values(totals).map(item => ({ ...item, revenue: money(item.revenue) })).sort((a, b) => b.unitsSold - a.unitsSold).slice(0, 5);
 };
 
 export const getAdminTopVendors = (state, fromDate, toDate) => {
