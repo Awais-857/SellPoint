@@ -7,7 +7,6 @@ import AdminVendorsView from '../../views/AdminVendorsView';
 export default function DemoAdminVendors() {
   const { demoState, updateDemoState } = useDemo();
   const [message, setMessage] = useState('');
-  const [actionError, setActionError] = useState('');
   const vendors = useMemo(() => demoState.vendors.map(vendor => ({
     userId: vendor.userId,
     businessName: vendor.businessName,
@@ -24,10 +23,9 @@ export default function DemoAdminVendors() {
   const decide = (vendor, status, reason = '') => {
     try {
       updateDemoState(current => updateVendorApproval(current, vendor.vendorId, status, reason));
-      setActionError('');
       setMessage(status === 'Approved' ? 'Vendor approved successfully.' : 'Vendor rejected successfully.');
       return Promise.resolve();
-    } catch (error) { setActionError(error.message); return Promise.reject(error); }
+    } catch (error) { return Promise.reject(error); }
   };
   const toggle = vendor => {
     try {
@@ -41,7 +39,7 @@ export default function DemoAdminVendors() {
   return <div className="demo-admin-page">
     <DemoDashboardChrome role="admin" active="vendors"/>
     <section className="sp-admin-content">
-      <AdminVendorsView vendors={vendors} loading={false} message={message} actionError={actionError} onApprove={vendor => decide(vendor, 'Approved')} onReject={(vendor, reason) => decide(vendor, 'Rejected', reason)} onToggleStatus={toggle}/>
+      <AdminVendorsView vendors={vendors} loading={false} message={message} onApprove={vendor => decide(vendor, 'Approved')} onReject={(vendor, reason) => decide(vendor, 'Rejected', reason)} onToggleStatus={toggle}/>
     </section>
   </div>;
 }
