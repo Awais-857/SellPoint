@@ -58,11 +58,10 @@ export default function ApiAdminOrders() {
     <DashboardShell role="admin" active="orders" displayName={localStorage.getItem('username') || 'Admin'} accountEmail={localStorage.getItem('userEmail') || ''} navigationItems={navigationItems} onSignOut={() => { localStorage.clear(); navigate('/login', { replace: true }); }} />
     <section className="sp-admin-content">
       <AdminOrdersView
-        orders={orders} filter={filter} loading={loading} error={error} detail={detail}
+        orders={orders} filter={filter} loading={loading} error={error} detail={detail} detailError={detailError}
         detailLoading={detailLoading} onFilterChange={value => { if (ORDER_FILTERS.includes(value)) setFilter(value); }}
         onRetry={loadOrders} onViewOrder={viewOrder} onCloseDetail={() => { setDetail(null); setDetailError(''); }}
       />
-      {detailError && <div role="alert" className="sp-admin-content"><p>{detailError}</p><button type="button" onClick={() => setDetailError('')}>Dismiss</button></div>}
     </section>
   </div>;
 }
