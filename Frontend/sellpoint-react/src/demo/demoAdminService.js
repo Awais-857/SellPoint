@@ -140,7 +140,7 @@ export const toggleCategoryActive = (state, categoryId) => {
 };
 
 export const updateAdminOrderStatus = (state, orderId, status, now = new Date()) => {
-  const allowed = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+  const allowed = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
   if (!allowed.includes(status)) throw new Error('Choose a valid order status.');
   const order = state.orders.find(item => item.orderId === Number(orderId));
   if (!order) throw new Error('Order not found.');
@@ -148,8 +148,8 @@ export const updateAdminOrderStatus = (state, orderId, status, now = new Date())
     throw new Error('A cancelled order cannot be reopened.');
   }
   if (order.orderStatus === 'Cancelled' && status === 'Cancelled') return state;
-  if (status === 'Cancelled' && !['Pending', 'Processing'].includes(order.orderStatus)) {
-    throw new Error('Only pending or processing orders can be cancelled.');
+  if (status === 'Cancelled' && !['Pending', 'Confirmed', 'Processing'].includes(order.orderStatus)) {
+    throw new Error('Only pending, confirmed or processing orders can be cancelled.');
   }
 
   let nextState = {
