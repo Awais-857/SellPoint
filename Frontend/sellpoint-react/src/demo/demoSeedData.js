@@ -1,6 +1,7 @@
 import { getDemoProductImage } from './demoImageAssets';
 
 // Fictional, deterministic data used only by SellPoint Demo Mode.
+// Includes a small nested category example so the Admin hierarchy is visible on a fresh Demo workspace.
 // These records are intentionally independent of the production API/database.
 
 const categories = [
