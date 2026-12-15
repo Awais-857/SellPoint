@@ -79,65 +79,140 @@ export function DemoAdminVendors() {
   </DemoAdminPage>;
 }
 
-const emptyCategory = {categoryName:'',description:''};
-export function DemoAdminProducts() {
-  const { demoState, updateDemoState } = useAdminState();
-  const [filter, setFilter] = useState('Pending');
-  const [message, setMessage] = useState('');
-  const products = demoState.products
-    .map(product => ({ ...product, moderationStatus: product.moderationStatus || 'Approved' }))
-    .filter(product => filter === 'All' || product.moderationStatus === filter)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+const emptyCategory = { categoryName: '', description: '', parentCategoryId: '', imageUrl: '' };
 
-  const decide = (productId, decision) => {
-    let reason = '';
-    if (decision === 'Rejected') {
-      reason = window.prompt('Enter a reason for rejecting this product:') || '';
-      if (!reason.trim()) {
-        setMessage('A rejection reason is required. No changes were made.');
-        return;
-      }
+export function DemoAdminCategories() {
+  const { demoState, updateDemoState } = useAdminState();
+  const [form, setForm] = useState(emptyCategory);
+  const [editing, setEditing] = useState(null);
+  const [error, setError] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [showInactive, setShowInactive] = useState(false);
+
+  const allCategories = demoState.categories;
+  const categories = allCategories.filter(category => showInactive || category.isActive);
+
+  const getDescendantIds = categoryId => {
+    const descendants = new Set();
+    const pending = [Number(categoryId)];
+
+    while (pending.length) {
+      const currentId = pending.pop();
+      allCategories
+        .filter(category => Number(category.parentCategoryId) === currentId && !descendants.has(category.categoryId))
+        .forEach(category => {
+          descendants.add(category.categoryId);
+          pending.push(category.categoryId);
+        });
     }
+
+    return descendants;
+  };
+
+  const excludedParentIds = editing === null
+    ? new Set()
+    : new Set([Number(editing), ...getDescendantIds(editing)]);
+  const parentOptions = allCategories.filter(category =>
+    category.isActive && !excludedParentIds.has(category.categoryId)
+  );
+
+  const openAdd = () => {
+    setEditing(null);
+    setForm(emptyCategory);
+    setError('');
+    setShowForm(true);
+  };
+
+  const openEdit = category => {
+    setEditing(category.categoryId);
+    setForm({
+      categoryName: category.categoryName,
+      description: category.description || '',
+      parentCategoryId: category.parentCategoryId ?? '',
+      imageUrl: category.imageUrl || ''
+    });
+    setError('');
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditing(null);
+    setForm(emptyCategory);
+    setError('');
+  };
+
+  const submit = event => {
+    event.preventDefault();
     try {
-      updateDemoState(currentState => moderateAdminProduct(currentState, productId, decision, reason));
-      setMessage(`Product ${decision.toLowerCase()}.`);
-    } catch (error) {
-      setMessage(error.message);
+      updateDemoState(currentState => saveAdminCategory(currentState, form, editing));
+      closeForm();
+    } catch (submitError) {
+      setError(submitError.message);
     }
   };
 
-  return <DemoAdminPage active="products" eyebrow="PRODUCT LISTING REVIEW" title="Product moderation" description="Review vendor submissions before they become visible in the public marketplace.">
-    <div className="demo-admin-filter">{['Pending','Approved','Rejected','All'].map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
-    {message && <p className="demo-admin-message" role="status">{message}</p>}
-    {products.length === 0 ? <div className="demo-admin-empty">No products match this filter.</div> :
-      <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Product</th><th>Vendor</th><th>Category</th><th>Price</th><th>Stock</th><th>Moderation</th><th>Reason</th><th>Actions</th></tr></thead><tbody>
-        {products.map(product => <tr key={product.productId}>
-          <td><strong>{product.productName}</strong><small>#{product.productId}</small></td>
-          <td>{product.businessName}</td><td>{product.categoryName}</td><td>{money(product.price)}</td><td>{product.stockQuantity}</td>
-          <td><span className={`demo-admin-pill ${product.moderationStatus.toLowerCase()}`}>{product.moderationStatus}</span></td>
-          <td>{product.moderationReason || '—'}</td>
-          <td><div className="demo-admin-row-actions">{product.moderationStatus === 'Pending' && <><button onClick={() => decide(product.productId, 'Approved')}>Approve</button><button className="danger" onClick={() => decide(product.productId, 'Rejected')}>Reject</button></>}</div></td>
-        </tr>)}
-      </tbody></table></div>}
-  </DemoAdminPage>;
-}
+  const toggle = categoryId => {
+    try {
+      updateDemoState(currentState => toggleCategoryActive(currentState, categoryId));
+      setError('');
+    } catch (toggleError) {
+      setError(toggleError.message);
+    }
+  };
 
-export function DemoAdminCategories() {
-  const {demoState,updateDemoState}=useAdminState();
-  const [form,setForm]=useState(emptyCategory);
-  const [editing,setEditing]=useState(null);
-  const [error,setError]=useState('');
-  const [showForm,setShowForm]=useState(false);
-  const [showInactive,setShowInactive]=useState(true);
-  const categories=demoState.categories.filter(c=>showInactive||c.isActive);
-  const openEdit=c=>{setEditing(c.categoryId);setForm({categoryName:c.categoryName,description:c.description||''});setError('');setShowForm(true);};
-  const submit=e=>{e.preventDefault();try{updateDemoState(currentState => saveAdminCategory(currentState,form,editing));setForm(emptyCategory);setEditing(null);setShowForm(false);setError('');}catch(err){setError(err.message);}};
-  const toggle=id=>{try{updateDemoState(currentState => toggleCategoryActive(currentState,id));setError('');}catch(err){setError(err.message);}};
+  const getParentName = parentId =>
+    parentId == null ? '—' : allCategories.find(category => category.categoryId === Number(parentId))?.categoryName || '—';
+
   return <DemoAdminPage active="categories" eyebrow="CATALOGUE STRUCTURE" title="Category management" description="Create and maintain categories used by customer product browsing and vendor listings.">
-    <div className="demo-admin-toolbar"><button className="demo-admin-primary" onClick={()=>{setEditing(null);setForm(emptyCategory);setShowForm(true);}}>+ Add category</button><button onClick={()=>setShowInactive(v=>!v)}>{showInactive?'Show active only':'Show inactive too'}</button></div>
-    {error&&<p className="demo-admin-error" role="alert">{error}</p>}
-    {showForm&&<form className="demo-admin-form" onSubmit={submit}><div className="demo-admin-form-heading"><h2>{editing?'Edit category':'New category'}</h2><button type="button" onClick={()=>setShowForm(false)}>Close</button></div><label>Category name<input required value={form.categoryName} onChange={e=>setForm({...form,categoryName:e.target.value})}/></label><label>Description<textarea rows="3" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label><div className="demo-admin-form-actions"><button className="demo-admin-primary" type="submit">Save category</button><button type="button" onClick={()=>setShowForm(false)}>Cancel</button></div></form>}
-    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Category</th><th>Description</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead><tbody>{categories.map(c=><tr key={c.categoryId}><td><strong>{c.categoryName}</strong></td><td>{c.description||'—'}</td><td>{demoState.products.filter(p=>p.categoryId===c.categoryId).length}</td><td><span className={`demo-admin-pill ${c.isActive?'approved':'rejected'}`}>{c.isActive?'Active':'Inactive'}</span></td><td><div className="demo-admin-row-actions"><button onClick={()=>openEdit(c)}>Edit</button><button onClick={()=>toggle(c.categoryId)}>{c.isActive?'Deactivate':'Activate'}</button></div></td></tr>)}</tbody></table></div>
+    <div className="demo-admin-toolbar">
+      <button className="demo-admin-primary" onClick={openAdd}>+ Add category</button>
+      <button onClick={() => setShowInactive(value => !value)}>{showInactive ? 'Show active only' : 'Show inactive too'}</button>
+    </div>
+    {error && <p className="demo-admin-error" role="alert">{error}</p>}
+    {showForm && <form className="demo-admin-form" onSubmit={submit}>
+      <div className="demo-admin-form-heading">
+        <h2>{editing ? 'Edit category' : 'New category'}</h2>
+        <button type="button" onClick={closeForm}>Close</button>
+      </div>
+      <label>Category name
+        <input required maxLength="100" value={form.categoryName} onChange={event => setForm({ ...form, categoryName: event.target.value })} />
+      </label>
+      <label>Description
+        <textarea rows="3" maxLength="500" value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} />
+      </label>
+      <label>Parent category
+        <select value={form.parentCategoryId ?? ''} onChange={event => setForm({ ...form, parentCategoryId: event.target.value })}>
+          <option value="">No parent category</option>
+          {parentOptions.map(category => <option key={category.categoryId} value={category.categoryId}>{category.categoryName}</option>)}
+        </select>
+      </label>
+      <label>Image URL
+        <input type="url" maxLength="255" value={form.imageUrl} onChange={event => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://example.com/category.jpg" />
+      </label>
+      <div className="demo-admin-form-actions">
+        <button className="demo-admin-primary" type="submit">Save category</button>
+        <button type="button" onClick={closeForm}>Cancel</button>
+      </div>
+    </form>}
+    {categories.length === 0
+      ? <p className="demo-admin-empty">No categories match this filter.</p>
+      : <div className="demo-admin-table-wrap">
+        <table className="demo-admin-table">
+          <thead><tr><th>Category</th><th>Parent category</th><th>Description</th><th>Active products</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>{categories.map(category => <tr key={category.categoryId}>
+            <td><strong>{category.categoryName}</strong></td>
+            <td>{getParentName(category.parentCategoryId)}</td>
+            <td>{category.description || '—'}</td>
+            <td>{demoState.products.filter(product => product.categoryId === category.categoryId && product.isActive).length}</td>
+            <td><span className={`demo-admin-pill ${category.isActive ? 'approved' : 'rejected'}`}>{category.isActive ? 'Active' : 'Inactive'}</span></td>
+            <td><div className="demo-admin-row-actions">
+              <button onClick={() => openEdit(category)}>Edit</button>
+              <button onClick={() => toggle(category.categoryId)}>{category.isActive ? 'Deactivate' : 'Activate'}</button>
+            </div></td>
+          </tr>)}</tbody>
+        </table>
+      </div>}
   </DemoAdminPage>;
 }
 
