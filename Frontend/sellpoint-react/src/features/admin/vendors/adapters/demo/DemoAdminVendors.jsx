@@ -8,6 +8,7 @@ export default function DemoAdminVendors() {
   const { demoState, updateDemoState } = useDemo();
   const [message, setMessage] = useState('');
   const vendors = useMemo(() => demoState.vendors.map(vendor => ({
+    vendorId: vendor.vendorId,
     userId: vendor.userId,
     businessName: vendor.businessName,
     ownerName: vendor.ownerName,
