@@ -236,7 +236,12 @@ export const moderateAdminReview = (state, reviewId, decision, reason = '') => {
   if (!['Approved', 'Rejected', 'Removed'].includes(decision)) throw new Error('Choose a valid review decision.');
   const review = state.reviews.find(item => item.reviewId === Number(reviewId));
   if (!review) throw new Error('Review not found.');
-  if (review.status !== 'Pending' && decision !== 'Removed') throw new Error('Only pending reviews can be approved or rejected.');
+  const canModerate = decision === 'Removed'
+    ? ['Approved', 'Rejected'].includes(review.status)
+    : review.status === 'Pending';
+  if (!canModerate) throw new Error(decision === 'Removed'
+    ? 'Only approved or rejected reviews can be removed.'
+    : 'Only pending reviews can be approved or rejected.');
   const moderationReason = decision === 'Rejected' ? String(reason || '').trim() : '';
   return {
     ...state,
