@@ -35,14 +35,14 @@ export default function AdminReportsView({
       ...reportData.map(row => [row.period, row.totalOrders, row.totalRevenue, row.totalSubTotal, row.totalShipping, row.totalTax, row.averageOrderValue])
     ];
     const csv = rows.map(row => row.map(value => '"' + String(value ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const url = URL.createObjectURL(new Blob(['\\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = `sellpoint_sales_report_${filters.grouping}_${filters.fromDate}_to_${filters.toDate}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return <main className={styles.page}>
@@ -72,7 +72,7 @@ export default function AdminReportsView({
           <input type="date" value={filters.toDate} min={filters.fromDate || undefined} onChange={event => onFiltersChange({ ...filters, toDate: event.target.value })} />
         </label>
         <div className={styles.actions}>
-          <button type="button" className={styles.secondaryButton} onClick={() => window.print()}><Printer size={15}/> Print</button>
+          <button type="button" className={styles.secondaryButton} onClick={() => window.print()}><Printer size={15}/> Print / Save PDF</button>
           <button type="button" className={styles.primaryButton} onClick={exportCsv} disabled={!reportData.length || !validRange}><Download size={15}/> Export CSV</button>
         </div>
       </div>
