@@ -10,7 +10,7 @@ const displayStatus = status => status === 'Processing' ? 'Confirmed' : status |
 
 export default function AdminOrdersView({
   orders = [], filter = 'All', loading = false, error = '', message = '',
-  detail = null, detailLoading = false, actionLoading = false, canManageStatus = false,
+  detail = null, detailLoading = false, detailError = '', actionLoading = false, canManageStatus = false,
   onFilterChange, onRetry, onViewOrder, onCloseDetail, onUpdateStatus
 }) {
   const [nextStatus, setNextStatus] = useState('');
@@ -69,6 +69,7 @@ export default function AdminOrdersView({
         </table>
       </div>}
 
+    {detailError && <Alert tone="danger" role="alert">{detailError}</Alert>}
     {detail && <Dialog eyebrow="ORDER DETAILS" title={`Order #${detail.orderId}`} onClose={onCloseDetail} closeDisabled={actionLoading} className={styles.dialog}>
       <div className={styles.detailBody}>
         <section><h3>Customer</h3><p>{detail.customerName || 'Customer'}</p>{detail.customerEmail && <p>{detail.customerEmail}</p>}{detail.customerPhone && <p>{detail.customerPhone}</p>}</section>
