@@ -96,13 +96,13 @@ export default function AdminReportsView({
     <div className={styles.rankings}>
       <section className={styles.panel}>
         <div className={styles.sectionHeading}><div><h2>Top products</h2><p>Best-performing products in this date range.</p></div></div>
-        {loading ? <div className={styles.state}>Loading products…</div> : topProducts.length ? <ol className={styles.rankingList}>
+        {loading ? <div className={styles.state}>Loading products…</div> : validRange && topProducts.length ? <ol className={styles.rankingList}>
           {topProducts.map((item, index) => <li key={item.productId || item.productName}><span className={styles.rank}>{index + 1}</span><div><strong>{item.productName}</strong><small>{Number(item.unitsSold || 0)} units sold</small></div><b>{money(item.revenue)}</b></li>)}
         </ol> : <div className={styles.empty}>No product sales in this date range.</div>}
       </section>
       <section className={styles.panel}>
         <div className={styles.sectionHeading}><div><h2>Top vendors</h2><p>Highest marketplace sales in this date range.</p></div></div>
-        {loading ? <div className={styles.state}>Loading vendors…</div> : topVendors.length ? <ol className={styles.rankingList}>
+        {loading ? <div className={styles.state}>Loading vendors…</div> : validRange && topVendors.length ? <ol className={styles.rankingList}>
           {topVendors.map((item, index) => <li key={item.vendorId || item.businessName}><span className={styles.rank}>{index + 1}</span><div><strong>{item.businessName}</strong><small>{Number(item.orders || 0)} orders</small></div><b>{money(item.revenue)}</b></li>)}
         </ol> : <div className={styles.empty}>No vendor sales in this date range.</div>}
       </section>
