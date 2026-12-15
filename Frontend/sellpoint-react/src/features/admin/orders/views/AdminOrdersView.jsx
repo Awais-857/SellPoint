@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Eye, RefreshCw, Package, AlertTriangle } from 'lucide-react';
+import { Eye, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Alert, Button, Dialog, EmptyState, PageHeading } from '../../../../components/common/ui';
 import styles from './AdminOrdersView.module.css';
 
@@ -72,7 +72,7 @@ export default function AdminOrdersView({
     {detailError && <Alert tone="danger" role="alert">{detailError}</Alert>}
     {detail && <Dialog eyebrow="ORDER DETAILS" title={`Order #${detail.orderId}`} onClose={onCloseDetail} closeDisabled={actionLoading} className={styles.dialog}>
       <div className={styles.detailBody}>
-        <section><h3>Customer</h3><p>{detail.customerName || 'Customer'}</p>{detail.customerEmail && <p>{detail.customerEmail}</p>}{detail.customerPhone && <p>{detail.customerPhone}</p>}</section>
+        <section><h3>Customer</h3><p>{detail.customerName || (detail.customerId ? `Customer #${detail.customerId}` : 'Customer')}</p>{detail.customerEmail && <p>{detail.customerEmail}</p>}{detail.customerPhone && <p>{detail.customerPhone}</p>}</section>
         <section><h3>Order information</h3><dl>
           <div><dt>Order date</dt><dd>{dateLabel(detail.orderDate)}</dd></div>
           <div><dt>Order status</dt><dd>{displayStatus(detail.orderStatus)}</dd></div>
