@@ -1,18 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useDemo } from './DemoProvider';
-import {
-  getAdminOverview,
-  moderateAdminProduct, saveAdminCategory, toggleCategoryActive, toggleVendorActive,
-  updateAdminDispute, updateVendorApproval
-} from './demoAdminService';
+import { getAdminOverview, moderateAdminProduct } from './demoAdminService';
 import './demoAdmin.css';
 import { DemoDashboardChrome } from './DemoDashboardChrome';
 import DemoAdminPage from '../features/admin/components/DemoAdminPage';
-import { Card } from '../components/common/ui';
 import AdminDashboardView from '../components/AdminDashboardView';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
-const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
 
 function AdminHeader({ active }) {
   return <DemoDashboardChrome role="admin" active={active} />;
@@ -21,11 +15,6 @@ function AdminHeader({ active }) {
 function useAdminState() {
   const { demoState, updateDemoState, session } = useDemo();
   return { demoState, updateDemoState, session };
-}
-
-
-function StatCards({ items }) {
-  return <div className="demo-admin-stats demo-dashboard-stat-grid">{items.map(([label,value,detail]) => <Card className="demo-dashboard-stat" key={label}><div className="demo-admin-stat-content"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></Card>)}</div>;
 }
 
 export function DemoAdminDashboard() {
@@ -63,22 +52,6 @@ export function DemoAdminDashboard() {
   );
 }
 
-export function DemoAdminVendors() {
-  const { demoState, updateDemoState } = useAdminState();
-  const [filter,setFilter] = useState('All');
-  const [message,setMessage] = useState('');
-  const filtered = demoState.vendors.filter(v => filter === 'All' || v.status === filter || (filter === 'Suspended' && v.status === 'Approved' && !v.isActive));
-  const decide = (id,status) => { try { updateDemoState(currentState => updateVendorApproval(currentState,id,status)); setMessage(`Vendor ${status.toLowerCase()}.`); } catch(e) { setMessage(e.message); } };
-  const toggle = id => { try { updateDemoState(currentState => toggleVendorActive(currentState,id)); setMessage('Vendor status updated.'); } catch(e) { setMessage(e.message); } };
-  return <DemoAdminPage active="vendors" eyebrow="SELLER ACCOUNTS" title="Vendor management" description="Review vendor applications and manage approved seller accounts.">
-    <div className="demo-admin-toolbar"><div className="demo-admin-filter">{['All','Pending','Approved','Rejected','Suspended'].map(x=><button key={x} className={filter===x?'active':''} onClick={()=>setFilter(x)}>{x}</button>)}</div></div>
-    {message && <p className="demo-admin-message" role="status">{message}</p>}
-    <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Business</th><th>Owner</th><th>Email</th><th>Joined</th><th>Approval</th><th>Account</th><th>Actions</th></tr></thead><tbody>
-      {filtered.map(v=><tr key={v.vendorId}><td><strong>{v.businessName}</strong><small>Vendor #{v.vendorId}</small></td><td>{v.ownerName}</td><td>{v.email}</td><td>{dateLabel(v.joinedAt)}</td><td><span className={`demo-admin-pill ${v.status.toLowerCase()}`}>{v.status}</span></td><td>{v.status==='Approved'?(v.isActive?'Active':'Suspended'):'—'}</td><td><div className="demo-admin-row-actions">{v.status==='Pending'&&<><button onClick={()=>decide(v.vendorId,'Approved')}>Approve</button><button className="danger" onClick={()=>decide(v.vendorId,'Rejected')}>Reject</button></>}{v.status==='Approved'&&<button onClick={()=>toggle(v.vendorId)}>{v.isActive?'Suspend':'Activate'}</button>}{v.status==='Rejected'&&<button onClick={()=>decide(v.vendorId,'Approved')}>Approve</button>}</div></td></tr>)}
-    </tbody></table></div>
-  </DemoAdminPage>;
-}
-
 export function DemoAdminProducts() {
   const { demoState, updateDemoState } = useAdminState();
   const [filter, setFilter] = useState('Pending');
@@ -106,7 +79,7 @@ export function DemoAdminProducts() {
   };
 
   return <DemoAdminPage active="products" eyebrow="PRODUCT LISTING REVIEW" title="Product moderation" description="Review vendor submissions before they become visible in the public marketplace.">
-    <div className="demo-admin-filter">{['Pending','Approved','Rejected','All'].map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
+    <div className="demo-admin-filter">{['Pending', 'Approved', 'Rejected', 'All'].map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
     {message && <p className="demo-admin-message" role="status">{message}</p>}
     {products.length === 0 ? <div className="demo-admin-empty">No products match this filter.</div> :
       <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Product</th><th>Vendor</th><th>Category</th><th>Price</th><th>Stock</th><th>Moderation</th><th>Reason</th><th>Actions</th></tr></thead><tbody>
@@ -118,160 +91,5 @@ export function DemoAdminProducts() {
           <td><div className="demo-admin-row-actions">{product.moderationStatus === 'Pending' && <><button onClick={() => decide(product.productId, 'Approved')}>Approve</button><button className="danger" onClick={() => decide(product.productId, 'Rejected')}>Reject</button></>}</div></td>
         </tr>)}
       </tbody></table></div>}
-  </DemoAdminPage>;
-}
-
-const emptyCategory = { categoryName: '', description: '', parentCategoryId: '', imageUrl: '' };
-
-export function DemoAdminCategories() {
-  const { demoState, updateDemoState } = useAdminState();
-  const [form, setForm] = useState(emptyCategory);
-  const [editing, setEditing] = useState(null);
-  const [error, setError] = useState('');
-  const [showForm, setShowForm] = useState(false);
-  const [showInactive, setShowInactive] = useState(false);
-
-  const allCategories = demoState.categories;
-  const categories = allCategories.filter(category => showInactive || category.isActive);
-
-  const getDescendantIds = categoryId => {
-    const descendants = new Set();
-    const pending = [Number(categoryId)];
-
-    while (pending.length) {
-      const currentId = pending.pop();
-      allCategories
-        .filter(category => Number(category.parentCategoryId) === currentId && !descendants.has(category.categoryId))
-        .forEach(category => {
-          descendants.add(category.categoryId);
-          pending.push(category.categoryId);
-        });
-    }
-
-    return descendants;
-  };
-
-  const excludedParentIds = editing === null
-    ? new Set()
-    : new Set([Number(editing), ...getDescendantIds(editing)]);
-  const parentOptions = allCategories.filter(category =>
-    category.isActive && !excludedParentIds.has(category.categoryId)
-  );
-
-  const openAdd = () => {
-    setEditing(null);
-    setForm(emptyCategory);
-    setError('');
-    setShowForm(true);
-  };
-
-  const openEdit = category => {
-    setEditing(category.categoryId);
-    setForm({
-      categoryName: category.categoryName,
-      description: category.description || '',
-      parentCategoryId: category.parentCategoryId ?? '',
-      imageUrl: category.imageUrl || ''
-    });
-    setError('');
-    setShowForm(true);
-  };
-
-  const closeForm = () => {
-    setShowForm(false);
-    setEditing(null);
-    setForm(emptyCategory);
-    setError('');
-  };
-
-  const submit = event => {
-    event.preventDefault();
-    try {
-      updateDemoState(currentState => saveAdminCategory(currentState, form, editing));
-      closeForm();
-    } catch (submitError) {
-      setError(submitError.message);
-    }
-  };
-
-  const toggle = categoryId => {
-    try {
-      updateDemoState(currentState => toggleCategoryActive(currentState, categoryId));
-      setError('');
-    } catch (toggleError) {
-      setError(toggleError.message);
-    }
-  };
-
-  const getParentName = parentId =>
-    parentId == null ? '—' : allCategories.find(category => category.categoryId === Number(parentId))?.categoryName || '—';
-
-  return <DemoAdminPage active="categories" eyebrow="CATALOGUE STRUCTURE" title="Category management" description="Create and maintain categories used by customer product browsing and vendor listings.">
-    <div className="demo-admin-toolbar">
-      <button className="demo-admin-primary" onClick={openAdd}>+ Add category</button>
-      <button onClick={() => setShowInactive(value => !value)}>{showInactive ? 'Show active only' : 'Show inactive too'}</button>
-    </div>
-    {error && <p className="demo-admin-error" role="alert">{error}</p>}
-    {showForm && <form className="demo-admin-form" onSubmit={submit}>
-      <div className="demo-admin-form-heading">
-        <h2>{editing ? 'Edit category' : 'New category'}</h2>
-        <button type="button" onClick={closeForm}>Close</button>
-      </div>
-      <label>Category name
-        <input required maxLength="100" value={form.categoryName} onChange={event => setForm({ ...form, categoryName: event.target.value })} />
-      </label>
-      <label>Description
-        <textarea rows="3" maxLength="500" value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} />
-      </label>
-      <label>Parent category
-        <select value={form.parentCategoryId ?? ''} onChange={event => setForm({ ...form, parentCategoryId: event.target.value })}>
-          <option value="">No parent category</option>
-          {parentOptions.map(category => <option key={category.categoryId} value={category.categoryId}>{category.categoryName}</option>)}
-        </select>
-      </label>
-      <label>Image URL
-        <input type="text" maxLength="255" value={form.imageUrl} onChange={event => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://example.com/category.jpg" />
-      </label>
-      <div className="demo-admin-form-actions">
-        <button className="demo-admin-primary" type="submit">Save category</button>
-        <button type="button" onClick={closeForm}>Cancel</button>
-      </div>
-    </form>}
-    {categories.length === 0
-      ? <p className="demo-admin-empty">No categories match this filter.</p>
-      : <div className="demo-admin-table-wrap">
-        <table className="demo-admin-table">
-          <thead><tr><th>Category</th><th>Parent category</th><th>Description</th><th>Active products</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody>{categories.map(category => <tr key={category.categoryId}>
-            <td><strong>{category.categoryName}</strong></td>
-            <td>{getParentName(category.parentCategoryId)}</td>
-            <td>{category.description || '—'}</td>
-            <td>{demoState.products.filter(product => product.categoryId === category.categoryId && product.isActive).length}</td>
-            <td><span className={`demo-admin-pill ${category.isActive ? 'approved' : 'rejected'}`}>{category.isActive ? 'Active' : 'Inactive'}</span></td>
-            <td><div className="demo-admin-row-actions">
-              <button onClick={() => openEdit(category)}>Edit</button>
-              <button onClick={() => toggle(category.categoryId)}>{category.isActive ? 'Deactivate' : 'Activate'}</button>
-            </div></td>
-          </tr>)}</tbody>
-        </table>
-      </div>}
-  </DemoAdminPage>;
-}
-
-export function DemoAdminDisputes() {
-  const {demoState,updateDemoState}=useAdminState();
-  const [selected,setSelected]=useState(null);
-  const [notes,setNotes]=useState('');
-  const [status,setStatus]=useState('Resolved');
-  const [error,setError]=useState('');
-  const [filter,setFilter]=useState('All');
-  const disputes=demoState.disputes.filter(d=>filter==='All'||d.status===filter);
-  const open=d=>{setSelected(d);setNotes(d.adminNotes||'');setStatus(d.status==='Open'?'Under Review':d.status);setError('');};
-  const save=()=>{try{updateDemoState(currentState => updateAdminDispute(currentState,selected.disputeId,status,notes));setSelected(null);setError('');}catch(e){setError(e.message);}};
-  return <DemoAdminPage active="disputes" eyebrow="CUSTOMER & SELLER SUPPORT" title="Dispute management" description="Review reported order issues and record an administrative decision.">
-    <div className="demo-admin-filter">{['All','Open','Under Review','Resolved','Rejected'].map(x=><button key={x} type="button" className={filter===x?'active':''} aria-pressed={filter===x} onClick={()=>setFilter(x)}>{x} <span>({x==='All'?demoState.disputes.length:demoState.disputes.filter(item=>item.status===x).length})</span></button>)}</div>
-    {error&&<p className="demo-admin-error">{error}</p>}
-    {disputes.length ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Dispute</th><th>Order</th><th>Customer</th><th>Reason</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>{disputes.map(d=>{const customer=demoState.customers.find(c=>c.userId===d.customerId);return <tr key={d.disputeId}><td>#{d.disputeId}</td><td>#{d.orderId}</td><td>{customer?.name||'Demo user'}</td><td>{d.reason}</td><td><span className="demo-admin-pill">{d.status}</span></td><td>{dateLabel(d.createdAt)}</td><td><button onClick={()=>open(d)}>Review</button></td></tr>;})}</tbody></table></div> : <p className="demo-admin-empty">No disputes match this filter.</p>}
-    {selected&&<div className="demo-admin-modal-backdrop" onClick={()=>setSelected(null)}><section className="demo-admin-modal" role="dialog" aria-modal="true" aria-labelledby="demo-admin-dispute-dialog-title" tabIndex={-1} onKeyDown={e=>{if(e.key==='Escape')setSelected(null);}} onClick={e=>e.stopPropagation()}><div className="demo-admin-form-heading"><h2 id="demo-admin-dispute-dialog-title">Dispute #{selected.disputeId}</h2><button type="button" aria-label="Close dispute details" onClick={()=>setSelected(null)}>×</button></div><p><strong>Order:</strong> #{selected.orderId}</p><p><strong>Reason:</strong> {selected.reason}</p><label>Decision<select value={status} onChange={e=>setStatus(e.target.value)}><option>Under Review</option><option>Resolved</option><option>Rejected</option></select></label><label>Admin notes<textarea rows="4" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Record the decision and reasoning."/></label><div className="demo-admin-form-actions"><button className="demo-admin-primary" onClick={save}>Save decision</button><button onClick={()=>setSelected(null)}>Cancel</button></div></section></div>}
   </DemoAdminPage>;
 }
