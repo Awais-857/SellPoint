@@ -258,7 +258,6 @@ export default function CustomerHeader({
                             type="button"
                             className="sp-customer-account-trigger"
                             aria-expanded={accountOpen}
-                            aria-haspopup="true"
                             aria-controls="sp-customer-account-menu"
                             aria-label={accountName ? `Account menu for ${accountName}` : 'Open account menu'}
                             onClick={() => setAccountOpen(value => !value)}
