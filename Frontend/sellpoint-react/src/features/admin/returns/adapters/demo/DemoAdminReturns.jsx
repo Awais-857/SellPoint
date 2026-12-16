@@ -33,7 +33,7 @@ export default function DemoAdminReturns() {
     </section>
     <section className="demo-admin-return-section" aria-labelledby="admin-all-returns-heading">
       <div className="demo-admin-filter-heading"><div><h2 id="admin-all-returns-heading">All return requests</h2><p>Track requests that are pending or have already received a decision.</p></div><span>{requests.length} total</span></div>
-    {requests.some(request=>request.status!=='Escalated') ? <div className="demo-return-list">{requests.filter(request=>request.status!=='Escalated').map(request=><article key={request.returnId}><div className="demo-return-card-heading"><div><strong>{request.productName} · #{request.returnId}</strong><small>Order #{request.orderId} · {request.customerName}</small></div><Status value={request.status}/></div><p>{request.vendorName} · Refund {money(request.refundAmount)}</p></article>)}</div> : <p className="demo-return-empty">There are no other return requests to show.</p>}
+    {requests.some(request=>request.status!=='Escalated') ? <div className="demo-return-list">{requests.filter(request=>request.status!=='Escalated').map(request=><article key={request.returnId}><div className="demo-return-card-heading"><div><strong>{request.productName} · #{request.returnId}</strong><small>Order #{request.orderId} · {request.customerName}</small></div><StatusBadge status={request.status} /></div><p>{request.vendorName} · Refund {money(request.refundAmount)}</p></article>)}</div> : <p className="demo-return-empty">There are no other return requests to show.</p>}
     </section>
   </DemoAdminPage>;
 }
