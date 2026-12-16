@@ -566,10 +566,10 @@
 .filters-sidebar {
   flex: 0 0 250px;
   width: 250px;
-  top: 100px;
-  max-height: calc(100vh - 132px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  position: static;
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
   border: 1px solid var(--sp-border, #e2e8f0);
   border-radius: var(--sp-radius-lg, 14px);
   box-shadow: var(--sp-shadow-sm, 0 1px 2px rgb(15 23 42 / 0.06));
@@ -1592,3 +1592,4 @@
   object-fit: cover !important;
   object-position: center;
 }
+

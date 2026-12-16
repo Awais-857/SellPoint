@@ -86,6 +86,7 @@ export default function DemoMarketplaceHome() {
       error={error}
       onNavigate={navigate}
       onAddToCart={handleAddToCart}
+      onCopyCouponCode={code => navigator.clipboard.writeText(code)}
       showDiscoverStores
     />
   );
