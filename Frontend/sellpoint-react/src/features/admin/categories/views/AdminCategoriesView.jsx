@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Pencil, Power, Trash2, RefreshCw, X } from 'lucide-react';
 import { Alert, Button, EmptyState, PageHeading, Dialog } from '../../../../components/common/ui';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import styles from './AdminCategoriesView.module.css';
 
 const emptyForm = { categoryName: '', description: '', parentCategoryId: '', imageUrl: '' };
@@ -156,7 +157,7 @@ export default function AdminCategoriesView({
             <td>{category.parentCategoryId == null ? '—' : parentNames.get(Number(category.parentCategoryId)) || '—'}</td>
             <td className={styles.description}>{category.description || '—'}</td>
             <td>{Number(category.productCount || 0)}</td>
-            <td><span className={category.isActive ? styles.activeBadge : styles.inactiveBadge}>{category.isActive ? 'Active' : 'Inactive'}</span></td>
+            <td><StatusBadge status={category.isActive ? 'Active' : 'Inactive'} /></td>
             <td><div className={styles.actions}>
               <Button size="sm" variant="secondary" onClick={() => openEdit(category)}><Pencil size={14}/> Edit</Button>
               <Button size="sm" variant="secondary" onClick={() => toggle(category)} disabled={submitting}>
