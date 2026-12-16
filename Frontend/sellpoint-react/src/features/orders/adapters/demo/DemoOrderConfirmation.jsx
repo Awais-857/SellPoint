@@ -37,7 +37,7 @@ export default function DemoOrderConfirmation() {
     <CustomerOrderConfirmationView
       order={order}
       items={order?.items || []}
-      demoNote="This order exists only in this browser's Demo data. No real payment or shipment was created."
+      demoNote="This order exists only in this browser&apos;s Demo data. No real payment or shipment was created."
       paymentSimulation={paymentSimulation}
       paymentMessage={paymentMessage}
       onPaymentOutcome={completePayment}
