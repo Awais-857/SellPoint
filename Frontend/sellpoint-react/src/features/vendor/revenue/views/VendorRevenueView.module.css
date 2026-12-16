@@ -61,6 +61,7 @@
 
   .periodSelector,
   .actions,
+  .quickActionsPanel,
   .error button {
     display: none !important;
   }
