@@ -34,6 +34,7 @@ export default function CustomerOrderConfirmationView({
   </section>;
 
   const failed = String(order.paymentStatus || '').toLowerCase() === 'failed';
+  const cancelled = String(order.orderStatus || '').toLowerCase() === 'cancelled';
   const address = order.shippingAddress || [
     order.recipientName, order.addressLine1, order.addressLine2,
     order.city, order.state, order.zipCode, order.country
