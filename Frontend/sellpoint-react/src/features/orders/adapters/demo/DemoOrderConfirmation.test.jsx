@@ -1,4 +1,3 @@
-import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -43,7 +42,7 @@ describe('DemoOrderConfirmation', () => {
     expect(simulateDemoCardPayment).toHaveBeenCalledWith({ orders: [order] }, 5001, 7, 'Success');
   });
 
-  it('does not expose another customer's order', () => {
+  it("does not expose another customer's order", () => {
     useDemo.mockReturnValue({ session: { userId: 8 }, demoState: { orders: [{ orderId: 5001, customerId: 7 }] }, updateDemoState: vi.fn() });
     render(<MemoryRouter initialEntries={['/order-confirmation/5001']}>
       <Routes><Route path="/order-confirmation/:id" element={<DemoOrderConfirmation/>}/></Routes>
