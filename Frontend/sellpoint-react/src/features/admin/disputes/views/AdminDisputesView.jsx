@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FileText, RefreshCw } from 'lucide-react';
 import { Alert, Button, Dialog, EmptyState, PageHeading } from '../../../../components/common/ui';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import styles from './AdminDisputesView.module.css';
 const STATUSES = ['Pending', 'Under Review', 'Resolved', 'Rejected', 'All'];
 const ACTIONS = [{ value: 'UnderReview', label: 'Move to Under Review' }, { value: 'Resolve', label: 'Resolve without refund' }, { value: 'Reject', label: 'Reject dispute' }, { value: 'Refund', label: 'Issue refund' }, { value: 'CancelOrder', label: 'Cancel order' }];
@@ -21,7 +22,7 @@ export default function AdminDisputesView({ disputes = [], loading = false, erro
     {message && <Alert tone="success" role="status">{message}</Alert>}
     {error && <Alert tone="danger" role="alert">{error} {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}><RefreshCw size={14}/> Try again</Button>}</Alert>}
     {loading ? <div className={styles.state} role="status">Loading disputes…</div> : visible.length === 0 ? <EmptyState title={filter === 'All' ? 'No disputes yet' : `No ${filter.toLowerCase()} disputes`} description="Disputes raised by customers or vendors will appear here." /> : <div className={styles.list}>{visible.map(item => <article className={styles.card} key={item.disputeId}>
-      <header><div><h3>Dispute #{item.disputeId}</h3><span>Order #{item.orderId}</span></div><span className={styles.status} data-status={item.status.toLowerCase().replaceAll(' ', '-')}>{item.status}</span></header>
+      <header><div><h3>Dispute #{item.disputeId}</h3><span>Order #{item.orderId}</span></div><StatusBadge status={item.status} /></header>
       <div className={styles.meta}><span>{item.vendorName ? `Vendor: ${item.vendorName}` : `Customer: ${item.customerName || 'Customer account unavailable'}`}</span><span>{dateLabel(item.createdDate || item.createdAt)}</span></div>
       <p className={styles.reason}>{item.reason || 'No reason provided.'}</p>
       {item.resolutionAction && <p className={styles.resolution}><strong>Decision:</strong> {item.resolutionAction === 'Refund' ? (simulated ? 'Simulated refund recorded' : 'Refund pending manual processing') : item.resolutionAction === 'CancelOrder' ? 'Order cancellation' : item.resolutionAction}</p>}

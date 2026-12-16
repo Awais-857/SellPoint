@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Eye, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Alert, Button, Dialog, EmptyState, PageHeading } from '../../../../components/common/ui';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import styles from './AdminOrdersView.module.css';
 
 export const ORDER_FILTERS = ['All', 'Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
@@ -61,8 +62,8 @@ export default function AdminOrdersView({
             <td>{dateLabel(order.orderDate)}</td>
             <td>{order.itemCount ?? order.items?.length ?? 0}</td>
             <td>{money(order.totalAmount)}</td>
-            <td><span className={styles.status} data-status={displayStatus(order.orderStatus).toLowerCase()}>{displayStatus(order.orderStatus)}</span></td>
-            <td>{order.paymentStatus || '—'}</td>
+            <td><StatusBadge status={displayStatus(order.orderStatus)} /></td>
+            <td>{order.paymentStatus ? <StatusBadge status={order.paymentStatus} /> : '—'}</td>
             <td>{order.hasDispute ? <span className={styles.dispute}><AlertTriangle size={14}/> Yes</span> : 'No'}</td>
             <td><Button size="sm" variant="secondary" onClick={() => openDetail(order)}><Eye size={14}/> View</Button></td>
           </tr>)}</tbody>
@@ -75,13 +76,13 @@ export default function AdminOrdersView({
         <section><h3>Customer</h3><p>{detail.customerName || (detail.customerId ? `Customer #${detail.customerId}` : 'Customer')}</p>{detail.customerEmail && <p>{detail.customerEmail}</p>}{detail.customerPhone && <p>{detail.customerPhone}</p>}</section>
         <section><h3>Order information</h3><dl>
           <div><dt>Order date</dt><dd>{dateLabel(detail.orderDate)}</dd></div>
-          <div><dt>Order status</dt><dd>{displayStatus(detail.orderStatus)}</dd></div>
-          <div><dt>Payment status</dt><dd>{detail.paymentStatus || '—'}</dd></div>
+          <div><dt>Order status</dt><dd><StatusBadge status={displayStatus(detail.orderStatus)} /></dd></div>
+          <div><dt>Payment status</dt><dd>{detail.paymentStatus ? <StatusBadge status={detail.paymentStatus} /> : '—'}</dd></div>
           {detail.paymentMethod && <div><dt>Payment method</dt><dd>{detail.paymentMethod}</dd></div>}
         </dl></section>
         {(detail.addressLine1 || detail.city || detail.country) && <section><h3>Shipping address</h3><p>{[detail.addressLine1, detail.addressLine2, detail.city, detail.state, detail.zipCode, detail.country].filter(Boolean).join(', ')}</p></section>}
         <section><h3>Items ({detail.items?.length || 0})</h3>
-          {detail.items?.length ? <div className={styles.itemsWrap}><table className={styles.itemsTable}><thead><tr><th>Product</th><th>Vendor</th><th>Qty</th><th>Unit price</th><th>Total</th><th>Status</th></tr></thead><tbody>{detail.items.map(item => <tr key={item.orderItemId}><td>{item.productName}</td><td>{item.vendorName || '—'}</td><td>{item.quantity}</td><td>{money(item.unitPrice)}</td><td>{money(item.totalPrice ?? item.itemTotal)}</td><td>{displayStatus(item.itemStatus)}</td></tr>)}</tbody></table></div> : <p>No item details available.</p>}
+          {detail.items?.length ? <div className={styles.itemsWrap}><table className={styles.itemsTable}><thead><tr><th>Product</th><th>Vendor</th><th>Qty</th><th>Unit price</th><th>Total</th><th>Status</th></tr></thead><tbody>{detail.items.map(item => <tr key={item.orderItemId}><td>{item.productName}</td><td>{item.vendorName || '—'}</td><td>{item.quantity}</td><td>{money(item.unitPrice)}</td><td>{money(item.totalPrice ?? item.itemTotal)}</td><td><StatusBadge status={displayStatus(item.itemStatus)} /></td></tr>)}</tbody></table></div> : <p>No item details available.</p>}
         </section>
         <section className={styles.summary}><h3>Payment summary</h3><dl>
           <div><dt>Subtotal</dt><dd>{money(detail.subTotal)}</dd></div>

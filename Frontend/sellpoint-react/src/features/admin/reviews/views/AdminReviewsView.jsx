@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check, X, Trash2, Star, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Button, Alert, PageHeading, EmptyState, Dialog } from '../../../../components/common/ui';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import styles from './AdminReviewsView.module.css';
 
 const STATUSES = ['Pending', 'Approved', 'Rejected', 'Removed', 'All'];
@@ -77,7 +78,7 @@ export default function AdminReviewsView({
                 {Array.from({ length: 5 }, (_, index) => <Star key={index} size={15} fill={index < ratingValue(review.rating) ? 'currentColor' : 'none'} />)}
               </span>
             </div>
-            <span className={styles.status} data-status={(review.status || 'Pending').toLowerCase()}>{review.status || 'Pending'}</span>
+            <StatusBadge status={review.status || 'Pending'} />
           </header>
           <div className={styles.meta}><span>{review.customerName || 'Customer'}</span><span>{dateLabel(review.createdAt)}</span>{review.verifiedPurchase != null && <span>{review.verifiedPurchase ? 'Verified purchase' : 'Sample review'}</span>}</div>
           <p className={styles.comment}>{review.comment || 'No comment provided.'}</p>
