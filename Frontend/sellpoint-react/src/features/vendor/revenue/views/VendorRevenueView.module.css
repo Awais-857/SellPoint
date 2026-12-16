@@ -34,3 +34,99 @@
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding-top:26px}}
 @media(max-width:520px){.content{width:calc(100% - 26px);padding-top:22px}.stats{grid-template-columns:1fr 1fr;gap:9px}.statCard{padding:14px}.statCard strong{font-size:18px}.panel{padding:16px}.panelHeading{align-items:flex-start;flex-direction:column}.actions{flex-direction:column}.actions button{width:100%}}
+
+
+@media print {
+  @page { margin: 14mm; }
+
+  :global(.demo-dashboard-chrome) { display: none !important; }
+  :global(.vendor-dashboard-page) {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .page {
+    min-height: 0;
+    width: 100%;
+    color: #111;
+    background: #fff;
+  }
+
+  .content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .periodSelector,
+  .actions,
+  .error button {
+    display: none !important;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .statCard,
+  .panel {
+    color: #111;
+    background: #fff !important;
+    border: 1px solid #ddd;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .statCard strong,
+  .panelHeading h2,
+  .table td {
+    color: #111;
+  }
+
+  .chart {
+    min-height: 190px;
+    overflow: visible;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .chartColumn {
+    min-width: 0;
+  }
+
+  .bar {
+    background: #2563eb !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .tableWrap { overflow: visible; }
+  .table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+  }
+
+  .table thead { display: table-header-group; }
+  .table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .table th,
+  .table td {
+    padding: 6px;
+    font-size: 9px;
+    white-space: normal;
+  }
+
+  .table th {
+    background: #f1f5f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

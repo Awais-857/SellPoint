@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import MarketplaceHomeView from './MarketplaceHomeView';
 
@@ -34,6 +34,48 @@ describe('MarketplaceHomeView', () => {
     expect(onNavigate).toHaveBeenCalledWith('/store/11');
     expect(screen.getByText('SAVE10')).toBeInTheDocument();
     expect(screen.getByText('Customer footer')).toBeInTheDocument();
+  });
+
+
+  test('shows promotion requirements and copies a coupon code', async () => {
+    const onCopyCouponCode = vi.fn().mockResolvedValue(undefined);
+    render(
+      <MarketplaceHomeView
+        promotions={[{
+          couponId: 8,
+          discountType: 'percentage',
+          discountValue: 15,
+          code: 'WELCOME15',
+          minimumSubtotal: 50,
+          expiresAt: '2026-12-31'
+        }]}
+        onNavigate={vi.fn()}
+        onAddToCart={vi.fn()}
+        onCopyCouponCode={onCopyCouponCode}
+      />
+    );
+
+    expect(screen.getByText('15% off')).toBeInTheDocument();
+    expect(screen.getByText('Minimum order $50.00')).toBeInTheDocument();
+    expect(screen.getByText(/Valid through/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+    await waitFor(() => expect(onCopyCouponCode).toHaveBeenCalledWith('WELCOME15'));
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+  });
+
+  test('shows a helpful message if copying a promotion code fails', async () => {
+    const onCopyCouponCode = vi.fn().mockRejectedValue(new Error('Clipboard unavailable'));
+    render(
+      <MarketplaceHomeView
+        promotions={[{ couponId: 9, discountType: 'fixed', discountValue: 5, code: 'SAVE5' }]}
+        onNavigate={vi.fn()}
+        onAddToCart={vi.fn()}
+        onCopyCouponCode={onCopyCouponCode}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Copy was unavailable');
   });
 
   test('submits a trimmed hero search using the existing product search route', () => {

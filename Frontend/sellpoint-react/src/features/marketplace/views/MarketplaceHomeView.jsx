@@ -70,25 +70,72 @@ function StoreSection({ stores, onNavigate }) {
   );
 }
 
-function PromotionSection({ promotions }) {
+function formatPromotionDate(value) {
+  if (!value) return '';
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function PromotionSection({ promotions, onCopyCouponCode }) {
+  const [copiedCouponId, setCopiedCouponId] = useState(null);
+  const [copyErrorId, setCopyErrorId] = useState(null);
+
   if (!promotions.length) return null;
+
+  const copyCode = async coupon => {
+    try {
+      await onCopyCouponCode(coupon.code);
+      setCopiedCouponId(coupon.couponId);
+      setCopyErrorId(null);
+    } catch {
+      setCopiedCouponId(null);
+      setCopyErrorId(coupon.couponId);
+    }
+  };
+
   return (
     <section className="market-section market-promotions">
       <SectionHeading
         eyebrow="SPECIAL OFFERS"
         title="Save on your next order"
-        description="Use an available coupon at checkout."
+        description="Copy a code and apply it during Demo checkout."
       />
       <div className="market-promotion-list">
-        {promotions.map(coupon => (
-          <article key={coupon.couponId}>
-            <div>
-              <strong>{coupon.discountType === 'percentage' ? `${coupon.discountValue}% off` : `${Number(coupon.discountValue).toFixed(2)} off`}</strong>
-              <p>Use code <b>{coupon.code}</b>{Number(coupon.minimumSubtotal) > 0 ? ` on orders over ${Number(coupon.minimumSubtotal).toFixed(2)}` : ''}</p>
-            </div>
-            <span>Available offer</span>
-          </article>
-        ))}
+        {promotions.map(coupon => {
+          const expiryDate = formatPromotionDate(coupon.expiresAt);
+          return (
+            <article key={coupon.couponId}>
+              <div className="market-promotion-main">
+                <strong className="market-promotion-value">
+                  {coupon.discountType === 'percentage'
+                    ? `${coupon.discountValue}% off`
+                    : `${Number(coupon.discountValue).toFixed(2)} off`}
+                </strong>
+                <div className="market-promotion-code">
+                  <span>CODE</span>
+                  <code>{coupon.code}</code>
+                  <button type="button" onClick={() => copyCode(coupon)}>
+                    {copiedCouponId === coupon.couponId ? 'Copied' : 'Copy code'}
+                  </button>
+                </div>
+                <p className="market-promotion-meta">
+                  {Number(coupon.minimumSubtotal) > 0
+                    ? `Minimum order ${Number(coupon.minimumSubtotal).toFixed(2)}`
+                    : 'No minimum order'}
+                  {expiryDate && <span>Valid through {expiryDate}</span>}
+                </p>
+                {copyErrorId === coupon.couponId && (
+                  <small className="market-promotion-copy-error" role="status">
+                    Copy was unavailable. You can select the code above.
+                  </small>
+                )}
+              </div>
+              <span className="market-promotion-badge">Available offer</span>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
@@ -110,7 +157,8 @@ export default function MarketplaceHomeView({
   error = '',
   onNavigate,
   onAddToCart,
-  showDiscoverStores = false
+  showDiscoverStores = false,
+  onCopyCouponCode = async code => navigator.clipboard.writeText(code)
 }) {
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -187,7 +235,7 @@ export default function MarketplaceHomeView({
         </section>
 
         <StoreSection stores={stores} onNavigate={onNavigate} />
-        <PromotionSection promotions={promotions} />
+        <PromotionSection promotions={promotions} onCopyCouponCode={onCopyCouponCode} />
 
         <section className="market-section">
           <SectionHeading

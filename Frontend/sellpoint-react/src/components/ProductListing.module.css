@@ -1592,3 +1592,23 @@
   object-fit: cover !important;
   object-position: center;
 }
+
+
+/* Keep long filter lists scrollable without a heavy scrollbar. */
+.filters-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sp-border-strong, #cbd5e1) transparent;
+}
+
+.filters-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.filters-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.filters-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--sp-border-strong, #cbd5e1);
+}
