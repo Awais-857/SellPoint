@@ -33,24 +33,6 @@
 .sp-admin-page .demo-return-label {
   color: var(--sp-text-muted);
 }
-.sp-admin-page .demo-return-status {
-  background: var(--sp-surface-muted);
-  color: var(--sp-text-muted);
-}
-.sp-admin-page .demo-return-status.approved,
-.sp-admin-page .demo-return-status.approved-by-admin {
-  background: var(--sp-color-success-soft, #e8f7ef);
-  color: var(--sp-color-success, #18754a);
-}
-.sp-admin-page .demo-return-status.rejected,
-.sp-admin-page .demo-return-status.rejected-by-admin {
-  background: var(--sp-color-danger-soft, #fceeee);
-  color: var(--sp-color-danger, #a14343);
-}
-.sp-admin-page .demo-return-status.escalated {
-  background: var(--sp-color-warning-soft, #fff4df);
-  color: var(--sp-color-warning, #93651d);
-}
 .sp-admin-page .demo-return-form-row input,
 .sp-admin-page .demo-return-form-row textarea,
 .sp-admin-page .demo-return-label textarea {
