@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Eye, Check, X, ShieldCheck, ShieldOff } from 'lucide-react';
 import { Alert, Button, PageHeading, Dialog } from '../../../../components/common/ui';
 import StatusBadge from '../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../components/AdminFilterTabs';
 import styles from './AdminVendorsView.module.css';
 
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';

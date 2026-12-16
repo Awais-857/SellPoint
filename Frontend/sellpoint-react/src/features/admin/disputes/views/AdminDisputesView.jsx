@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { FileText, RefreshCw } from 'lucide-react';
 import { Alert, Button, Dialog, EmptyState, PageHeading } from '../../../../components/common/ui';
 import StatusBadge from '../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../components/AdminFilterTabs';
 import styles from './AdminDisputesView.module.css';
 const STATUSES = ['Pending', 'Under Review', 'Resolved', 'Rejected', 'All'];
 const ACTIONS = [{ value: 'UnderReview', label: 'Move to Under Review' }, { value: 'Resolve', label: 'Resolve without refund' }, { value: 'Reject', label: 'Reject dispute' }, { value: 'Refund', label: 'Issue refund' }, { value: 'CancelOrder', label: 'Cancel order' }];

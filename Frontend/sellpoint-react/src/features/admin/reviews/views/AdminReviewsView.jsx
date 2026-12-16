@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Check, X, Trash2, Star, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Button, Alert, PageHeading, EmptyState, Dialog } from '../../../../components/common/ui';
 import StatusBadge from '../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../components/AdminFilterTabs';
 import styles from './AdminReviewsView.module.css';
 
 const STATUSES = ['Pending', 'Approved', 'Rejected', 'Removed', 'All'];

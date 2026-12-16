@@ -4,6 +4,7 @@ import { getAdminOverview, moderateAdminProduct } from './demoAdminService';
 import './demoAdmin.css';
 import { DemoDashboardChrome } from './DemoDashboardChrome';
 import DemoAdminPage from '../features/admin/components/DemoAdminPage';
+import AdminFilterTabs from '../features/admin/components/AdminFilterTabs';
 import AdminDashboardView from '../components/AdminDashboardView';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
@@ -56,10 +57,11 @@ export function DemoAdminProducts() {
   const { demoState, updateDemoState } = useAdminState();
   const [filter, setFilter] = useState('Pending');
   const [message, setMessage] = useState('');
-  const products = demoState.products
+  const allProducts = demoState.products
     .map(product => ({ ...product, moderationStatus: product.moderationStatus || 'Approved' }))
-    .filter(product => filter === 'All' || product.moderationStatus === filter)
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const products = allProducts.filter(product => filter === 'All' || product.moderationStatus === filter);
+  const productFilters = ['Pending', 'Approved', 'Rejected', 'All'].map(value => ({ value, label: value, count: value === 'All' ? allProducts.length : allProducts.filter(product => product.moderationStatus === value).length }));
 
   const decide = (productId, decision) => {
     let reason = '';

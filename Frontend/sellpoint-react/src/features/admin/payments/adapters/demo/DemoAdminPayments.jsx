@@ -5,6 +5,7 @@ import { recordDemoCashCollection } from '../../../../../demo/demoPaymentService
 import DemoAdminPage from '../../../components/DemoAdminPage';
 import { Card } from '../../../../../components/common/ui';
 import StatusBadge from '../../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../../components/AdminFilterTabs';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';

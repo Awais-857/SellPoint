@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Eye, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Alert, Button, Dialog, EmptyState, PageHeading } from '../../../../components/common/ui';
 import StatusBadge from '../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../components/AdminFilterTabs';
 import styles from './AdminOrdersView.module.css';
 
 export const ORDER_FILTERS = ['All', 'Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
