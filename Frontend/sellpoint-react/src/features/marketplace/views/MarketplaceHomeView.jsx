@@ -111,7 +111,7 @@ function PromotionSection({ promotions, onCopyCouponCode }) {
                 <strong className="market-promotion-value">
                   {coupon.discountType === 'percentage'
                     ? `${coupon.discountValue}% off`
-                    : `${Number(coupon.discountValue).toFixed(2)} off`}
+                    : `$${Number(coupon.discountValue).toFixed(2)} off`}
                 </strong>
                 <div className="market-promotion-code">
                   <span>CODE</span>
@@ -122,7 +122,7 @@ function PromotionSection({ promotions, onCopyCouponCode }) {
                 </div>
                 <p className="market-promotion-meta">
                   {Number(coupon.minimumSubtotal) > 0
-                    ? `Minimum order ${Number(coupon.minimumSubtotal).toFixed(2)}`
+                    ? `Minimum order $${Number(coupon.minimumSubtotal).toFixed(2)}`
                     : 'No minimum order'}
                   {expiryDate && <span>Valid through {expiryDate}</span>}
                 </p>
