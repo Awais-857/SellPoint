@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Eye, Check, X, ShieldCheck, ShieldOff } from 'lucide-react';
 import { Alert, Button, PageHeading, Dialog } from '../../../../components/common/ui';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import styles from './AdminVendorsView.module.css';
 
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -55,7 +56,7 @@ export default function AdminVendorsView({ vendors = [], loading, error, actionE
         {filtered.map(vendor => <tr key={vendor.userId}>
           <td><strong>{vendor.businessName || '—'}</strong>{vendor.taxId && <small>Tax ID: {vendor.taxId}</small>}</td>
           <td>{vendor.ownerName || '—'}</td><td>{vendor.email || '—'}</td><td>{dateLabel(vendor.registeredDate)}</td>
-          <td><span className={styles.badge} data-status={vendor.approvalStatus.toLowerCase()}>{vendor.approvalStatus}</span>{vendor.approvalStatus === 'Approved' && !vendor.isActive && <small className={styles.suspended}>Suspended</small>}</td>
+          <td><div className={styles.statusGroup}><StatusBadge status={vendor.approvalStatus} />{vendor.approvalStatus === 'Approved' && !vendor.isActive && <StatusBadge status="Suspended" />}</div></td>
           <td><div className={styles.actions}>
             <Button size="sm" variant="secondary" onClick={() => setSelected(vendor)}><Eye size={15}/> View</Button>
             {vendor.approvalStatus === 'Pending' && <><Button size="sm" onClick={() => openDecision(vendor,'approve')}><Check size={15}/> Approve</Button><Button size="sm" variant="danger" onClick={() => openDecision(vendor,'reject')}><X size={15}/> Reject</Button></>}
@@ -65,7 +66,7 @@ export default function AdminVendorsView({ vendors = [], loading, error, actionE
         </tr>)}
       </tbody></table></div>}
     {selected && <Dialog title={selected.businessName || 'Vendor details'} onClose={() => setSelected(null)} className={styles.dialog}>
-      <dl>{[['Business name',selected.businessName],['Owner',selected.ownerName],['Email',selected.email],['Tax ID',selected.taxId],['Business phone',selected.businessPhone],['Registered',dateLabel(selected.registeredDate)],['Approval status',selected.approvalStatus],['Account status',selected.approvalStatus === 'Approved' ? (selected.isActive ? 'Active' : 'Suspended') : '—'],['Rejection reason',selected.rejectionReason]].filter(([,value]) => value).map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <dl>{[['Business name',selected.businessName],['Owner',selected.ownerName],['Email',selected.email],['Tax ID',selected.taxId],['Business phone',selected.businessPhone],['Registered',dateLabel(selected.registeredDate)],['Approval status',<StatusBadge status={selected.approvalStatus}/>],['Account status',selected.approvalStatus === 'Approved' ? <StatusBadge status={selected.isActive ? 'Active' : 'Suspended'}/> : '—'],['Rejection reason',selected.rejectionReason]].filter(([,value]) => value).map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       <footer><Button variant="secondary" onClick={() => setSelected(null)}>Close</Button></footer>
     </Dialog>}
     {decision && <Dialog
