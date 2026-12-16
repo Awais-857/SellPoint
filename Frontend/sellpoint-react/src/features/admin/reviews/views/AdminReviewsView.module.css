@@ -1,7 +1,6 @@
 .page{min-width:0;color:var(--sp-text)}
 .filterPanel{margin:24px 0 18px;padding:18px 20px;border:1px solid var(--sp-border);border-radius:var(--sp-radius-lg,14px);background:var(--sp-surface)}
 .filterHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.filterHeading h2{margin:0;font-size:16px}.filterHeading p{margin:5px 0 0;color:var(--sp-text-muted);font-size:13px}.filterHeading>span{color:var(--sp-text-muted);font-size:13px}
-.filters{display:flex;flex-wrap:wrap;gap:8px}.filters button{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--sp-border);border-radius:999px;background:var(--sp-surface);color:var(--sp-text);font:inherit;font-size:13px;cursor:pointer}.filters button span{color:var(--sp-text-muted);font-size:12px}.filters button.activeFilter{border-color:var(--sp-color-primary);background:var(--sp-color-primary);color:#fff}.filters button.activeFilter span{color:#fff}
 .list{display:grid;gap:14px;margin-top:16px}.card{padding:20px 22px;border:1px solid var(--sp-border);border-radius:var(--sp-radius-lg,14px);background:var(--sp-surface);box-shadow:var(--sp-shadow-sm,0 5px 18px rgba(27,52,86,.035))}
 .cardHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.productBlock{display:flex;align-items:center;flex-wrap:wrap;gap:12px;min-width:0}.productBlock h3{margin:0;font-size:15px;font-weight:700}.rating{display:inline-flex;gap:2px;color:#d99a1d}
 

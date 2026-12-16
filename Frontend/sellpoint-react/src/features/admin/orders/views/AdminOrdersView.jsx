@@ -43,9 +43,7 @@ export default function AdminOrdersView({
         <div><h2>Orders</h2><p>Filter orders by their current status.</p></div>
         <span>{visibleOrders.length} shown</span>
       </div>
-      <div className={styles.filters}>
-        {ORDER_FILTERS.map(status => <button key={status} type="button" className={filter === status ? styles.activeFilter : ''} aria-pressed={filter === status} onClick={() => onFilterChange?.(status)}>{status}</button>)}
-      </div>
+      <AdminFilterTabs ariaLabel="Order status filters" filters={ORDER_FILTERS} selectedValue={filter} onChange={onFilterChange} />
     </section>
 
     {message && <Alert tone="success" role="status">{message}</Alert>}

@@ -466,3 +466,7 @@
     align-self: flex-start;
   }
 }
+
+/* Shared Admin filter tabs: page wrappers control their own spacing. */
+.admin-product-filters { margin: 16px 0; }
+.sp-admin-page .admin-payment-filters { margin: 12px 0 4px; }

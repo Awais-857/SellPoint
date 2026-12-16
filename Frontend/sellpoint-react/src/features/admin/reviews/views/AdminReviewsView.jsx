@@ -57,11 +57,7 @@ export default function AdminReviewsView({
         <div><h2>Reviews</h2><p>Filter reviews by their moderation status.</p></div>
         <span>{visibleReviews.length} shown</span>
       </div>
-      <div className={styles.filters}>
-        {STATUSES.map(status => <button key={status} type="button" className={filter === status ? styles.activeFilter : ''} aria-pressed={filter === status} onClick={() => setFilter(status)}>
-          {status}<span>{counts[status]}</span>
-        </button>)}
-      </div>
+      <AdminFilterTabs ariaLabel="Review status filters" filters={STATUSES.map(status => ({ value: status, label: status, count: counts[status] }))} selectedValue={filter} onChange={setFilter} />
     </section>
 
     {message && <Alert tone="success" role="status">{message}</Alert>}
