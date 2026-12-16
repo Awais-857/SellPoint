@@ -29,7 +29,7 @@ describe('CustomerOrderConfirmationView', () => {
     render(<CustomerOrderConfirmationView error="Unable to load order" onRetry={retry} onViewOrders={vi.fn()}/>);
     expect(screen.getByRole('alert')).toHaveTextContent('Unable to load order');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(retry).toHaveBeenCalledOnce();
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 
   it('renders order information, items, address and totals', () => {
@@ -42,7 +42,7 @@ describe('CustomerOrderConfirmationView', () => {
     expect(screen.getByText('Thank you for your order!')).toBeInTheDocument();
     expect(screen.getByText('#5123')).toBeInTheDocument();
     expect(screen.getByText('Desk Lamp')).toBeInTheDocument();
-    expect(screen.getByText('Home Store')).toBeInTheDocument();
+    expect(screen.getByText(/Sold by Home Store/)).toBeInTheDocument();
     expect(screen.getByText('10 Market Road, Lahore, Pakistan')).toBeInTheDocument();
     expect(screen.getByText('$115.00')).toBeInTheDocument();
   });

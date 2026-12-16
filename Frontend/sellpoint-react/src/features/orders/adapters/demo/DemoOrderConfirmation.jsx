@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDemo } from '../../../../demo/DemoProvider';
-import { getOrderDemoPayment } from '../../../../demo/demoPaymentService';
-import { simulateDemoCardPayment } from '../../../../demo/demoPaymentService';
+import { getOrderDemoPayment, simulateDemoCardPayment } from '../../../../demo/demoPaymentService';
 import CustomerFooter from '../../../../components/CustomerFooter';
 import CustomerPageLayout from '../../../../components/CustomerPageLayout';
 import DemoCustomerHeader from '../../../../demo/DemoCustomerHeader';
