@@ -10,5 +10,7 @@ export default {
         ignorePseudoClasses: ['global', 'local', 'export'],
       },
     ],
+    // Existing CSS Modules use camelCase class names; keep that project convention.
+    'selector-class-pattern': null,
   },
 };
