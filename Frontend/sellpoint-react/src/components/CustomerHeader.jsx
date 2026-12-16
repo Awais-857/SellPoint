@@ -27,13 +27,15 @@ export default function CustomerHeader({
     const [accountOpen, setAccountOpen] = useState(false);
     const accountRef = useRef(null);
     const headerRef = useRef(null);
+    const menuToggleRef = useRef(null);
+    const accountTriggerRef = useRef(null);
     const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(location.search).get('search') || '');
     const [cartCount, setCartCount] = useState(0);
     const [wishlistCount, setWishlistCount] = useState(0);
     const signedIn = demo || Boolean(localStorage.getItem('token'));
     const accountName = displayName || (demo ? '' : localStorage.getItem('username') || '');
     const resolvedAccountEmail = accountEmail || (demo ? '' : localStorage.getItem('userEmail') || '');
-    const accountInitials = accountName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+    const accountInitials = accountName.trim().split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
 
     useEffect(() => {
         setSearchTerm(new URLSearchParams(location.search).get('search') || '');
@@ -103,35 +105,25 @@ export default function CustomerHeader({
     }, [signedIn]);
 
     useEffect(() => {
-        if (!menuOpen) return undefined;
+        if (!menuOpen && !accountOpen) return undefined;
 
         const closeOnOutsideClick = event => {
-            if (headerRef.current && !headerRef.current.contains(event.target)) {
+            if (menuOpen && headerRef.current && !headerRef.current.contains(event.target)) {
                 setMenuOpen(false);
             }
-        };
-        const closeOnEscape = event => {
-            if (event.key === 'Escape') setMenuOpen(false);
-        };
-
-        document.addEventListener('pointerdown', closeOnOutsideClick);
-        document.addEventListener('keydown', closeOnEscape);
-        return () => {
-            document.removeEventListener('pointerdown', closeOnOutsideClick);
-            document.removeEventListener('keydown', closeOnEscape);
-        };
-    }, [menuOpen]);
-
-    useEffect(() => {
-        if (!accountOpen) return undefined;
-
-        const closeOnOutsideClick = event => {
-            if (accountRef.current && !accountRef.current.contains(event.target)) {
+            if (accountOpen && accountRef.current && !accountRef.current.contains(event.target)) {
                 setAccountOpen(false);
             }
         };
         const closeOnEscape = event => {
-            if (event.key === 'Escape') setAccountOpen(false);
+            if (event.key !== 'Escape') return;
+
+            event.preventDefault();
+            setMenuOpen(false);
+            setAccountOpen(false);
+
+            if (accountOpen) accountTriggerRef.current?.focus();
+            else if (menuOpen) menuToggleRef.current?.focus();
         };
 
         document.addEventListener('pointerdown', closeOnOutsideClick);
@@ -140,7 +132,7 @@ export default function CustomerHeader({
             document.removeEventListener('pointerdown', closeOnOutsideClick);
             document.removeEventListener('keydown', closeOnEscape);
         };
-    }, [accountOpen]);
+    }, [menuOpen, accountOpen]);
 
     const closeMenus = () => {
         setMenuOpen(false);
@@ -200,16 +192,18 @@ export default function CustomerHeader({
             </button>
 
             <button
+                ref={menuToggleRef}
                 className="sp-customer-menu-toggle"
                 type="button"
                 aria-label={menuOpen ? 'Close customer navigation' : 'Open customer navigation'}
                 aria-expanded={menuOpen}
+                aria-controls="sp-customer-navigation"
                 onClick={() => setMenuOpen(value => !value)}
             >
                 {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
 
-            <nav className={menuOpen ? 'sp-customer-nav is-open' : 'sp-customer-nav'} aria-label="Customer navigation">
+            <nav id="sp-customer-navigation" className={menuOpen ? 'sp-customer-nav is-open' : 'sp-customer-nav'} aria-label="Customer navigation">
                 <div className="sp-customer-links">
                     {links.map(link => (
                         <button
@@ -260,10 +254,12 @@ export default function CustomerHeader({
                     {headerTools}
                     <div className="sp-customer-account" ref={accountRef}>
                         <button
+                            ref={accountTriggerRef}
                             type="button"
                             className="sp-customer-account-trigger"
                             aria-expanded={accountOpen}
                             aria-haspopup="true"
+                            aria-controls="sp-customer-account-menu"
                             aria-label={accountName ? `Account menu for ${accountName}` : 'Open account menu'}
                             onClick={() => setAccountOpen(value => !value)}
                         >
@@ -271,7 +267,7 @@ export default function CustomerHeader({
                             <span>Account</span>
                         </button>
                         {accountOpen && (
-                            <div className="sp-customer-account-menu" aria-label="Customer account menu">
+                            <div id="sp-customer-account-menu" className="sp-customer-account-menu" role="group" aria-label="Customer account menu">
                                 {signedIn && (
                                     <div className="sp-customer-account-summary">
                                         <span className="sp-customer-account-avatar">{accountInitials || <UserRound size={17} aria-hidden="true" />}</span>
