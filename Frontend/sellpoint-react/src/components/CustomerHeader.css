@@ -58,3 +58,28 @@
 /* Keep equivalent header action icons visually consistent across roles. */
 .sp-customer-actions .sp-customer-icon-action svg,
 .sp-customer-actions .demo-notification-trigger svg{stroke-width:1.8}
+
+/* Improve focus visibility for keyboard users and maintain a visible active route. */
+.sp-customer-links > button:focus-visible,
+.sp-customer-actions > button:focus-visible,
+.sp-customer-search button:focus-visible,
+.sp-customer-account-menu > button:focus-visible {
+  outline: 2px solid var(--sp-color-primary, #2563eb);
+  outline-offset: 2px;
+}
+
+.sp-customer-account-trigger[aria-expanded="true"] {
+  background: var(--sp-color-primary-soft, #eff6ff);
+  color: var(--sp-color-primary, #2563eb);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-customer-header *,
+  .sp-customer-header *::before,
+  .sp-customer-header *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
