@@ -46,7 +46,7 @@ export default function ApiVendorProducts() {
       await loadProducts();
     } catch (err) {
       const message = err.response?.data?.message || 'Could not save this product. Please try again.';
-      throw new Error(message);
+      throw new Error(message, { cause: err });
     } finally {
       setSaving(false);
     }

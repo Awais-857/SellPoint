@@ -42,7 +42,7 @@ export default function ApiAdminCategories() {
       setMessage(successMessage);
       await loadCategories(true);
     } catch (err) {
-      throw new Error(err.response?.data?.message || err.response?.data?.title || 'The category action could not be completed.');
+      throw new Error(err.response?.data?.message || err.response?.data?.title || 'The category action could not be completed.', { cause: err });
     } finally { setSubmitting(false); }
   };
 

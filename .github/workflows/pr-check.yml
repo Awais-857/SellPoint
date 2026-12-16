@@ -41,6 +41,14 @@ jobs:
         working-directory: Frontend/sellpoint-react
         run: npm ci
 
+      - name: Lint frontend JavaScript
+        working-directory: Frontend/sellpoint-react
+        run: npm run lint
+
+      - name: Lint frontend CSS
+        working-directory: Frontend/sellpoint-react
+        run: npm run lint:css
+
       - name: Run frontend tests
         working-directory: Frontend/sellpoint-react
         env:

@@ -40,7 +40,7 @@ export default function ApiAdminReviews() {
       setMessage(decision === 'Removed' ? 'Review removed from the marketplace.' : `Review ${decision.toLowerCase()}.`);
       await loadReviews();
     } catch (err) {
-      throw new Error(err.response?.data?.message || 'The review could not be updated. Please try again.');
+      throw new Error(err.response?.data?.message || 'The review could not be updated. Please try again.', { cause: err });
     } finally {
       setActionLoading(false);
     }

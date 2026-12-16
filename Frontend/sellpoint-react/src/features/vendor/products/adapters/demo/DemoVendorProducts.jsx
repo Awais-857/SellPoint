@@ -20,7 +20,7 @@ export default function DemoVendorProducts() {
       updateDemoState(current => saveVendorProduct(current, vendorId, form, null));
       setError('');
     } catch (err) {
-      throw new Error(err.message || 'Could not save this product.');
+      throw new Error(err.message || 'Could not save this product.', { cause: err });
     }
   };
 
@@ -29,7 +29,7 @@ export default function DemoVendorProducts() {
       updateDemoState(current => saveVendorProduct(current, vendorId, form, product.productId));
       setError('');
     } catch (err) {
-      throw new Error(err.message || 'Could not save this product.');
+      throw new Error(err.message || 'Could not save this product.', { cause: err });
     }
   };
 
