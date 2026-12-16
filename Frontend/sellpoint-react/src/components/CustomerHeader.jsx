@@ -35,7 +35,7 @@ export default function CustomerHeader({
     const signedIn = demo || Boolean(localStorage.getItem('token'));
     const accountName = displayName || (demo ? '' : localStorage.getItem('username') || '');
     const resolvedAccountEmail = accountEmail || (demo ? '' : localStorage.getItem('userEmail') || '');
-    const accountInitials = accountName.trim().split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+    const accountInitials = accountName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
 
     useEffect(() => {
         setSearchTerm(new URLSearchParams(location.search).get('search') || '');
