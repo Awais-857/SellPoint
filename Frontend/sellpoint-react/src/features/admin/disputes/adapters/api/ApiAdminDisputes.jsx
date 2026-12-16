@@ -23,7 +23,7 @@ export default function ApiAdminDisputes() {
       await api.post(`/admin/disputes/resolve/${disputeId}`, { action, adminNotes });
       setMessage(action === 'Refund' ? 'Refund request recorded for manual processing.' : 'Dispute decision saved.');
       await load();
-    } catch (err) { throw new Error(err.response?.data?.message || 'The dispute decision could not be saved.'); }
+    } catch (err) { throw new Error(err.response?.data?.message || 'The dispute decision could not be saved.', { cause: err }); }
     finally { setActionLoading(false); }
   };
   return <div className="demo-admin-page">

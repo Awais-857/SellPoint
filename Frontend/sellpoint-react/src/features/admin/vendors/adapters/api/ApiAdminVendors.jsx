@@ -29,9 +29,13 @@ export default function ApiAdminVendors() {
   const runAction = async (action, successMessage) => {
     setActionLoading(true);
     setMessage('');
-    try { await action(); setMessage(successMessage); await loadVendors(); }
-    catch (err) { throw err; }
-    finally { setActionLoading(false); }
+    try {
+      await action();
+      setMessage(successMessage);
+      await loadVendors();
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const approve = vendor => runAction(() => api.post('/admin/vendors/approve', { userId: vendor.userId, status: 'Approved' }), 'Vendor approved successfully.');
