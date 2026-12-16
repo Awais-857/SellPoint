@@ -84,9 +84,13 @@
   color: var(--sp-text);
 }
 .sp-admin-page .demo-admin-filter button.active {
-  background: var(--sp-color-primary-soft);
+  background: var(--sp-color-primary);
   border-color: var(--sp-color-primary);
-  color: var(--sp-color-primary);
+  color: #fff;
+}
+.sp-admin-page .demo-admin-filter button.active span {
+  color: #fff;
+  opacity: 1;
 }
 .sp-admin-page .demo-admin-filter button span {
   font-variant-numeric: tabular-nums;
