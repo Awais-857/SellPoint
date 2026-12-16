@@ -4,6 +4,7 @@ import { useDemo } from '../../../../../demo/DemoProvider';
 import { recordDemoCashCollection } from '../../../../../demo/demoPaymentService';
 import DemoAdminPage from '../../../components/DemoAdminPage';
 import { Card } from '../../../../../components/common/ui';
+import StatusBadge from '../../../../../components/common/StatusBadge';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -46,7 +47,7 @@ export default function DemoAdminPayments() {
           <td><strong>#{payment.paymentId}</strong></td><td>#{payment.orderId}</td><td>{order?.customerName || `Customer #${payment.customerId}`}</td>
           <td>{payment.method === 'Demo Card (no charge)' ? 'Simulated card' : 'Cash on delivery'}</td>
           <td>{money(payment.amount)}</td><td>{money(payment.refundedAmount)}</td>
-          <td><span className={`demo-admin-pill ${payment.status === 'Paid' ? 'approved' : payment.status === 'Failed' ? 'rejected' : payment.status === 'Refunded' ? 'refunded' : payment.status === 'Partially Refunded' ? 'partially-refunded' : 'pending'}`}>{payment.status}</span></td>
+          <td><StatusBadge status={payment.status} /></td>
           <td>{dateLabel(payment.createdAt)}</td>
           <td>{['CashOnDelivery', 'Cash on delivery'].includes(payment.method) && payment.status === 'Pending' && order?.orderStatus === 'Delivered'
             ? <button className="demo-admin-primary" onClick={() => collectCash(order.orderId)}>Mark collected</button>
@@ -56,7 +57,7 @@ export default function DemoAdminPayments() {
     </tbody></table></div> : <p className="demo-admin-empty">No payments match this status.</p>}
     <section className="demo-admin-report-card demo-payment-refund-history"><h2>Refund history</h2>
       {payments.some(payment => (payment.refunds || []).length) ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Refund reference</th><th>Payment</th><th>Order</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
-        {payments.flatMap(payment => (payment.refunds || []).map(refund => <tr key={refund.refundId}><td><strong>{refund.reference}</strong></td><td>#{payment.paymentId}</td><td>#{payment.orderId}</td><td>{money(refund.amount)}</td><td><span className={`demo-admin-pill ${refund.status === 'Completed' ? 'refunded' : 'pending'}`}>{refund.status}</span></td><td>{dateLabel(refund.createdAt)}</td></tr>))}
+        {payments.flatMap(payment => (payment.refunds || []).map(refund => <tr key={refund.refundId}><td><strong>{refund.reference}</strong></td><td>#{payment.paymentId}</td><td>#{payment.orderId}</td><td>{money(refund.amount)}</td><td><StatusBadge status={refund.status} /></td><td>{dateLabel(refund.createdAt)}</td></tr>))}
       </tbody></table></div> : <p>No simulated refunds have been recorded yet.</p>}
     </section>
     <p className="demo-shop-muted">Cash-on-delivery records remain Pending until an administrator records the simulated collection here. This demo does not connect to a courier, bank, card processor or payment gateway.</p>
