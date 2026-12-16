@@ -74,6 +74,7 @@ describe('MarketplaceHomeView', () => {
       />
     );
 
+    expect(screen.getByText('$5.00 off')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Copy was unavailable');
   });
