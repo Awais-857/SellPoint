@@ -1,4 +1,3 @@
-import React from 'react';
 import { ArrowRight, CheckCircle2, CircleX, CreditCard, MapPin, Package, ShoppingBag, Truck } from 'lucide-react';
 import styles from './CustomerOrderConfirmationView.module.css';
 
@@ -34,7 +33,6 @@ export default function CustomerOrderConfirmationView({
   </section>;
 
   const failed = String(order.paymentStatus || '').toLowerCase() === 'failed';
-  const cancelled = String(order.orderStatus || '').toLowerCase() === 'cancelled';
   const address = order.shippingAddress || [
     order.recipientName, order.addressLine1, order.addressLine2,
     order.city, order.state, order.zipCode, order.country
