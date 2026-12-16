@@ -10,6 +10,7 @@
 }
 .nav button {
   width: 100%;
+  min-width: 0;
   padding: 11px 13px;
   border: 0;
   border-radius: 7px;
@@ -36,5 +37,9 @@
 }
 @media (max-width: 850px) {
   .nav { position: static; flex-direction: row; flex-wrap: wrap; }
-  .nav button { width: auto; flex: 1 1 auto; text-align: center; }
+  .nav button { width: auto; flex: 1 1 120px; text-align: center; }
+}
+@media (max-width: 420px) {
+  .nav { gap: 5px; padding: 8px; }
+  .nav button { flex-basis: calc(50% - 5px); padding: 10px 8px; font-size: 13px; }
 }
