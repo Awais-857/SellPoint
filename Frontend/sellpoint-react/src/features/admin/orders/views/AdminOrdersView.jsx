@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Eye, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Alert, Button, Dialog, EmptyState, PageHeading } from '../../../../components/common/ui';
 import StatusBadge from '../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../components/AdminFilterTabs';
 import styles from './AdminOrdersView.module.css';
 
 export const ORDER_FILTERS = ['All', 'Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
@@ -43,9 +44,7 @@ export default function AdminOrdersView({
         <div><h2>Orders</h2><p>Filter orders by their current status.</p></div>
         <span>{visibleOrders.length} shown</span>
       </div>
-      <div className={styles.filters}>
-        {ORDER_FILTERS.map(status => <button key={status} type="button" className={filter === status ? styles.activeFilter : ''} aria-pressed={filter === status} onClick={() => onFilterChange?.(status)}>{status}</button>)}
-      </div>
+      <AdminFilterTabs ariaLabel="Order status filters" filters={ORDER_FILTERS} selectedValue={filter} onChange={onFilterChange} />
     </section>
 
     {message && <Alert tone="success" role="status">{message}</Alert>}

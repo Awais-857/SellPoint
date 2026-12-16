@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Eye, Check, X, ShieldCheck, ShieldOff } from 'lucide-react';
 import { Alert, Button, PageHeading, Dialog } from '../../../../components/common/ui';
 import StatusBadge from '../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../components/AdminFilterTabs';
 import styles from './AdminVendorsView.module.css';
 
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -46,9 +47,7 @@ export default function AdminVendorsView({ vendors = [], loading, error, actionE
     {message && <p className={styles.message} role="status">{message}</p>}
     {localError && <Alert tone="danger" role="alert">{localError}</Alert>}
     <div className={styles.toolbar}>
-      <div className={styles.filters} role="group" aria-label="Filter vendors">
-        {['all','pending','approved','rejected','suspended'].map(value => <button key={value} type="button" aria-pressed={filter === value} className={filter === value ? styles.active : ''} onClick={() => setFilter(value)}>{value === 'all' ? 'All vendors' : value[0].toUpperCase() + value.slice(1)}</button>)}
-      </div>
+      <AdminFilterTabs ariaLabel="Filter vendors" selectedValue={filter} onChange={setFilter} filters={[{ value: 'all', label: 'All vendors' }, 'pending', 'approved', 'rejected', 'suspended']} />
       <span className={styles.count}>{filtered.length} {filtered.length === 1 ? 'vendor' : 'vendors'}</span>
     </div>
     {loading ? <div className={styles.state} role="status">Loading vendors…</div> : filtered.length === 0 ? <div className={styles.empty} role="status"><strong>No vendors found</strong><span>{filter === 'pending' ? 'No vendors are waiting for approval.' : 'There are no vendors in this filter.'}</span></div> :

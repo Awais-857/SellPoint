@@ -1,7 +1,6 @@
 .page{min-width:0;color:var(--sp-text)}
 .panel{margin:24px 0 18px;padding:18px 20px;border:1px solid var(--sp-border);border-radius:var(--sp-radius-lg,14px);background:var(--sp-surface)}
 .filterHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.filterHeader h2{margin:0;font-size:16px}.filterHeader p{margin:5px 0 0;color:var(--sp-text-muted);font-size:13px}.filterHeader>span{color:var(--sp-text-muted);font-size:13px}
-.filters{display:flex;flex-wrap:wrap;gap:8px}.filters button{padding:8px 13px;border:1px solid var(--sp-border);border-radius:999px;background:var(--sp-surface);color:var(--sp-text);font:inherit;font-size:13px;cursor:pointer}.filters button.activeFilter{border-color:var(--sp-color-primary);background:var(--sp-color-primary);color:#fff}
 .tableWrap,.itemsWrap{overflow-x:auto;border:1px solid var(--sp-border);border-radius:12px;background:var(--sp-surface)}
 .table,.itemsTable{width:100%;border-collapse:collapse;text-align:left}.table{min-width:940px}.itemsTable{min-width:650px}.table th,.itemsTable th{background:var(--sp-surface-muted,var(--sp-bg));color:var(--sp-text-muted);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.table th,.table td,.itemsTable th,.itemsTable td{padding:13px 14px;border-bottom:1px solid var(--sp-border);vertical-align:middle}.table tr:last-child td,.itemsTable tr:last-child td{border-bottom:0}.table td,.itemsTable td{font-size:13px}.table td strong{font-weight:700}
 

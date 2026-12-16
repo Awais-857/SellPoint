@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { FileText, RefreshCw } from 'lucide-react';
 import { Alert, Button, Dialog, EmptyState, PageHeading } from '../../../../components/common/ui';
 import StatusBadge from '../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../components/AdminFilterTabs';
 import styles from './AdminDisputesView.module.css';
 const STATUSES = ['Pending', 'Under Review', 'Resolved', 'Rejected', 'All'];
 const ACTIONS = [{ value: 'UnderReview', label: 'Move to Under Review' }, { value: 'Resolve', label: 'Resolve without refund' }, { value: 'Reject', label: 'Reject dispute' }, { value: 'Refund', label: 'Issue refund' }, { value: 'CancelOrder', label: 'Cancel order' }];
@@ -18,7 +19,7 @@ export default function AdminDisputesView({ disputes = [], loading = false, erro
   return <main className={styles.page}>
     <PageHeading eyebrow="CUSTOMER & SELLER SUPPORT" title="Dispute management" description="Review order disputes, record decisions and keep related order and payment records aligned." />
     {simulated && <Alert tone="info" role="status">Demo mode: decisions and refunds are simulated in local demo data. No real payment is made.</Alert>}
-    <section className={styles.filtersPanel} aria-label="Dispute status filters"><div className={styles.filterHeading}><div><h2>Disputes</h2><p>Filter disputes by their current status.</p></div><span>{visible.length} shown</span></div><div className={styles.filters}>{STATUSES.map(status => <button key={status} type="button" className={filter === status ? styles.active : ''} aria-pressed={filter === status} onClick={() => setFilter(status)}>{status}<span>{counts[status]}</span></button>)}</div></section>
+    <section className={styles.filtersPanel} aria-label="Dispute status filters"><div className={styles.filterHeading}><div><h2>Disputes</h2><p>Filter disputes by their current status.</p></div><span>{visible.length} shown</span></div><AdminFilterTabs ariaLabel="Dispute status filters" filters={STATUSES.map(status => ({ value: status, label: status, count: counts[status] }))} selectedValue={filter} onChange={setFilter} /></section>
     {message && <Alert tone="success" role="status">{message}</Alert>}
     {error && <Alert tone="danger" role="alert">{error} {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}><RefreshCw size={14}/> Try again</Button>}</Alert>}
     {loading ? <div className={styles.state} role="status">Loading disputes…</div> : visible.length === 0 ? <EmptyState title={filter === 'All' ? 'No disputes yet' : `No ${filter.toLowerCase()} disputes`} description="Disputes raised by customers or vendors will appear here." /> : <div className={styles.list}>{visible.map(item => <article className={styles.card} key={item.disputeId}>

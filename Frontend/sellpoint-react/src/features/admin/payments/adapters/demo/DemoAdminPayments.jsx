@@ -5,6 +5,7 @@ import { recordDemoCashCollection } from '../../../../../demo/demoPaymentService
 import DemoAdminPage from '../../../components/DemoAdminPage';
 import { Card } from '../../../../../components/common/ui';
 import StatusBadge from '../../../../../components/common/StatusBadge';
+import AdminFilterTabs from '../../../components/AdminFilterTabs';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
 const dateLabel = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -38,7 +39,7 @@ export default function DemoAdminPayments() {
     {message && <p className="demo-admin-message" role="status">{message}</p>}
     <section className="demo-admin-filter-panel" aria-label="Payment status filters">
       <div className="demo-admin-filter-heading"><div><h2>Payment records</h2><p>Filter order-linked records by their current payment status.</p></div><span>{visiblePayments.length} shown</span></div>
-      <div className="demo-admin-filter">{paymentFilters.map(value => <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} <span>({value === 'All' ? payments.length : payments.filter(item => item.status === value).length})</span></button>)}</div>
+      <AdminFilterTabs ariaLabel="Payment status filters" filters={paymentFilters.map(value => ({ value, label: value, count: value === 'All' ? payments.length : payments.filter(item => item.status === value).length }))} selectedValue={filter} onChange={setFilter} className="admin-payment-filters" />
     </section>
     {visiblePayments.length ? <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Payment</th><th>Order</th><th>Customer</th><th>Method</th><th>Amount</th><th>Refunded</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>
       {visiblePayments.map(payment => {

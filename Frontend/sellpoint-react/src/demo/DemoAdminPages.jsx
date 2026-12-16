@@ -4,6 +4,7 @@ import { getAdminOverview, moderateAdminProduct } from './demoAdminService';
 import './demoAdmin.css';
 import { DemoDashboardChrome } from './DemoDashboardChrome';
 import DemoAdminPage from '../features/admin/components/DemoAdminPage';
+import AdminFilterTabs from '../features/admin/components/AdminFilterTabs';
 import AdminDashboardView from '../components/AdminDashboardView';
 
 const money = value => `$${Number(value || 0).toFixed(2)}`;
@@ -56,10 +57,11 @@ export function DemoAdminProducts() {
   const { demoState, updateDemoState } = useAdminState();
   const [filter, setFilter] = useState('Pending');
   const [message, setMessage] = useState('');
-  const products = demoState.products
+  const allProducts = demoState.products
     .map(product => ({ ...product, moderationStatus: product.moderationStatus || 'Approved' }))
-    .filter(product => filter === 'All' || product.moderationStatus === filter)
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const products = allProducts.filter(product => filter === 'All' || product.moderationStatus === filter);
+  const productFilters = ['Pending', 'Approved', 'Rejected', 'All'].map(value => ({ value, label: value, count: value === 'All' ? allProducts.length : allProducts.filter(product => product.moderationStatus === value).length }));
 
   const decide = (productId, decision) => {
     let reason = '';
@@ -79,7 +81,7 @@ export function DemoAdminProducts() {
   };
 
   return <DemoAdminPage active="products" eyebrow="PRODUCT LISTING REVIEW" title="Product moderation" description="Review vendor submissions before they become visible in the public marketplace.">
-    <div className="demo-admin-filter">{['Pending', 'Approved', 'Rejected', 'All'].map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div>
+    <AdminFilterTabs ariaLabel="Product moderation filters" filters={productFilters} selectedValue={filter} onChange={setFilter} className="admin-product-filters" />
     {message && <p className="demo-admin-message" role="status">{message}</p>}
     {products.length === 0 ? <div className="demo-admin-empty">No products match this filter.</div> :
       <div className="demo-admin-table-wrap"><table className="demo-admin-table"><thead><tr><th>Product</th><th>Vendor</th><th>Category</th><th>Price</th><th>Stock</th><th>Moderation</th><th>Reason</th><th>Actions</th></tr></thead><tbody>
