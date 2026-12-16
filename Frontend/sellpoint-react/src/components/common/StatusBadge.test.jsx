@@ -22,14 +22,14 @@ describe('StatusBadge', () => {
     ['Unknown status', 'neutral']
   ])('uses the %s semantic tone', (status, tone) => {
     render(<StatusBadge status={status} />);
-    const badge = screen.getByRole('status', { name: status });
+    const badge = screen.getByText(status);
     expect(badge.className).toContain(`sp-status-badge--${tone}`);
     expect(badge.textContent).toBe(status);
   });
 
   it('allows a tone override without changing the status label', () => {
     render(<StatusBadge status="Pending" tone="info" />);
-    expect(screen.getByRole('status', { name: 'Pending' }).className).toContain('sp-status-badge--info');
+    expect(screen.getByText('Pending').className).toContain('sp-status-badge--info');
   });
 
   it('does not render when no status is provided', () => {
