@@ -130,7 +130,7 @@ export default function VendorRevenueView({
               )}
             </section>
 
-            <section className={styles.panel}>
+            <section className={`${styles.panel} ${styles.quickActionsPanel}`}>
               <div className={styles.panelHeading}><h2>Quick actions</h2><p>Continue managing your store</p></div>
               <div className={styles.actions}>
                 <button type="button" onClick={onViewOrders}>View all orders</button>
