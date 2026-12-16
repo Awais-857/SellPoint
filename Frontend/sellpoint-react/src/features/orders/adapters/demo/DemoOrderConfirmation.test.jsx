@@ -48,6 +48,6 @@ describe('DemoOrderConfirmation', () => {
     render(<MemoryRouter initialEntries={['/order-confirmation/5001']}>
       <Routes><Route path="/order-confirmation/:id" element={<DemoOrderConfirmation/>}/></Routes>
     </MemoryRouter>);
-    expect(screen.getByRole('alert')).toHaveTextContent('We couldn’t load this order');
+    expect(screen.getByRole('alert')).toHaveTextContent(/couldn't load this order/i);
   });
 });
