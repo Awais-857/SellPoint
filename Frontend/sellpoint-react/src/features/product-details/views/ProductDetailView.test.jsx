@@ -100,6 +100,17 @@ describe('ProductDetailView', () => {
     expect(screen.queryByText('No reviews yet. Be the first to review this product!')).not.toBeInTheDocument();
   });
 
+  test('retries a failed review request', async () => {
+    const service = createService();
+    service.getProductReviews.mockRejectedValueOnce(new Error('Network unavailable'))
+      .mockResolvedValue([{ reviewId: 1, customerName: 'Customer', rating: 5, comment: 'Great', createdDate: '2026-12-01' }]);
+    renderDetail(service);
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+    fireEvent.click(retry);
+    expect(await screen.findByText('Great')).toBeInTheDocument();
+    expect(service.getProductReviews).toHaveBeenCalledTimes(2);
+  });
+
   test('supports variant selection and quantity controls', async () => {
     renderDetail(createService());
     await screen.findByRole('heading', { name: 'Demo headphones' });
