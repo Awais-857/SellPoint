@@ -11,26 +11,26 @@ export default function RelatedProductCard({ product }) {
   const reviewCount = Number(product.reviewCount || 0);
 
   return (
-    <article className={styles.relatedCard}>
-      <Link className={styles.relatedCardLink} to={`/product/${product.productId}`}
+    <article className={styles.card}>
+      <Link className={styles.cardLink} to={`/product/${product.productId}`}
         aria-label={`View ${product.productName}`}>
-        <div className={styles.relatedImage}>
+        <div className={styles.image}>
           {product.imageUrl
             ? <img src={product.imageUrl} alt="" loading="lazy" />
-            : <span className={styles.noImageSmall}>No image</span>}
+            : <span className={styles.imageFallback}>No image</span>}
         </div>
-        <div className={styles.relatedCardInfo}>
+        <div className={styles.cardInfo}>
           <h3>{product.productName}</h3>
-          {product.businessName && <p className={styles.relatedVendor}>{product.businessName}</p>}
+          {product.businessName && <p className={styles.vendor}>{product.businessName}</p>}
           {reviewCount > 0 && (
-            <p className={styles.relatedRating} aria-label={`${rating} out of 5 stars, ${reviewCount} reviews`}>
+            <p className={styles.rating} aria-label={`${rating} out of 5 stars, ${reviewCount} reviews`}>
               <span aria-hidden="true">{'★'.repeat(Math.floor(rating))}{'☆'.repeat(5 - Math.floor(rating))}</span>
               <span>({reviewCount})</span>
             </p>
           )}
-          <p className={styles.relatedPrice}>
+          <p className={styles.price}>
             {hasDiscount
-              ? <><span className={styles.relatedOriginalPrice}>{formatPrice(product.price)}</span> {formatPrice(discountedPrice)}</>
+              ? <><span className={styles.originalPrice}>{formatPrice(product.price)}</span> {formatPrice(discountedPrice)}</>
               : formatPrice(product.price)}
           </p>
         </div>
