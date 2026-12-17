@@ -100,6 +100,9 @@ describe('ProductListingView', () => {
     expect(rating).not.toHaveAttribute('open');
     expect(availability).not.toHaveAttribute('open');
 
+    // Categories load asynchronously through the catalogue controller.
+    await screen.findByRole('button', { name: 'Electronics' });
+
     fireEvent.click(screen.getByText('Categories'));
     expect(categories).not.toHaveAttribute('open');
     fireEvent.click(screen.getByText('Categories'));
