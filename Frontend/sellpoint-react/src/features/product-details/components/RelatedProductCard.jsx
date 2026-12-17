@@ -20,7 +20,7 @@ export default function RelatedProductCard({ product }) {
             : <span className={styles['image-fallback']}>No image</span>}
         </div>
         <div className={styles.info}>
-          <h3>{product.productName}</h3>
+          <h3 className={styles.name}>{product.productName}</h3>
           {product.businessName && <p className={styles.vendor}>{product.businessName}</p>}
           {reviewCount > 0 && (
             <p className={styles.rating} aria-label={`${rating} out of 5 stars, ${reviewCount} reviews`}>
