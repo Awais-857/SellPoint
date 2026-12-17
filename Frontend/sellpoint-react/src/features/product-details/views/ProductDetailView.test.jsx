@@ -76,6 +76,14 @@ describe('ProductDetailView', () => {
     expect(await screen.findByRole('heading', { name: 'Product not found' })).toBeInTheDocument();
   });
 
+  test('treats an API 404 response as a missing product', async () => {
+    const service = createService();
+    service.getProductById.mockRejectedValue({ response: { status: 404 } });
+    renderDetail(service);
+    expect(await screen.findByRole('heading', { name: 'Product not found' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
   test('shows a retryable error when the product request fails', async () => {
     const service = createService();
     service.getProductById.mockRejectedValue(new Error('Network unavailable'));
