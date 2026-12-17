@@ -65,7 +65,7 @@ export default function ProductDetailView({
         </div>
 
         <section className={styles['product-info']} aria-labelledby="product-title">
-          <div className={styles['product-title']Row}>
+          <div className={styles['product-title-row']}>
             <h1 id="product-title" className={styles['product-title']}>{product.productName}</h1>
             <WishlistButton product={product} />
           </div>
@@ -88,15 +88,15 @@ export default function ProductDetailView({
           <div className={styles['product-price-section']}>
             {hasDiscount ? (
               <>
-                <span className={styles['original-price-large']}${displayedPrice.toFixed(2)}</span>
-                <span className={styles['discounted-price-large']}${discountedPrice.toFixed(2)}</span>
+                <span className={styles['original-price-large']}>${displayedPrice.toFixed(2)}</span>
+                <span className={styles['discounted-price-large']}>${discountedPrice.toFixed(2)}</span>
                 <span className={styles['savings']}>You save: ${savings.toFixed(2)}</span>
               </>
-            ) : <span className={styles['price-large']}${displayedPrice.toFixed(2)}</span>}
+            ) : <span className={styles['price-large']}>${displayedPrice.toFixed(2)}</span>}
           </div>
 
           {isDemoMode && Array.isArray(product.variants) && product.variants.length > 0 && (
-            <div className={styles.variantSelector}>
+            <div className={styles['variant-selector']}>
               <label htmlFor="product-variant">Choose an option</label>
               <select id="product-variant" value={selectedVariant?.variantId || ''}
                 onChange={event => onVariantChange(event.target.value)}>
@@ -161,7 +161,7 @@ export default function ProductDetailView({
       <section className={styles['reviews-section']} aria-labelledby="reviews-heading">
         <h2 id="reviews-heading">Customer Reviews</h2>
         {reviewError ? (
-          <div className={styles.reviewError} role="alert">
+          <div className={styles['review-error']} role="alert">
             <p>{reviewError}</p>
             <button type="button" onClick={onRetryReviews}>Try again</button>
           </div>
@@ -181,9 +181,9 @@ export default function ProductDetailView({
                   </time>
                 </div>
                 <p className={styles['review-comment']}>{review.comment}</p>
-                {review.verifiedPurchase && <span className={styles.verifiedPurchase}>✓ Verified purchase</span>}
+                {review.verifiedPurchase && <span className={styles['verified-purchase']}>✓ Verified purchase</span>}
                 {review.vendorResponse && (
-                  <div className={styles.vendorResponse}>
+                  <div className={styles['vendor-response']}>
                     <strong>Response from {review.vendorResponse.vendorName}</strong>
                     <p>{review.vendorResponse.comment}</p>
                     <small>{new Date(review.vendorResponse.respondedAt).toLocaleDateString()}</small>
