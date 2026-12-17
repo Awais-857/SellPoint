@@ -86,7 +86,7 @@ describe('ProductListingView', () => {
     });
   });
 
-  test('renders independent filter accordions collapsed by default and retains selected values when reopened', async () => {
+  test('opens Categories by default and retains independent accordion state and selected values', async () => {
     const catalogService = createCatalogService();
     renderCatalogue(catalogService, true);
 
@@ -126,8 +126,6 @@ describe('ProductListingView', () => {
 
     renderCatalogue(catalogService);
 
-    await screen.findByText('Categories');
-    fireEvent.click(screen.getByText('Categories'));
     await screen.findByRole('button', { name: 'Electronics' });
     fireEvent.click(screen.getByRole('button', { name: 'Electronics' }));
 
