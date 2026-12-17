@@ -10,7 +10,8 @@ import DemoAdminReturns from '../../features/admin/returns/adapters/demo/DemoAdm
 import { DemoVendorStoreProfile } from '../../demo/DemoStorePages';
 import DemoStoreListing from '../../features/stores/adapters/demo/DemoStoreListing';
 import DemoStoreDetail from '../../features/stores/adapters/demo/DemoStoreDetail';
-import { DemoOrderConfirmation, DemoOrderTracking } from '../../demo/DemoCustomerPages';
+import DemoOrderConfirmation from '../../features/orders/adapters/demo/DemoOrderConfirmation';
+import { DemoOrderTracking } from '../../demo/DemoCustomerPages';
 import DemoCheckout from '../../features/cart-checkout/adapters/demo/DemoCheckout';
 import DemoOrderHistory from '../../features/orders/adapters/demo/DemoOrderHistory';
 import DemoOrderDetail from '../../features/orders/adapters/demo/DemoOrderDetail';
