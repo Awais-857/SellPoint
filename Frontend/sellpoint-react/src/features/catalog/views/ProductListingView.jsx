@@ -2,13 +2,13 @@
 import ProductCard from '../../../components/ProductCard';
 import styles from '../../../components/ProductListing.module.css';
 
-function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
+function ProductListingView({ controller, isDemoMode, Header, Footer, onAddToCart }) {
     const {
-        products, categories, loading, error, selectedCategory, searchTerm,
+        products, categories, loading, error, selectedCategory,
         minPrice, maxPrice, minRating, inStock, sortBy, sortOrder, filtersOpen,
-        currentPage, totalPages, totalProducts, setSearchTerm, setMinPrice,
+        currentPage, totalPages, totalProducts, setMinPrice,
         setMaxPrice, setMinRating, setInStock, setCurrentPage, setFiltersOpen,
-        handleSearch, handleCategoryChange, handleSortChange, handleClearFilters,
+        handleCategoryChange, handleSortChange, handleClearFilters,
         handleRemoveFilter, fetchProducts, goToPage, activeFilters
     } = controller;
 
@@ -153,20 +153,6 @@ function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
                         </div>
                     </div>
 
-                    {/* Search Bar */}
-                    <form onSubmit={handleSearch} className={styles['search-bar']} role="search">
-                        <input
-                            type="search"
-                            aria-label="Search marketplace products"
-                            placeholder={isDemoMode
-                                ? "Search products, stores or categories..."
-                                : "Search products..."}
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        <button type="submit">Search</button>
-                    </form>
-
                     {/* Results and sorting controls */}
                     <div className={styles['catalogue-toolbar']}>
                         <div className={styles['results-info']} aria-live="polite">
@@ -309,6 +295,7 @@ function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
                     )}
                 </div>
             </div>
+            {Footer ? <Footer /> : null}
         </div>
     );
 }
