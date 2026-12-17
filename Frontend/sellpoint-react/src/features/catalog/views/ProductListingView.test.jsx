@@ -49,6 +49,7 @@ describe('ProductListingView', () => {
       expect(catalogService.listProducts).toHaveBeenCalled();
     });
 
+    fireEvent.click(screen.getByText('Categories'));
     expect(screen.getByRole('button', { name: 'Electronics' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'No products found' })).toBeInTheDocument();
   });
@@ -124,6 +125,8 @@ describe('ProductListingView', () => {
 
     renderCatalogue(catalogService);
 
+    await screen.findByText('Categories');
+    fireEvent.click(screen.getByText('Categories'));
     await screen.findByRole('button', { name: 'Electronics' });
     fireEvent.click(screen.getByRole('button', { name: 'Electronics' }));
 
