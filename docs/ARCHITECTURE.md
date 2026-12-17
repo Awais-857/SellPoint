@@ -1,227 +1,237 @@
 # SellPoint — Software Architecture
 
-## 1. Purpose and Status
+## 1. Purpose and Scope
 
-This document describes SellPoint's software architecture, the responsibilities of its main parts, and the direction for improving maintainability.
+This document describes the software architecture of SellPoint, including its major components, responsibilities, data flows, operating modes and technical boundaries. It also records the architectural direction for incremental improvements.
 
 SellPoint is a multi-vendor marketplace with two operating modes:
 
 - **API Mode** uses the ASP.NET Core API and SQL Server.
-- **Demo Mode** runs with fictional data in the browser and does not require the backend or database.
+- **Demo Mode** operates independently in the browser using fictional sample data.
 
-The architecture described here is the agreed direction. Some boundaries are already present, while others are intended to be introduced gradually. This document does not claim that every proposed layer, test, or separation is already implemented.
+The architecture combines implemented structures with agreed improvement targets. Where a separation or layer is still being introduced, it is identified as an architectural direction rather than presented as a completed implementation.
 
-For visual design, branding, layouts, themes, accessibility, and responsive behavior, use [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
+The visual identity, page layouts, role experiences, themes, responsive behavior and accessibility requirements are documented in [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
 
-## 2. Overall Architecture
+## 2. Architecture Overview
 
-SellPoint follows a **modular monolith architecture with a layered backend and a gradually feature-organized frontend**.
+SellPoint follows a **modular monolith architecture**, with a layered backend and a frontend that is being organized progressively around feature areas.
 
-The application remains one React frontend, one ASP.NET Core API, and one SQL Server database. Code is organized into clear responsibilities within these applications rather than split into independently deployed microservices.
+The system consists of three primary application parts:
 
-This approach is appropriate for the current project because it improves separation and maintainability without adding deployment complexity or requiring a major rewrite.
+1. **React frontend** — provides the Customer, Vendor and Admin experiences.
+2. **ASP.NET Core API** — handles backend requests, authentication, application operations and data access for API Mode.
+3. **SQL Server database** — stores persistent application data for API Mode.
 
-High-level data flows:
+These parts are deployed and maintained as one marketplace application rather than as independently deployed microservices. This structure keeps the system understandable and avoids the operational overhead of distributed services while allowing responsibilities to remain separated within each application.
 
-- **API Mode:** React UI → frontend API services → ASP.NET Core API → application services → repositories → SQL Server.
-- **Demo Mode:** React UI → Demo adapters/services → browser-local fictional data.
+### 2.1 Technology Stack
 
-The frontend must never connect directly to SQL Server.
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, React Router 7, Vite, Axios |
+| Frontend quality | Vitest, ESLint, custom CSS linting |
+| Backend | ASP.NET Core 10, C# |
+| Data access | ADO.NET and stored procedures |
+| Database | Microsoft SQL Server |
+| API authentication | JWT |
+| Password hashing | BCrypt |
+| Frontend hosting | Vercel |
+
+### 2.2 High-Level Data Flow
+
+- **API Mode:** React interface → frontend API services → ASP.NET Core API → application services → repositories/data-access components → SQL Server.
+- **Demo Mode:** React interface → Demo adapters/services → fictional browser-local data.
+
+The browser communicates with the backend through the API. It does not connect directly to SQL Server.
 
 ## 3. Operating Modes
 
 ### 3.1 API Mode
 
-API Mode provides the real backend experience:
+API Mode provides backend-powered application workflows:
 
-1. React components display the interface.
+1. React components render the user interface.
 2. Frontend API services send HTTP requests through the configured API client.
-3. ASP.NET Core controllers handle HTTP concerns.
-4. Application services coordinate business operations and rules.
-5. Repositories perform database access using ADO.NET and stored procedures.
-6. SQL Server stores the application data.
+3. ASP.NET Core controllers receive requests and handle HTTP concerns.
+4. Application services coordinate use cases and business rules.
+5. Repositories or the existing data-access components execute database operations through ADO.NET and stored procedures.
+6. SQL Server stores and returns persistent application data.
 
-JWT authentication and backend authorization apply in API Mode.
+Real user authentication uses JWTs, and access to protected operations is enforced by the backend.
 
 ### 3.2 Demo Mode
 
-Demo Mode provides an independently usable portfolio demonstration:
+Demo Mode provides an independently usable demonstration of supported marketplace workflows:
 
-1. React components display the same supported user experience.
-2. Demo adapters/services read and update fictional browser-local data.
-3. Demo authentication uses separate simulated sessions, not fake JWTs.
-4. Changes are temporary and can be reset.
-5. Checkout, payments, orders, and other transaction-like actions must be clearly identified as simulated where applicable.
+1. React components render the application interface.
+2. Demo adapters and services read and update fictional browser-local data.
+3. Authentication is represented by simulated sessions, separate from real API authentication.
+4. Changes are temporary and can be reset to the sample state.
+5. Checkout, payment-related and other transaction-like operations are simulations, not real financial or fulfilment transactions.
 
-Demo Mode must work without the backend or database and must make **no API requests**.
+Demo Mode does not require the API or SQL Server and makes no API requests. The public demonstration therefore remains usable independently of any hosted API or database.
 
-### 3.3 Keeping the Modes Separate
+### 3.3 Relationship Between the Modes
 
-API Mode and Demo Mode may share presentation components and common UI utilities, but their data access, authentication, and mode-specific business behavior remain separate.
+API Mode and Demo Mode share the React application and, where practical, presentation components. Their data sources, authentication mechanisms and mode-specific operations remain separate.
 
-For equivalent features, use a shared presentation/view component with mode-specific adapters or containers:
+For features supported in both modes, the application presents a consistent user experience while using the appropriate mode-specific adapter. Demo Mode uses fictional browser-local data and simulated operations; it does not reproduce backend capabilities that are unavailable in the demonstration environment.
 
-- The shared view owns page structure, styling, responsive behavior, common UI states, and user-facing content.
-- The API adapter/container fetches backend data, manages API loading and errors, and supplies action handlers.
-- The Demo adapter/container reads fictional local data, manages Demo state, and supplies simulated action handlers.
-- The shared view receives prepared data and callbacks. It must not directly depend on API services, DemoProvider, authentication storage, or mode-specific business logic.
+A shared presentation component is responsible for page structure, styling, responsive behavior, common visual states and user-facing content. The corresponding mode-specific adapter or container supplies prepared data, loading and error states, and action handlers:
 
-The two modes should provide equivalent UX where the underlying feature is supported in both. Do not invent Demo actions or data just to make the interfaces look identical.
+- The **API adapter/container** communicates with backend services and translates API results into the data expected by the view.
+- The **Demo adapter/container** reads fictional local data, manages Demo state and supplies simulated actions.
+- The **shared view** presents the supplied data and invokes callbacks. It is independent of API services, Demo storage and authentication implementation details.
+
+This separation allows the two modes to share presentation without coupling their data or authentication behavior.
 
 ## 4. Frontend Architecture
 
-The frontend uses React 19, React Router, Vite, and Axios.
+The frontend is built with React 19, React Router 7, Vite and Axios. Its organization combines application-wide infrastructure, role-based feature areas and reusable shared components.
 
-The frontend should become more feature-oriented over time. Related pages, components, hooks, and helpers should be easier to locate together, while genuinely reusable UI and utilities remain shared.
+### 4.1 Main Areas of Responsibility
 
-### 4.1 Main Responsibilities
+| Area | Responsibility |
+|---|---|
+| Application layer | Entry point, route configuration, providers and application-wide configuration |
+| Feature areas | Customer, Vendor, Admin, authentication, marketplace, products, stores, cart, wishlist, checkout and orders |
+| Shared UI | Reusable components, layouts, hooks, styles and general utilities |
+| API data layer | HTTP client and API-specific service implementations |
+| Demo data layer | Demo storage, sample data, simulated sessions and Demo-specific service implementations |
+| Theme layer | Shared theme provider, design tokens and theme definitions |
 
-- **Application layer:** application entry point, route configuration, providers, and app-wide configuration.
-- **Feature areas:** customer, vendor, admin, authentication, marketplace, products, stores, cart, wishlist, checkout, and orders.
-- **Shared UI:** reusable components, layouts, hooks, styles, and utilities that are not tied to one feature.
-- **API data layer:** HTTP client and API-specific service implementations.
-- **Demo data layer:** Demo storage, seed data, simulated sessions, and Demo-specific service implementations.
-- **Theme layer:** shared theme provider, design tokens, and theme definitions.
+The frontend is moving toward a feature-oriented structure in which related pages, components, hooks and helpers are grouped by responsibility. This is an incremental direction; it does not imply that every existing file has already been reorganized.
 
-This is a target organization, not a requirement to move all existing files at once. Improve the structure gradually as features are changed.
+### 4.2 Shared Views and Business Rules
 
-### 4.2 Shared Views and Feature Rules
+Shared presentation components provide consistent interfaces for equivalent API and Demo features. They may manage local presentation state, such as whether a menu is open, but they do not own mode-specific data access or authentication.
 
-Keep equivalent API and Demo pages visually and behaviorally consistent through shared presentation components where practical.
+Business rules that determine whether an operation is allowed—for example, order cancellation eligibility—belong in reusable policies, helpers or application services rather than being duplicated in presentation components.
 
-Shared views should not contain data-fetching logic or depend on mode-specific storage and services. They may handle local presentation state, such as whether a menu is open.
-
-Rules that determine whether a business action is allowed—such as order cancellation eligibility—belong in reusable policies, helpers, or application services rather than being duplicated in presentation components.
-
-Keep role experiences appropriate to each role. Customer, Vendor, and Admin pages do not need to be identical when their responsibilities differ.
+Customer, Vendor and Admin experiences retain role-specific layouts and workflows because their responsibilities differ.
 
 ## 5. Backend Architecture
 
-The backend uses ASP.NET Core, ADO.NET, SQL Server, and stored procedures. Keep this stack unless a specific technical reason justifies discussing a change.
+The backend uses ASP.NET Core, ADO.NET, SQL Server and stored procedures. This stack is the established data-access approach for SellPoint.
 
-The intended request flow is:
+The intended request-processing flow is:
 
 **Controller → Application Service → Repository → SQL Server**
 
+The separation of these responsibilities is being strengthened incrementally. Existing data-access code is not assumed to have already been fully extracted into dedicated repositories.
+
 ### 5.1 Controllers
 
-Controllers handle HTTP responsibilities:
+Controllers form the HTTP boundary of the API. They receive requests, apply authentication and authorization requirements, invoke the appropriate application operation, and return suitable HTTP status codes and response models.
 
-- Receive and validate requests.
-- Apply authentication and authorization requirements.
-- Call the appropriate application service.
-- Return suitable HTTP status codes and response models.
-
-Controllers should not contain substantial business workflows or direct database access.
+Substantial business workflows and direct database operations belong outside controllers.
 
 ### 5.2 Application Services
 
-Application services coordinate use cases and business rules. They can call one or more repositories, enforce business policies, and prepare results for controllers.
+Application services coordinate application use cases and business rules. They can work with one or more repositories, enforce business policies and prepare results for the API layer.
 
-Keep business logic out of controllers and presentation code where it can be shared and tested independently.
+This layer provides a location for business behavior that can be shared and tested independently of HTTP and presentation concerns.
 
-### 5.3 Repositories
+### 5.3 Repositories and Data Access
 
-Repositories own database access:
+Repositories own database communication. The established approach uses ADO.NET to execute SQL Server stored procedures and map database results to application models.
 
-- Use ADO.NET for database communication.
-- Execute the existing stored procedures.
-- Map database results to application models.
-- Keep SQL and data-access details out of controllers and application services.
+This keeps SQL and data-access details out of controllers and application-service workflows as the repository boundary is introduced.
 
-Avoid introducing Entity Framework or a generic repository abstraction without a clear, demonstrated benefit.
+### 5.4 Existing DatabaseService Separation
 
-### 5.4 Gradual Separation of DatabaseService
+The existing DatabaseService.cs contains data-access methods for multiple marketplace areas. The architectural direction is to extract these responsibilities into focused repositories gradually, one domain at a time.
 
-The existing `DatabaseService.cs` contains data-access methods for multiple marketplace areas. Extract these responsibilities into focused repositories gradually, one domain at a time.
+Orders are a suitable initial area, followed by other domains when relevant changes provide a practical opportunity. This evolution preserves existing stored procedures, database behavior, API endpoints, request/response contracts and authorization behavior.
 
-Orders are a reasonable first candidate, followed by other areas when needed. Preserve existing stored procedures, database behavior, API endpoints, request/response contracts, and authorization behavior during these refactors.
-
-Do not perform a large rewrite solely to achieve the target folder structure. Move direct database access from other services or middleware behind appropriate data-access boundaries as part of relevant, scoped work.
+The chosen approach favors incremental separation over a broad rewrite. Direct database access in other services or middleware can be moved behind suitable data-access boundaries as part of focused changes.
 
 ## 6. Database Architecture
 
-SQL Server is the system of record for API Mode. Existing tables and stored procedures are part of the current application contract.
+SQL Server is the persistent system of record for API Mode. Its existing tables and stored procedures form part of the current application contract.
 
-- Continue using ADO.NET and stored procedures.
-- Keep database access on the backend.
-- Prefer safe, targeted SQL update scripts for changes to an existing database.
-- Treat the full database setup script as a fresh-database setup script if it drops and recreates the database.
-- Keep database schema changes coordinated with the backend models and API contracts.
+The database architecture is characterized by:
 
-Do not rewrite the database design without identifying a concrete requirement and discussing the impact first.
+- ADO.NET for backend database communication.
+- Stored procedures for established data operations.
+- Backend-only access to the database.
+- Coordination between schema changes, backend models and API contracts.
+- Targeted SQL update scripts for changes to an existing database.
+
+The full database setup script is intended for fresh database setup where its behavior is destructive. It drops and recreates SellPoint_db; it is not a migration script for an existing database. Changes to an existing installation require a separately reviewed, targeted migration.
 
 ## 7. Authentication and Authorization
 
-Authentication is mode-specific:
+Authentication differs by operating mode:
 
-- **API Mode:** real user authentication using JWTs, with authorization enforced by the backend.
-- **Demo Mode:** fictional simulated sessions stored separately from real authentication. Never generate fake JWTs for Demo Mode.
+- **API Mode:** real user authentication using JWTs, with authorization enforced by the ASP.NET Core backend.
+- **Demo Mode:** fictional simulated sessions stored separately from real authentication. Demo sessions do not use fake JWTs.
 
-Frontend route guards improve navigation and user experience, but they do not replace backend authorization. The API must enforce access to protected operations.
+Frontend route guards support navigation and user experience, but they are not a security boundary. The API remains responsible for enforcing access to protected operations and resources.
 
 ## 8. Error Handling and Security
 
-- Return appropriate, safe error messages to clients.
-- Log technical exception details on the server rather than exposing raw exception messages or sensitive information.
-- Keep secrets, database credentials, and JWT signing keys out of source control and browser-exposed environment variables.
-- Use HTTPS for deployed API communication.
-- Validate requests and enforce authorization on the backend.
-- Keep the browser disconnected from direct database access.
+The application uses the following security and error-handling boundaries:
 
-Improve exception handling and logging incrementally without changing established API behavior unnecessarily.
+- API responses provide appropriate client-facing errors without exposing raw server exception details.
+- Technical exception details are logged on the server rather than returned to clients.
+- Database credentials and JWT signing keys remain outside source control and browser-exposed frontend variables.
+- Deployed API communication uses HTTPS.
+- The backend validates requests and enforces authorization for protected operations.
+- The browser has no direct database connection.
 
-## 9. Testing Strategy
+Exception handling and logging are improved incrementally while preserving established API behavior where possible.
 
-Testing should cover both operating modes and the important boundaries between them.
+## 9. Testing and Quality Assurance
 
-### Frontend
+Testing covers the two operating modes and the boundaries between frontend, backend and database responsibilities.
 
-- Test shared views, components, hooks, and service behavior with Vitest.
-- Test API and Demo adapters for the supported workflows they implement.
-- Check that equivalent features behave consistently across modes.
-- Verify that Demo Mode makes no API requests.
+### 9.1 Frontend
 
-### Backend
+Frontend tests use Vitest and cover shared views, components, hooks and service behavior. API and Demo adapters are tested for the workflows they support.
 
-- Add focused tests for application services and business rules as those layers are extracted.
-- Add integration tests for API and database behavior when a suitable test database/environment is available.
-- Preserve and verify API contracts during refactoring.
+Important quality checks include equivalent behavior for features available in both modes and verification that Demo Mode makes no API requests.
 
-### Quality Checks
+### 9.2 Backend
 
-For relevant changes, run the available frontend tests and production build, and backend build/tests where applicable. Manually verify important user journeys, responsive layouts, and light/dark themes when the change affects them.
+Focused tests are introduced for application services and business rules as those boundaries are extracted. API and database integration tests are appropriate where a suitable test database and environment are available.
 
-A successful build alone does not prove that a workflow works correctly at runtime.
+API contracts are verified during backend refactoring to identify unintended changes to existing consumers.
 
-## 10. Deployment
+### 9.3 Release Checks
 
-The frontend is deployed to Vercel. The backend and SQL Server support API Mode; Azure is currently used as a temporary backend hosting environment.
+For relevant changes, quality checks include available frontend tests, a production frontend build, and backend builds or tests where applicable. Manual verification covers important user journeys, responsive layouts and light/dark themes when affected.
 
-The public Demo Mode should remain independently usable and must not depend on Azure availability. Do not retire, replace, or modify production infrastructure without explicit approval.
+A successful build or automated test run is evidence for the checks it executes; it does not by itself establish that every workflow works correctly at runtime.
 
-## 11. Architecture and Change Rules
+## 10. Deployment Architecture
 
-- Prefer small, incremental changes over broad rewrites.
-- Preserve existing behavior and API/database contracts unless a change is explicitly agreed.
-- Keep API Mode and Demo Mode data access and authentication separate.
-- Reuse shared presentation for equivalent experiences without forcing unrelated role pages into one design.
-- Keep business rules outside presentation components.
-- Avoid unnecessary dependencies, microservices, CQRS, and abstractions.
-- Inspect both modes before implementing a feature or fix.
-- Identify API, backend, and database gaps rather than assuming feature parity.
-- Test the affected workflows in both modes where supported.
-- Discuss significant architecture changes before implementation.
+The frontend is deployed to Vercel. API Mode uses the ASP.NET Core API and SQL Server, which may be hosted separately from the frontend.
 
-## 12. Gradual Improvement Direction
+The public Demo Mode is served by the frontend and remains usable without a hosted API or database. Retiring or changing a backend hosting environment does not affect the Demo Mode architecture, provided the public frontend remains configured for Demo Mode.
 
-Architecture improvements should be made as part of relevant feature work, in manageable steps:
+## 11. Architectural Constraints and Evolution
 
-1. Strengthen the controller, application-service, and repository boundaries, beginning with a focused area of `DatabaseService`.
-2. Organize frontend code by feature gradually, without mass file moves.
-3. Extend the shared-view and mode-specific-adapter pattern to equivalent pages.
-4. Move shared business policies out of presentation components.
-5. Expand frontend, backend, and API/Demo parity testing.
-6. Keep this document, the code, and the public README aligned as the architecture evolves.
+The following constraints describe the technical boundaries of the current system:
 
-These are improvement priorities, not claims that the work has already been completed.
+- SellPoint remains a modular monolith with one React frontend, one ASP.NET Core API and one SQL Server database.
+- API Mode and Demo Mode retain separate data-access and authentication implementations.
+- The frontend accesses persistent data through the API, never through a direct SQL Server connection.
+- ADO.NET and stored procedures remain the established backend data-access approach.
+- Business rules are kept outside presentation components.
+- Customer, Vendor and Admin retain role-appropriate experiences while sharing common design and presentation patterns where suitable.
+- Additional services, dependencies and abstractions require a clear technical benefit; microservices, CQRS and Entity Framework are not part of the current architecture.
+
+Architectural improvements are introduced incrementally as relevant features are changed. This approach preserves application behavior and API/database contracts while improving separation and testability.
+
+## 12. Future Architecture Improvements
+
+The following items describe the planned direction, not a claim that the work is complete:
+
+1. Strengthen controller, application-service and repository boundaries, beginning with a focused area of DatabaseService.cs.
+2. Organize frontend code by feature as related areas are maintained.
+3. Extend shared-view and mode-specific-adapter patterns to equivalent pages.
+4. Move reusable business policies out of presentation components.
+5. Expand frontend, backend and API/Demo parity testing.
+6. Keep the architecture description aligned with the implementation as these changes are completed.

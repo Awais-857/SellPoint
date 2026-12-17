@@ -111,7 +111,7 @@ Both themes must maintain consistent:
 - Status badges.
 - Focus and hover states.
 
-Do not implement dark mode as a simple color inversion. Define appropriate colors for both themes through shared design tokens.
+The dark theme uses dedicated theme-token values rather than a direct inversion of light-theme colors.
 
 The logo must remain readable in both themes. Use a suitable theme-aware treatment while preserving the logo's identity and proportions.
 
@@ -170,7 +170,7 @@ Shared components should have consistent typography, colors, spacing, borders, s
 
 Use shared components wherever practical.
 
-**Important:** Existing functionality and business logic must remain unchanged while improving presentation. Do not redesign or replace functional components in a way that breaks existing behavior.
+**Functional integrity:** Presentation changes preserve existing component functionality and business behavior.
 
 ---
 
@@ -559,9 +559,9 @@ Differences between the modes should primarily concern data handling, authentica
 
 ### 10.2 Demo Mode Presentation
 
-Do not add a site-wide Demo Mode badge, fictional-data banner or general Demo disclaimer to the Customer storefront, header or footer. Keep the shopping experience visually consistent with API Mode. Demo-specific controls and role-selection flows may still identify the selected operating mode where needed for navigation and operation.
+The Customer storefront, header and footer do not display a site-wide Demo Mode badge, fictional-data banner or general Demo disclaimer. The shopping experience remains visually consistent with API Mode. Demo-specific controls and role-selection flows may identify the selected operating mode where needed for navigation and operation.
 
-Simulation information should remain contextual to the action it describes. In particular, preserve the existing checkout and order-flow notices that explain when a checkout or transaction is simulated. Do not remove or weaken those notices.
+Simulation information is contextual to the action it describes. Checkout and order-flow notices clearly identify simulated operations and retain their explanatory purpose.
 
 ### 10.3 Demo Controls
 
@@ -638,20 +638,13 @@ src/
 └── ...
 ```
 
-This is a proposed organization, not an instruction to move everything blindly.
-
-Before implementation:
-- Inspect the existing project structure.
-- Identify existing reusable components.
-- Reuse components where sensible.
-- Avoid unnecessary refactoring.
-- Keep existing functionality and business logic intact.
+This structure is illustrative rather than a required directory layout. The implemented frontend may use a different organization where it provides clearer feature boundaries. Existing reusable components and application behavior remain the basis for incremental UI development; broad restructuring is not implied by this proposal.
 
 ---
 
-## 13. Design Implementation Order
+## 13. Design Roadmap
 
-The implementation order prioritizes the Customer experience.
+The roadmap prioritizes the Customer experience, followed by Vendor and Admin consistency and cross-application quality.
 
 ### Phase 1 — Customer Foundation and Responsive Corrections
 - Correct existing Customer responsive issues.
@@ -694,28 +687,15 @@ The implementation order prioritizes the Customer experience.
 - Verify existing functionality after visual changes.
 - Confirm Demo Mode remains independent of the backend and API.
 
-Items described as "where supported" are not automatically new feature requirements. Inspect the existing implementation before treating them as available functionality.
+Items described as available only where supported represent design guidance, not confirmation that a corresponding feature exists in the current implementation.
 
 ---
 
-## 14. Design Implementation Rules
+## 14. Design Principles and Scope
 
-Throughout design implementation:
+The design system is applied through incremental changes that preserve existing application functionality and business rules. Shared components are preferred where they improve consistency, while unnecessary dependencies and broad codebase reorganizations are avoided. API Mode and Demo Mode retain a consistent visual experience for equivalent features, and responsive behavior is considered across all three roles.
 
-1. Preserve existing application functionality.
-2. Do not change backend business rules for visual improvements.
-3. Prefer reusable components.
-4. Maintain consistent visual styling.
-5. Avoid unnecessary dependencies.
-6. Avoid reorganizing the entire codebase without a clear reason.
-7. Test each stage before moving to the next.
-8. Keep Demo Mode and API Mode visually consistent.
-9. Ensure responsive behavior.
-10. Do not deploy or modify Production without explicit user approval.
-
-Implementation should proceed incrementally on the agreed development branches through the existing GitHub workflow.
-
-This specification defines intended design. It does not claim that any design requirement is implemented or tested.
+Visual refinements do not, by themselves, authorize changes to backend business rules or production infrastructure. The specification records approved design intent; it does not claim that every requirement has already been implemented or tested.
 
 ---
 
