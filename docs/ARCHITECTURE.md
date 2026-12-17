@@ -37,7 +37,6 @@ These parts are deployed and maintained as one marketplace application rather th
 | API authentication | JWT |
 | Password hashing | BCrypt |
 | Frontend hosting | Vercel |
-| Backend hosting | Azure (current hosting environment for API Mode) |
 
 ### 2.2 High-Level Data Flow
 
@@ -71,7 +70,7 @@ Demo Mode provides an independently usable demonstration of supported marketplac
 4. Changes are temporary and can be reset to the sample state.
 5. Checkout, payment-related and other transaction-like operations are simulations, not real financial or fulfilment transactions.
 
-Demo Mode does not require the API or SQL Server and makes no API requests. Its independence also means that the public demonstration does not rely on Azure availability.
+Demo Mode does not require the API or SQL Server and makes no API requests. The public demonstration therefore remains usable independently of any hosted API or database.
 
 ### 3.3 Relationship Between the Modes
 
@@ -208,9 +207,9 @@ A successful build or automated test run is evidence for the checks it executes;
 
 ## 10. Deployment Architecture
 
-The frontend is deployed to Vercel. The backend and SQL Server support API Mode, with Azure currently used as a temporary backend hosting environment.
+The frontend is deployed to Vercel. API Mode uses the ASP.NET Core API and SQL Server, which may be hosted separately from the frontend.
 
-The public Demo Mode is served by the frontend and remains usable without the backend or database. Its availability is therefore independent of Azure.
+The public Demo Mode is served by the frontend and remains usable without a hosted API or database. Retiring or changing a backend hosting environment does not affect the Demo Mode architecture, provided the public frontend remains configured for Demo Mode.
 
 ## 11. Architectural Constraints and Evolution
 
