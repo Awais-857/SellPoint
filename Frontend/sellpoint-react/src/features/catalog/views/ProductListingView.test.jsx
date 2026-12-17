@@ -49,7 +49,6 @@ describe('ProductListingView', () => {
       expect(catalogService.listProducts).toHaveBeenCalled();
     });
 
-    fireEvent.click(screen.getByText('Categories'));
     expect(screen.getByRole('button', { name: 'Electronics' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'No products found' })).toBeInTheDocument();
   });
@@ -96,11 +95,13 @@ describe('ProductListingView', () => {
     const rating = screen.getByText('Minimum Rating').closest('details');
     const availability = screen.getByText('Availability').closest('details');
 
-    expect(categories).not.toHaveAttribute('open');
+    expect(categories).toHaveAttribute('open');
     expect(priceRange).not.toHaveAttribute('open');
     expect(rating).not.toHaveAttribute('open');
     expect(availability).not.toHaveAttribute('open');
 
+    fireEvent.click(screen.getByText('Categories'));
+    expect(categories).not.toHaveAttribute('open');
     fireEvent.click(screen.getByText('Categories'));
     expect(categories).toHaveAttribute('open');
     fireEvent.click(screen.getByRole('button', { name: 'Electronics' }));
