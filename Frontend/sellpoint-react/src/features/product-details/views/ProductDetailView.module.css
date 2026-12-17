@@ -778,3 +778,7 @@
   background: var(--sp-surface-muted);
   color: var(--sp-text);
 }
+
+.product-info {
+  min-width: 0;
+}
