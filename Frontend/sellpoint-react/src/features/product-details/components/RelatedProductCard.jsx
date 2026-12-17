@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import styles from '../views/ProductDetailView.module.css';
+import styles from './ProductRecommendations.module.css';
 
 const formatPrice = value => `$${Number(value || 0).toFixed(2)}`;
 
