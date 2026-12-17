@@ -67,7 +67,7 @@ function ProductListingView({ controller, isDemoMode, Header, Footer, onAddToCar
                         </button>
                     </div>
 
-                    <CatalogFilterSection title="Categories">
+                    <CatalogFilterSection title="Categories" defaultOpen>
                         <button
                             type="button"
                             className={styles['category-filter'] + (selectedCategory === '' ? ` ${styles['active']}` : '')}
