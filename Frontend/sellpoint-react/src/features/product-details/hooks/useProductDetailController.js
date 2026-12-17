@@ -11,6 +11,7 @@ export default function useProductDetailController({ catalogService, addToCart, 
   const [addingToCart, setAddingToCart] = useState(false);
   const [purchaseFeedback, setPurchaseFeedback] = useState({ type: '', message: '' });
   const [reviews, setReviews] = useState([]);
+  const [reviewError, setReviewError] = useState('');
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [selectedVariantId, setSelectedVariantId] = useState('');
 
@@ -27,44 +28,50 @@ export default function useProductDetailController({ catalogService, addToCart, 
   const fetchProduct = useCallback(async () => {
     setLoading(true);
     setError('');
+    setProduct(null);
+    setRelatedProducts([]);
+
     try {
       const productData = await catalogService.getProductById(id);
       if (!productData) {
-        setProduct(null);
         setError('Product not found');
         return;
       }
+
       setProduct(productData);
-      if (productData.categoryId) {
-        try {
-          const result = await catalogService.listProducts({
-            categoryId: productData.categoryId, pageSize: 12, pageNumber: 1
-          });
-          setRelatedProducts((result.products || [])
-            .filter(item => item.productId !== productData.productId).slice(0, 4));
-        } catch (relatedError) {
-          console.error('Failed to fetch related products', relatedError);
-          setRelatedProducts([]);
-        }
-      } else {
-        setRelatedProducts([]);
+      if (!productData.categoryId) return;
+
+      try {
+        const result = await catalogService.listProducts({
+          categoryId: productData.categoryId, pageSize: 12, pageNumber: 1
+        });
+        const candidates = Array.isArray(result) ? result : result?.products || [];
+        setRelatedProducts(candidates
+          .filter(item => String(item.productId) !== String(productData.productId))
+          .slice(0, 4));
+      } catch (relatedError) {
+        console.error('Failed to fetch related products', relatedError);
       }
     } catch (fetchError) {
       console.error('Failed to fetch product', fetchError);
       setProduct(null);
-      setError('Product not found');
+      setError(fetchError.response?.status === 404
+        ? 'Product not found'
+        : "We couldn't load product details. Please try again.");
     } finally {
       setLoading(false);
     }
   }, [catalogService, id]);
 
   const fetchReviews = useCallback(async () => {
+    setReviewError('');
+    setReviews([]);
     try {
       const result = await catalogService.getProductReviews(id);
-      setReviews(result || []);
+      setReviews(Array.isArray(result) ? result : []);
     } catch (reviewError) {
       console.error('Failed to fetch reviews', reviewError);
-      setReviews([]);
+      setReviewError("Reviews couldn't be loaded. Please try again.");
     }
   }, [catalogService, id]);
 
@@ -92,6 +99,7 @@ export default function useProductDetailController({ catalogService, addToCart, 
   const handleAddToCart = async () => {
     if (!product) return false;
     setAddingToCart(true);
+    setPurchaseFeedback({ type: '', message: '' });
     try {
       await addToCart(product, quantity, selectedVariant);
       setPurchaseFeedback({ type: 'success', message: `${quantity} × ${product.productName} added to your cart.` });
@@ -120,9 +128,9 @@ export default function useProductDetailController({ catalogService, addToCart, 
 
   return {
     product, loading, error, quantity, addingToCart, purchaseFeedback,
-    reviews, relatedProducts, selectedVariant, availableStock, displayedPrice,
+    reviews, reviewError, relatedProducts, selectedVariant, availableStock, displayedPrice,
     onQuantityChange: handleQuantityChange, onIncrementQuantity: incrementQuantity,
     onDecrementQuantity: decrementQuantity, onVariantChange: handleVariantChange,
-    onAddToCart: handleAddToCart, onBuyNow: handleBuyNow
+    onAddToCart: handleAddToCart, onBuyNow: handleBuyNow, onRetryReviews: fetchReviews, onRetryProduct: fetchProduct
   };
 }
