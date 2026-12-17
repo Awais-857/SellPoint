@@ -1644,6 +1644,11 @@
   color: var(--sp-text, #0f172a);
 }
 
+/* Keep the clear action from changing the scroll container's height on press. */
+.filters-footer .clear-filters-btn:active {
+  transform: none;
+}
+
 .show-products-btn {
   border: 0;
   background: var(--sp-color-primary, #2563eb);
