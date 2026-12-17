@@ -1556,6 +1556,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   margin: 0;
   color: var(--sp-text-muted, #64748b);
 }
@@ -1573,6 +1574,16 @@
   color: var(--sp-text, #0f172a);
   font: inherit;
   font-size: var(--sp-text-sm, 0.875rem);
+}
+
+.price-inputs input {
+  flex: 1 1 0;
+  width: 0;
+}
+
+.filters-sidebar select {
+  width: calc(100% - 6px);
+  margin-inline: 3px;
 }
 
 .price-inputs input:focus-visible,
@@ -1594,6 +1605,8 @@
 .availability-filter input {
   width: 16px;
   height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
   accent-color: var(--sp-color-primary, #2563eb);
 }
 
