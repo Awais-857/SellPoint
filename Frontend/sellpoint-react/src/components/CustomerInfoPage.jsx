@@ -68,7 +68,7 @@ const pages = {
 
 export default function CustomerInfoPage() {
   const location = useLocation();
-  const page = location.pathname.replace(/^\\//, '') || 'about';
+  const page = location.pathname.replace(/^\//, '') || 'about';
   const navigate = useNavigate();
   const content = pages[page] || pages.about;
   return <main className="sp-public-page">
