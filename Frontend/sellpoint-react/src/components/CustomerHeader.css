@@ -83,3 +83,26 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Keep the shared customer search field legible in dark mode. */
+[data-theme="dark"] .sp-customer-search {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-input-bg);
+  color: var(--sp-text-muted);
+}
+
+[data-theme="dark"] .sp-customer-search input {
+  background: transparent;
+  color: var(--sp-text);
+}
+
+[data-theme="dark"] .sp-customer-search input::placeholder {
+  color: var(--sp-text-muted);
+  opacity: 1;
+}
+
+.sp-customer-search:focus-within {
+  border-color: var(--sp-color-primary);
+  box-shadow: 0 0 0 3px rgb(37 99 235 / .12);
+}

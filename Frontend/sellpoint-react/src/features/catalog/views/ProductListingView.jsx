@@ -1,14 +1,15 @@
 // Shared customer product catalogue presentation.
 import ProductCard from '../../../components/ProductCard';
+import CatalogFilterSection from '../components/CatalogFilterSection';
 import styles from '../../../components/ProductListing.module.css';
 
-function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
+function ProductListingView({ controller, isDemoMode, Header, Footer, onAddToCart }) {
     const {
-        products, categories, loading, error, selectedCategory, searchTerm,
+        products, categories, loading, error, selectedCategory,
         minPrice, maxPrice, minRating, inStock, sortBy, sortOrder, filtersOpen,
-        currentPage, totalPages, totalProducts, setSearchTerm, setMinPrice,
+        currentPage, totalPages, totalProducts, setMinPrice,
         setMaxPrice, setMinRating, setInStock, setCurrentPage, setFiltersOpen,
-        handleSearch, handleCategoryChange, handleSortChange, handleClearFilters,
+        handleCategoryChange, handleSortChange, handleClearFilters,
         handleRemoveFilter, fetchProducts, goToPage, activeFilters
     } = controller;
 
@@ -66,8 +67,7 @@ function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
                         </button>
                     </div>
 
-                    <div className={styles['filter-section']}>
-                        <h4>Categories</h4>
+                    <CatalogFilterSection title="Categories" defaultOpen>
                         <button
                             type="button"
                             className={styles['category-filter'] + (selectedCategory === '' ? ` ${styles['active']}` : '')}
@@ -87,10 +87,9 @@ function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
                                 {cat.categoryName}
                             </button>
                         ))}
-                    </div>
+                    </CatalogFilterSection>
 
-                    <div className={styles['filter-section']}>
-                        <h4>Price Range</h4>
+                    <CatalogFilterSection title="Price Range">
                         <div className={styles['price-inputs']}>
                             <input
                                 type="number"
@@ -100,7 +99,7 @@ function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
                                 value={minPrice}
                                 onChange={(e) => { setMinPrice(e.target.value); setCurrentPage(1); }}
                             />
-                            <span>-</span>
+                            <span aria-hidden="true">-</span>
                             <input
                                 type="number"
                                 placeholder="Max"
@@ -110,22 +109,32 @@ function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
                                 onChange={(e) => { setMaxPrice(e.target.value); setCurrentPage(1); }}
                             />
                         </div>
-                    </div>
+                    </CatalogFilterSection>
 
                     {isDemoMode && (
                         <>
-                            <div className={styles['filter-section']}>
-                                <h4>Minimum Rating</h4>
-                                <select value={minRating} onChange={e => { setMinRating(e.target.value); setCurrentPage(1); }}>
+                            <CatalogFilterSection title="Minimum Rating">
+                                <select
+                                    aria-label="Minimum Rating"
+                                    value={minRating}
+                                    onChange={e => { setMinRating(e.target.value); setCurrentPage(1); }}
+                                >
                                     <option value="">Any rating</option>
                                     <option value="4">4 stars & up</option>
                                     <option value="3">3 stars & up</option>
                                     <option value="2">2 stars & up</option>
                                 </select>
-                            </div>
-                            <div className={styles['filter-section']}>
-                                <label><input type="checkbox" checked={inStock} onChange={e => { setInStock(e.target.checked); setCurrentPage(1); }} /> In-stock products only</label>
-                            </div>
+                            </CatalogFilterSection>
+                            <CatalogFilterSection title="Availability">
+                                <label className={styles['availability-filter']}>
+                                    <input
+                                        type="checkbox"
+                                        checked={inStock}
+                                        onChange={e => { setInStock(e.target.checked); setCurrentPage(1); }}
+                                    />
+                                    In-stock products only
+                                </label>
+                            </CatalogFilterSection>
                         </>
                     )}
 
@@ -152,20 +161,6 @@ function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
                             <p>Discover products from our marketplace stores.</p>
                         </div>
                     </div>
-
-                    {/* Search Bar */}
-                    <form onSubmit={handleSearch} className={styles['search-bar']} role="search">
-                        <input
-                            type="search"
-                            aria-label="Search marketplace products"
-                            placeholder={isDemoMode
-                                ? "Search products, stores or categories..."
-                                : "Search products..."}
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        <button type="submit">Search</button>
-                    </form>
 
                     {/* Results and sorting controls */}
                     <div className={styles['catalogue-toolbar']}>
@@ -309,6 +304,7 @@ function ProductListingView({ controller, isDemoMode, Header, onAddToCart }) {
                     )}
                 </div>
             </div>
+            {Footer ? <Footer /> : null}
         </div>
     );
 }

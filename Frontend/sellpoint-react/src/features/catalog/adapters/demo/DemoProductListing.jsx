@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { demoCatalogService } from '../../../../services/catalogService';
 import { addToCart } from '../../../../services/cartHelper';
 import DemoCustomerHeader from '../../../../demo/DemoCustomerHeader';
+import CustomerFooter from '../../../../components/CustomerFooter';
 import ProductListingView from '../../views/ProductListingView';
 import useProductListingController from '../../hooks/useProductListingController';
 
@@ -29,6 +30,7 @@ export default function DemoProductListing() {
       controller={controller}
       isDemoMode
       Header={DemoCustomerHeader}
+      Footer={CustomerFooter}
       onAddToCart={handleAddToCart}
     />
   );
