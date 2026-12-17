@@ -1637,6 +1637,10 @@
   background: var(--sp-color-primary-hover, #1d4ed8);
 }
 
+:global([data-theme="dark"]) .filters-sidebar {
+  background: transparent;
+}
+
 /* Sticky positioning is limited to taller desktop viewports and the catalogue
    container, so the sidebar naturally stops before the customer footer. */
 @media (min-width: 901px) and (min-height: 760px) {
