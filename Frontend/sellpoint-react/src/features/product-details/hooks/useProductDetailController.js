@@ -55,7 +55,9 @@ export default function useProductDetailController({ catalogService, addToCart, 
     } catch (fetchError) {
       console.error('Failed to fetch product', fetchError);
       setProduct(null);
-      setError("We couldn't load product details. Please try again.");
+      setError(fetchError.response?.status === 404
+        ? 'Product not found'
+        : "We couldn't load product details. Please try again.");
     } finally {
       setLoading(false);
     }
