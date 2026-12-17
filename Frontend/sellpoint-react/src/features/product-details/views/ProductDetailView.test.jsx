@@ -1,6 +1,6 @@
 import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import useProductDetailController from '../hooks/useProductDetailController';
 import ProductDetailView from './ProductDetailView';
@@ -20,7 +20,8 @@ const createService = () => ({
 
 function Harness({ service, addToCart = vi.fn() }) {
   const controller = useProductDetailController({ catalogService: service, addToCart, isDemoMode: true });
-  return <ProductDetailView {...controller} isDemoMode Header={() => <header>Customer header</header>} WishlistButton={() => <button type="button">Wishlist</button>} />;
+  return <ProductDetailView {...controller} isDemoMode Header={() => <header>Customer header</header>}
+    WishlistButton={() => <button type="button">Wishlist</button>} />;
 }
 const renderDetail = service => render(
   <MemoryRouter initialEntries={['/product/12']}>
@@ -29,7 +30,7 @@ const renderDetail = service => render(
 );
 
 describe('ProductDetailView', () => {
-  test('loads and displays product details and reviews empty state', async () => {
+  test('loads product details and displays the empty reviews state', async () => {
     const service = createService();
     renderDetail(service);
     expect(screen.getByText('Loading product details...')).toBeInTheDocument();
@@ -40,32 +41,54 @@ describe('ProductDetailView', () => {
     expect(service.getProductReviews).toHaveBeenCalledWith('12');
   });
 
-  test('shows related products as a responsive grid', async () => {
+  test.each([0, 1, 2, 3, 4])('renders %i related products without showing empty cards', async count => {
     const service = createService();
     service.listProducts.mockResolvedValue({
-      products: [
-        { productId: 13, productName: 'Related keyboard', price: 35, imageUrl: '' },
-        { productId: 14, productName: 'Related mouse', price: 18, imageUrl: '' },
-        { productId: 15, productName: 'Related monitor', price: 120, imageUrl: '' }
-      ]
+      products: Array.from({ length: count }, (_, index) => ({
+        productId: index + 13, productName: `Related product ${index + 1}`, price: 35, imageUrl: ''
+      }))
     });
     renderDetail(service);
 
-    expect(await screen.findByText('Related keyboard')).toBeInTheDocument();
-    expect(screen.getByText('Related mouse')).toBeInTheDocument();
-    expect(screen.getByText('Related monitor')).toBeInTheDocument();
-    const relatedGrid = document.querySelector('[class*="related-grid"]');
-    expect(relatedGrid).toBeInTheDocument();
-    expect(relatedGrid.children).toHaveLength(3);
-    expect(relatedGrid.children[0].className).toContain('related-card');
-    expect(service.listProducts).toHaveBeenCalledWith({ categoryId: 2, pageSize: 12, pageNumber: 1 });
+    if (count === 0) {
+      expect(await screen.findByRole('heading', { name: 'Demo headphones' })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'You May Also Like' })).not.toBeInTheDocument();
+    } else {
+      expect(await screen.findByRole('heading', { name: 'You May Also Like' })).toBeInTheDocument();
+      const grid = document.querySelector('[class*="relatedGrid"]');
+      expect(grid.children).toHaveLength(count);
+      expect(screen.getAllByRole('link', { name: /View Related product/ })).toHaveLength(count);
+    }
   });
 
-  test('shows not-found state when the product is missing', async () => {
+  test('does not recommend the product currently being viewed', async () => {
     const service = createService();
-    service.getProductById.mockResolvedValue(null);
+    service.listProducts.mockResolvedValue({ products: [product, { productId: 13, productName: 'Related item', price: 10 }] });
     renderDetail(service);
-    expect(await screen.findByText('Product not found')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'View Related item' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'View Demo headphones' })).not.toBeInTheDocument();
+  });
+
+  test('distinguishes a missing product from a temporary product request failure', async () => {
+    const missingService = createService();
+    missingService.getProductById.mockResolvedValue(null);
+    renderDetail(missingService);
+    expect(await screen.findByRole('heading', { name: 'Product not found' })).toBeInTheDocument();
+  });
+
+  test('shows a retryable error when the product request fails', async () => {
+    const service = createService();
+    service.getProductById.mockRejectedValue(new Error('Network unavailable'));
+    renderDetail(service);
+    expect(await screen.findByText("We couldn't load product details. Please try again.")).toBeInTheDocument();
+  });
+
+  test('does not show an empty-review message when the review request fails', async () => {
+    const service = createService();
+    service.getProductReviews.mockRejectedValue(new Error('Network unavailable'));
+    renderDetail(service);
+    expect(await screen.findByRole('alert')).toHaveTextContent("Reviews couldn't be loaded");
+    expect(screen.queryByText('No reviews yet. Be the first to review this product!')).not.toBeInTheDocument();
   });
 
   test('supports variant selection and quantity controls', async () => {
@@ -73,9 +96,9 @@ describe('ProductDetailView', () => {
     await screen.findByRole('heading', { name: 'Demo headphones' });
     expect(screen.getByLabelText('Choose an option')).toHaveValue('21');
     expect(screen.getByText('✓ In Stock (3 available)')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '+' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Increase quantity' }));
     expect(screen.getByRole('spinbutton')).toHaveValue(2);
-    fireEvent.click(screen.getByRole('button', { name: '-' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease quantity' }));
     expect(screen.getByRole('spinbutton')).toHaveValue(1);
   });
 });
