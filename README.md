@@ -2,7 +2,7 @@
 
 ![SellPoint Banner](./banner.png)
 
-SellPoint is a full-stack multi-vendor marketplace developed as a university Final Year Project and extended as a professional software portfolio project. It brings customers, vendors and administrators together in one marketplace.
+SellPoint is a full-stack multi-vendor marketplace that brings customers, vendors and administrators together in one marketplace.
 
 **Live Demo:** [Open SellPoint](https://sell-point-seven.vercel.app/)
 
@@ -174,11 +174,11 @@ The production frontend build is written to Frontend/sellpoint-react/dist.
 
 ## Project Status
 
-SellPoint is an academic and portfolio project. The repository and its documentation describe the current implementation and the intended direction for ongoing improvements. A documented design or planned architectural improvement should not be interpreted as proof that it has already been implemented or tested.
+SellPoint is an ongoing software project. The repository and its documentation describe the current implementation and the intended direction for ongoing improvements. A documented design or planned architectural improvement should not be interpreted as proof that it has already been implemented or tested.
 
 ## License
 
-This project was created for academic and portfolio purposes. No commercial license is granted.
+No commercial license is granted.
 
 ## Contact
 
