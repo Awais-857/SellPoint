@@ -6,9 +6,9 @@ export default function ProductRecommendations({ products = [] }) {
   if (!products.length) return null;
 
   return (
-    <section className={styles.relatedProducts} aria-labelledby="related-products-heading">
+    <section className={styles.section} aria-labelledby="related-products-heading">
       <h2 id="related-products-heading">You May Also Like</h2>
-      <div className={styles.relatedGrid}>
+      <div className={styles.grid}>
         {products.map(product => (
           <RelatedProductCard key={product.productId} product={product} />
         ))}
