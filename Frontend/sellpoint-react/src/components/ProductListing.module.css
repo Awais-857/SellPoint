@@ -471,32 +471,11 @@
   padding: 28px 24px 48px;
 }
 
-.filters-sidebar {
-  flex: 0 0 250px;
-  width: 250px;
-  position: static;
-  max-height: none;
-  overflow: visible;
-  overscroll-behavior: auto;
-  border: 1px solid var(--sp-border, #e2e8f0);
-  border-radius: var(--sp-radius-lg, 14px);
-  box-shadow: var(--sp-shadow-sm, 0 1px 2px rgb(15 23 42 / 0.06));
-  background: var(--sp-surface, #fff);
-  padding: 18px;
-}
 
-.filters-heading {
-  padding-bottom: 16px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--sp-border, #e2e8f0);
-}
 
-.filters-heading h2 {
-  margin: 0 0 4px;
-  color: var(--sp-text, #0f172a);
-  font-size: 17px;
-  font-weight: 700;
-}
+
+
+
 
 .filters-heading span,
 .catalogue-heading > div > p:last-child {
@@ -504,34 +483,13 @@
   font-size: 13px;
 }
 
-.filter-section h4 {
-  color: var(--sp-text, #334155);
-  font-size: 13px;
-  font-weight: 650;
-}
 
-.category-filter {
-  min-height: 38px;
-  padding: 9px 11px;
-  border: 1px solid transparent;
-  border-radius: var(--sp-radius-sm, 6px);
-  background: var(--sp-surface-muted, #f8fafc);
-  color: var(--sp-text, #334155);
-  text-align: left;
-}
 
-.category-filter:hover {
-  border-color: var(--sp-border-strong, #cbd5e1);
-  background: var(--sp-color-primary-soft, #dbeafe);
-  color: var(--sp-color-primary, #2563eb);
-}
 
-.category-filter.active {
-  border-color: var(--sp-color-primary, #2563eb);
-  background: var(--sp-color-primary-soft, #dbeafe);
-  color: var(--sp-color-primary, #2563eb);
-  font-weight: 650;
-}
+
+
+
+
 
 .price-inputs input,
 .filter-section select,
@@ -544,18 +502,9 @@
   color: var(--sp-text, #0f172a);
 }
 
-.clear-filters-btn {
-  min-height: 40px;
-  border-radius: var(--sp-radius-sm, 6px);
-  background: var(--sp-color-danger-soft, #fee2e2);
-  color: var(--sp-color-danger, #b91c1c);
-  font-weight: 650;
-}
 
-.clear-filters-btn:hover {
-  background: var(--sp-color-danger, #b91c1c);
-  color: #fff;
-}
+
+
 
 .products-main {
   min-width: 0;
@@ -964,19 +913,9 @@
 
 
 /* Active filter chips and final catalogue polish. */
-.clear-filters-btn {
-  border: 1px solid var(--sp-border, #e2e8f0);
-  background: var(--sp-surface-muted, #f8fafc);
-  color: var(--sp-text-muted, #64748b);
-  font-weight: 600;
-  transition: background .18s ease, border-color .18s ease, color .18s ease;
-}
 
-.clear-filters-btn:hover {
-  border-color: var(--sp-border-strong, #cbd5e1);
-  background: var(--sp-surface, #fff);
-  color: var(--sp-text, #0f172a);
-}
+
+
 
 .search-bar button {
   border: 0;
@@ -1268,34 +1207,19 @@
 
 
 /* Refined responsive filter drawer and product pricing. */
-.filters-sidebar {
-  padding: 18px;
-}
 
-.filters-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
 
-.filters-heading h2 {
-  margin-bottom: 3px;
-}
+
+
+
 
 .filter-section {
   margin-bottom: 18px;
 }
 
-.filter-section h4 {
-  margin-bottom: 8px;
-}
 
-.category-filter {
-  min-height: 35px;
-  margin: 3px 0;
-  padding: 7px 10px;
-}
+
+
 
 .filters-count {
   display: inline-flex;
@@ -1316,9 +1240,7 @@
   display: none;
 }
 
-.filters-footer {
-  margin-top: 12px;
-}
+
 
 .product-price .price,
 .product-price .discounted-price {
@@ -1656,7 +1578,7 @@
 }
 
 .price-inputs input,
-.filters-sidebar .catalog-filter-content select {
+.filters-sidebar select {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -1671,7 +1593,7 @@
 }
 
 .price-inputs input:focus-visible,
-.filters-sidebar .catalog-filter-content select:focus-visible {
+.filters-sidebar select:focus-visible {
   border-color: var(--sp-color-primary, #2563eb);
   outline: 3px solid rgb(37 99 235 / 0.18);
   outline-offset: 1px;
