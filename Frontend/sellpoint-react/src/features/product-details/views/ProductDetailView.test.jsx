@@ -119,14 +119,32 @@ describe('ProductDetailView', () => {
     expect(service.getProductReviews).toHaveBeenCalledTimes(2);
   });
 
-  test('supports variant selection and quantity controls', async () => {
+  test('keeps quantity input and custom controls within the selected variant stock limits', async () => {
     renderDetail(createService());
     await screen.findByRole('heading', { name: 'Demo headphones' });
+
     expect(screen.getByLabelText('Choose an option')).toHaveValue('21');
     expect(screen.getByText('✓ In Stock (3 available)')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Increase quantity' }));
-    expect(screen.getByRole('spinbutton')).toHaveValue(2);
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease quantity' }));
-    expect(screen.getByRole('spinbutton')).toHaveValue(1);
+
+    const quantityInput = screen.getByRole('spinbutton');
+    const decreaseButton = screen.getByRole('button', { name: 'Decrease quantity' });
+    const increaseButton = screen.getByRole('button', { name: 'Increase quantity' });
+
+    expect(quantityInput).toHaveAttribute('min', '1');
+    expect(quantityInput).toHaveAttribute('max', '3');
+    expect(quantityInput).toHaveValue(1);
+    expect(decreaseButton).toBeDisabled();
+
+    fireEvent.click(increaseButton);
+    expect(quantityInput).toHaveValue(2);
+    expect(increaseButton).toBeEnabled();
+
+    fireEvent.click(increaseButton);
+    expect(quantityInput).toHaveValue(3);
+    expect(increaseButton).toBeDisabled();
+
+    fireEvent.click(decreaseButton);
+    expect(quantityInput).toHaveValue(2);
+    expect(decreaseButton).toBeEnabled();
   });
 });
