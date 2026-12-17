@@ -69,7 +69,7 @@
   object-fit: cover;
 }
 
-.imageFallback {
+.image-fallback {
   font-size: 12px;
 }
 
@@ -125,7 +125,7 @@
   font-weight: 750;
 }
 
-.originalPrice {
+.original-price {
   margin-right: 6px;
   color: var(--sp-text-muted, #64748b);
   font-size: 12px;
