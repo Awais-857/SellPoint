@@ -8,7 +8,8 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-space-3, 0.75rem);
-    padding: var(--sp-space-3, 0.75rem) 0;
+    padding: var(--sp-space-3, 0.75rem) 8px var(--sp-space-3, 0.75rem) 0;
+    overflow: visible;
     color: var(--sp-text, #0f172a);
     font-size: var(--sp-text-sm, 0.875rem);
     font-weight: 650;
@@ -31,17 +32,20 @@
 }
 
 .catalog-filter-chevron {
-    width: 8px;
-    height: 8px;
-    flex: 0 0 auto;
+    display: block;
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    margin-right: 2px;
     border-right: 1.7px solid currentColor;
     border-bottom: 1.7px solid currentColor;
-    transform: rotate(45deg) translateY(-2px);
+    transform: rotate(45deg);
+    transform-origin: center;
     transition: transform var(--sp-transition-fast, 150ms ease);
 }
 
 .catalog-filter-section[open] .catalog-filter-chevron {
-    transform: rotate(225deg) translate(-2px, -1px);
+    transform: rotate(225deg);
 }
 
 .catalog-filter-content {
