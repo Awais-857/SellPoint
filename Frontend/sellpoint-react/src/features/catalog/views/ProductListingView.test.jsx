@@ -23,13 +23,14 @@ function CatalogueHarness({ catalogService, isDemoMode }) {
       controller={controller}
       isDemoMode={isDemoMode}
       Header={() => <div>Customer header</div>}
+      Footer={() => <footer>Customer footer</footer>}
       onAddToCart={vi.fn()}
     />
   );
 }
 
-const renderCatalogue = (catalogService, isDemoMode = false) => render(
-  <MemoryRouter initialEntries={['/products']}>
+const renderCatalogue = (catalogService, isDemoMode = false, initialEntry = '/products') => render(
+  <MemoryRouter initialEntries={[initialEntry]}>
     <CatalogueHarness catalogService={catalogService} isDemoMode={isDemoMode} />
   </MemoryRouter>
 );
@@ -50,6 +51,39 @@ describe('ProductListingView', () => {
 
     expect(screen.getByRole('button', { name: 'Electronics' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'No products found' })).toBeInTheDocument();
+  });
+
+  test('renders the shared customer footer and does not duplicate the header search', async () => {
+    renderCatalogue(createCatalogService());
+
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Customer footer');
+    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+  });
+
+  test('applies a search term supplied by the header URL query', async () => {
+    const catalogService = createCatalogService();
+
+    renderCatalogue(catalogService, false, '/products?search=wireless');
+
+    await waitFor(() => {
+      expect(catalogService.listProducts.mock.calls.some(([filters]) => filters.searchTerm === 'wireless')).toBe(true);
+    });
+  });
+
+  test('keeps the existing sort choices and applies the selected sort', async () => {
+    const catalogService = createCatalogService();
+
+    renderCatalogue(catalogService);
+
+    const sortSelect = screen.getByRole('combobox', { name: 'Sort by' });
+    expect(sortSelect).toHaveDisplayValue('Newest first');
+    expect(sortSelect.querySelectorAll('option')).toHaveLength(7);
+
+    fireEvent.change(sortSelect, { target: { value: 'Price-ASC' } });
+
+    await waitFor(() => {
+      expect(catalogService.listProducts.mock.calls.some(([filters]) => filters.sortBy === 'Price' && filters.sortOrder === 'ASC')).toBe(true);
+    });
   });
 
   test('keeps Demo-only rating and stock filters out of API presentation', async () => {
