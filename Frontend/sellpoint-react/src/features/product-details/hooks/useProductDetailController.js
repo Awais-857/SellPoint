@@ -129,6 +129,6 @@ export default function useProductDetailController({ catalogService, addToCart, 
     reviews, reviewError, relatedProducts, selectedVariant, availableStock, displayedPrice,
     onQuantityChange: handleQuantityChange, onIncrementQuantity: incrementQuantity,
     onDecrementQuantity: decrementQuantity, onVariantChange: handleVariantChange,
-    onAddToCart: handleAddToCart, onBuyNow: handleBuyNow, onRetryReviews: fetchReviews
+    onAddToCart: handleAddToCart, onBuyNow: handleBuyNow, onRetryReviews: fetchReviews, onRetryProduct: fetchProduct
   };
 }
