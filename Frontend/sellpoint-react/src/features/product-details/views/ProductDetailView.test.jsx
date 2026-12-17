@@ -83,6 +83,15 @@ describe('ProductDetailView', () => {
     expect(await screen.findByText("We couldn't load product details. Please try again.")).toBeInTheDocument();
   });
 
+  test('retries a temporary product request failure', async () => {
+    const service = createService();
+    service.getProductById.mockRejectedValueOnce(new Error('Network unavailable')).mockResolvedValue(product);
+    renderDetail(service);
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'Demo headphones' })).toBeInTheDocument();
+    expect(service.getProductById).toHaveBeenCalledTimes(2);
+  });
+
   test('does not show an empty-review message when the review request fails', async () => {
     const service = createService();
     service.getProductReviews.mockRejectedValue(new Error('Network unavailable'));
