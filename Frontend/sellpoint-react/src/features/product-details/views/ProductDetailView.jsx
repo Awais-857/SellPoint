@@ -20,7 +20,7 @@ export default function ProductDetailView({
       <div className={styles['product-detail-container']}>
         <Header />
         <div className={styles['loading-state']} role="status">
-          <div className={styles.spinner} />
+          <div className={styles['spinner']} />
           <p>Loading product details...</p>
         </div>
         <CustomerFooter />
@@ -46,37 +46,37 @@ export default function ProductDetailView({
     <div className={styles['product-detail-container']}>
       <Header />
 
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+      <nav className={styles['breadcrumb']} aria-label="Breadcrumb">
         <ol>
           <li><Link to="/">Home</Link></li>
           <li><Link to={`/products?category=${product.categoryId}`}>{product.categoryName || 'Products'}</Link></li>
-          <li aria-current="page"><span className={styles.current}>{product.productName}</span></li>
+          <li aria-current="page"><span className={styles['current']}>{product.productName}</span></li>
         </ol>
       </nav>
 
-      <main className={styles.productMain}>
-        <div className={styles.productGallery}>
-          <div className={styles.mainImage}>
+      <main className={styles['product-main']}>
+        <div className={styles['product-gallery']}>
+          <div className={styles['main-image']}>
             {product.imageUrl
               ? <img src={product.imageUrl} alt={product.productName} />
-              : <div className={styles.noImageLarge}>No Image Available</div>}
-            {hasDiscount && <span className={styles.discountBadgeLarge}>-{product.discountPercent}%</span>}
+              : <div className={styles['no-image-large']}>No Image Available</div>}
+            {hasDiscount && <span className={styles['discount-badge-large']}>-{product.discountPercent}%</span>}
           </div>
         </div>
 
-        <section className={styles.productInfo} aria-labelledby="product-title">
-          <div className={styles.productTitleRow}>
-            <h1 id="product-title" className={styles.productTitle}>{product.productName}</h1>
+        <section className={styles['product-info']} aria-labelledby="product-title">
+          <div className={styles['product-title']Row}>
+            <h1 id="product-title" className={styles['product-title']}>{product.productName}</h1>
             <WishlistButton product={product} />
           </div>
 
-          <div className={styles.productMeta}>
+          <div className={styles['product-meta']}>
             {product.businessName && (
-              <span className={styles.vendorName}>
+              <span className={styles['vendor-name']}>
                 Sold by: <Link to={`/store/${product.vendorId}`}>{product.businessName}</Link>
               </span>
             )}
-            <div className={styles.productRatingLarge} role="img" aria-label={product.reviewCount
+            <div className={styles['product-rating-large']} role="img" aria-label={product.reviewCount
               ? `${product.averageRating || 0} out of 5 stars, ${product.reviewCount} reviews`
               : 'No reviews yet'}>
               {'★'.repeat(Math.floor(product.averageRating || 0))}
@@ -85,14 +85,14 @@ export default function ProductDetailView({
             </div>
           </div>
 
-          <div className={styles.productPriceSection}>
+          <div className={styles['product-price-section']}>
             {hasDiscount ? (
               <>
-                <span className={styles.originalPriceLarge}>${displayedPrice.toFixed(2)}</span>
-                <span className={styles.discountedPriceLarge}>${discountedPrice.toFixed(2)}</span>
-                <span className={styles.savings}>You save: ${savings.toFixed(2)}</span>
+                <span className={styles['original-price-large']}${displayedPrice.toFixed(2)}</span>
+                <span className={styles['discounted-price-large']}${discountedPrice.toFixed(2)}</span>
+                <span className={styles['savings']}>You save: ${savings.toFixed(2)}</span>
               </>
-            ) : <span className={styles.priceLarge}>${displayedPrice.toFixed(2)}</span>}
+            ) : <span className={styles['price-large']}${displayedPrice.toFixed(2)}</span>}
           </div>
 
           {isDemoMode && Array.isArray(product.variants) && product.variants.length > 0 && (
@@ -110,31 +110,31 @@ export default function ProductDetailView({
             </div>
           )}
 
-          <div className={styles.productStock}>
+          <div className={styles['product-stock']}>
             {availableStock > 0
-              ? <span className={styles.inStock}>✓ In Stock ({availableStock} available)</span>
-              : <span className={styles.outOfStock}>✗ Out of Stock</span>}
+              ? <span className={styles['in-stock']}>✓ In Stock ({availableStock} available)</span>
+              : <span className={styles['out-of-stock']}>✗ Out of Stock</span>}
           </div>
 
-          {product.sku && <p className={styles.productSku}>SKU: {product.sku}</p>}
+          {product.sku && <p className={styles['product-sku']}>SKU: {product.sku}</p>}
 
-          <div className={styles.productDescription}>
+          <div className={styles['product-description']}>
             <h2>Description</h2>
             <p>{product.description || 'No description available.'}</p>
           </div>
 
           {purchaseFeedback.message && (
-            <p className={styles.purchaseFeedback}
+            <p className={styles['purchase-feedback']}
               role={purchaseFeedback.type === 'error' ? 'alert' : 'status'}>
               {purchaseFeedback.message}
             </p>
           )}
 
           {availableStock > 0 && (
-            <div className={styles.purchaseSection}>
-              <div className={styles.quantitySelector}>
+            <div className={styles['purchase-section']}>
+              <div className={styles['quantity-selector']}>
                 <label htmlFor="product-quantity">Quantity:</label>
-                <div className={styles.quantityControls}>
+                <div className={styles['quantity-controls']}>
                   <button type="button" onClick={onDecrementQuantity} disabled={quantity <= 1}
                     aria-label="Decrease quantity">−</button>
                   <input id="product-quantity" type="number" value={quantity}
@@ -143,12 +143,12 @@ export default function ProductDetailView({
                     disabled={quantity >= availableStock} aria-label="Increase quantity">+</button>
                 </div>
               </div>
-              <div className={styles.actionButtons}>
-                <button type="button" className={styles.addToCartBtnLarge} onClick={onAddToCart}
+              <div className={styles['action-buttons']}>
+                <button type="button" className={styles['add-to-cart-btn-large']} onClick={onAddToCart}
                   disabled={addingToCart || quantity > availableStock}>
                   {addingToCart ? 'Adding...' : 'Add to Cart'}
                 </button>
-                <button type="button" className={styles.buyNowBtn} onClick={onBuyNow}
+                <button type="button" className={styles['buy-now-btn']} onClick={onBuyNow}
                   disabled={addingToCart || availableStock < quantity}>
                   Buy Now
                 </button>
@@ -158,7 +158,7 @@ export default function ProductDetailView({
         </section>
       </main>
 
-      <section className={styles.reviewsSection} aria-labelledby="reviews-heading">
+      <section className={styles['reviews-section']} aria-labelledby="reviews-heading">
         <h2 id="reviews-heading">Customer Reviews</h2>
         {reviewError ? (
           <div className={styles.reviewError} role="alert">
@@ -166,21 +166,21 @@ export default function ProductDetailView({
             <button type="button" onClick={onRetryReviews}>Try again</button>
           </div>
         ) : reviews.length === 0 ? (
-          <p className={styles.noReviews}>No reviews yet. Be the first to review this product!</p>
+          <p className={styles['no-reviews']}>No reviews yet. Be the first to review this product!</p>
         ) : (
-          <div className={styles.reviewsList}>
+          <div className={styles['reviews-list']}>
             {reviews.map(review => (
-              <article key={review.reviewId} className={styles.reviewCard}>
-                <div className={styles.reviewHeader}>
-                  <span className={styles.reviewerName}>{review.customerName}</span>
-                  <span className={styles.reviewRating} role="img" aria-label={`${review.rating} out of 5 stars`}>
+              <article key={review.reviewId} className={styles['review-card']}>
+                <div className={styles['review-header']}>
+                  <span className={styles['reviewer-name']}>{review.customerName}</span>
+                  <span className={styles['review-rating']} role="img" aria-label={`${review.rating} out of 5 stars`}>
                     {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
                   </span>
-                  <time className={styles.reviewDate} dateTime={review.createdDate}>
+                  <time className={styles['review-date']} dateTime={review.createdDate}>
                     {new Date(review.createdDate).toLocaleDateString()}
                   </time>
                 </div>
-                <p className={styles.reviewComment}>{review.comment}</p>
+                <p className={styles['review-comment']}>{review.comment}</p>
                 {review.verifiedPurchase && <span className={styles.verifiedPurchase}>✓ Verified purchase</span>}
                 {review.vendorResponse && (
                   <div className={styles.vendorResponse}>
