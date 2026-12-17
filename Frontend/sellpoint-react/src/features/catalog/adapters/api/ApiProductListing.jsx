@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { apiCatalogService } from '../../../../services/catalogService';
 import { addToCart } from '../../../../services/cartHelper';
 import CustomerHeader from '../../../../components/CustomerHeader';
+import CustomerFooter from '../../../../components/CustomerFooter';
 import ProductListingView from '../../views/ProductListingView';
 import useProductListingController from '../../hooks/useProductListingController';
 
@@ -22,6 +23,7 @@ export default function ApiProductListing() {
       controller={controller}
       isDemoMode={false}
       Header={CustomerHeader}
+      Footer={CustomerFooter}
       onAddToCart={handleAddToCart}
     />
   );
