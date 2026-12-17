@@ -1,6 +1,6 @@
 import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import useProductDetailController from '../hooks/useProductDetailController';
 import ProductDetailView from './ProductDetailView';
@@ -55,7 +55,7 @@ describe('ProductDetailView', () => {
       expect(screen.queryByRole('heading', { name: 'You May Also Like' })).not.toBeInTheDocument();
     } else {
       expect(await screen.findByRole('heading', { name: 'You May Also Like' })).toBeInTheDocument();
-      const grid = document.querySelector('[class*="relatedGrid"]');
+      const grid = screen.getByRole('region', { name: 'You May Also Like' }).querySelector('[class*="grid"]');
       expect(grid.children).toHaveLength(count);
       expect(screen.getAllByRole('link', { name: /View Related product/ })).toHaveLength(count);
     }
