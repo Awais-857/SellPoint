@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from '../views/ProductDetailView.module.css';
+import styles from './ProductRecommendations.module.css';
 import RelatedProductCard from './RelatedProductCard';
 
 export default function ProductRecommendations({ products = [] }) {
