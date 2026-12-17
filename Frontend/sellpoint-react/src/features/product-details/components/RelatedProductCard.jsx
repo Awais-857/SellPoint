@@ -12,14 +12,14 @@ export default function RelatedProductCard({ product }) {
 
   return (
     <article className={styles.card}>
-      <Link className={styles.cardLink} to={`/product/${product.productId}`}
+      <Link className={styles.link} to={`/product/${product.productId}`}
         aria-label={`View ${product.productName}`}>
         <div className={styles.image}>
           {product.imageUrl
             ? <img src={product.imageUrl} alt="" loading="lazy" />
-            : <span className={styles.imageFallback}>No image</span>}
+            : <span className={styles['image-fallback']}>No image</span>}
         </div>
-        <div className={styles.cardInfo}>
+        <div className={styles.info}>
           <h3>{product.productName}</h3>
           {product.businessName && <p className={styles.vendor}>{product.businessName}</p>}
           {reviewCount > 0 && (
@@ -30,7 +30,7 @@ export default function RelatedProductCard({ product }) {
           )}
           <p className={styles.price}>
             {hasDiscount
-              ? <><span className={styles.originalPrice}>{formatPrice(product.price)}</span> {formatPrice(discountedPrice)}</>
+              ? <><span className={styles['original-price']}>{formatPrice(product.price)}</span> {formatPrice(discountedPrice)}</>
               : formatPrice(product.price)}
           </p>
         </div>
