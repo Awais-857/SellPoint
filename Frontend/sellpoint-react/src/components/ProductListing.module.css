@@ -1273,6 +1273,10 @@
     cursor: pointer;
   }
 
+  :global([data-theme="dark"]) .filters-sidebar {
+    background: var(--sp-surface, #fff);
+  }
+
   .filters-sidebar {
     display: block;
     position: fixed;
