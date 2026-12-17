@@ -1604,8 +1604,8 @@
   gap: 9px;
   flex: 0 0 auto;
   margin: 14px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--sp-border, #e2e8f0);
+  padding: 0;
+  border-top: 0;
   background: transparent;
 }
 
