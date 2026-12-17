@@ -8,7 +8,7 @@ export default function ProductDetailView({
   product, loading, error, quantity, addingToCart, purchaseFeedback,
   reviews, reviewError, relatedProducts, selectedVariant, availableStock, displayedPrice,
   isDemoMode, Header, WishlistButton, onQuantityChange, onIncrementQuantity,
-  onDecrementQuantity, onVariantChange, onAddToCart, onBuyNow, onRetryReviews
+  onDecrementQuantity, onVariantChange, onAddToCart, onBuyNow, onRetryReviews, onRetryProduct
 }) {
   const navigate = useNavigate();
   const discountedPrice = displayedPrice * (1 - (product?.discountPercent || 0) / 100);
@@ -35,6 +35,7 @@ export default function ProductDetailView({
         <div className={styles['error-state']} role="alert">
           <h1>{error === 'Product not found' ? 'Product not found' : "We couldn't load this product"}</h1>
           <p>{error || 'This product may no longer be available.'}</p>
+          {error !== 'Product not found' && <button type="button" onClick={onRetryProduct}>Try again</button>}
           <button type="button" onClick={() => navigate('/products')}>Back to Shop</button>
         </div>
         <CustomerFooter />
