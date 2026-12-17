@@ -86,6 +86,30 @@ describe('ProductListingView', () => {
     });
   });
 
+  test('renders independent filter accordions collapsed by default and retains selected values when reopened', async () => {
+    const catalogService = createCatalogService();
+    renderCatalogue(catalogService, true);
+
+    const categories = screen.getByText('Categories').closest('details');
+    const priceRange = screen.getByText('Price Range').closest('details');
+    const rating = screen.getByText('Minimum Rating').closest('details');
+    const availability = screen.getByText('Availability').closest('details');
+
+    expect(categories).not.toHaveAttribute('open');
+    expect(priceRange).not.toHaveAttribute('open');
+    expect(rating).not.toHaveAttribute('open');
+    expect(availability).not.toHaveAttribute('open');
+
+    fireEvent.click(screen.getByText('Categories'));
+    expect(categories).toHaveAttribute('open');
+    fireEvent.click(screen.getByRole('button', { name: 'Electronics' }));
+    fireEvent.click(screen.getByText('Categories'));
+    expect(categories).not.toHaveAttribute('open');
+
+    fireEvent.click(screen.getByText('Categories'));
+    expect(screen.getByRole('button', { name: 'Electronics' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('keeps Demo-only rating and stock filters out of API presentation', async () => {
     renderCatalogue(createCatalogService(), false);
     expect(screen.queryByText('Minimum Rating')).not.toBeInTheDocument();
