@@ -1593,3 +1593,87 @@
   object-position: center;
 }
 
+
+
+/* Catalogue page layout and shared customer footer. */
+.product-listing-container {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--sp-bg);
+  color: var(--sp-text);
+}
+
+.listing-main {
+  width: min(1400px, 100%);
+  flex: 1 0 auto;
+}
+
+/* Keep the filter panel in view on desktop without changing the mobile drawer. */
+@media (min-width: 901px) {
+  .filters-sidebar {
+    position: sticky;
+    top: 90px;
+    align-self: flex-start;
+    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Match the sort dropdown to SellPoint's themed form controls. */
+.sort-control select {
+  min-height: 42px;
+  padding: 9px 38px 9px 12px;
+  border: 1px solid var(--sp-border-strong);
+  border-radius: var(--sp-radius-md);
+  appearance: none;
+  background-color: var(--sp-input-bg);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--sp-text-muted) 50%),
+    linear-gradient(135deg, var(--sp-text-muted) 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position:
+    calc(100% - 16px) 17px,
+    calc(100% - 11px) 17px;
+  background-size: 5px 5px, 5px 5px;
+  color: var(--sp-text);
+  cursor: pointer;
+  transition: border-color var(--sp-transition-fast), box-shadow var(--sp-transition-fast);
+}
+
+.sort-control select:hover {
+  border-color: var(--sp-color-primary);
+}
+
+.sort-control select:focus-visible {
+  border-color: var(--sp-color-primary);
+  outline: 3px solid rgb(37 99 235 / .22);
+  outline-offset: 2px;
+}
+
+.sort-control select option {
+  background: var(--sp-surface);
+  color: var(--sp-text);
+}
+
+@media (max-width: 600px) {
+  .catalogue-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sort-control {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .sort-control select {
+    min-width: 0;
+    flex: 1;
+  }
+}
