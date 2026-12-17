@@ -56,7 +56,6 @@ Feature availability and data may differ between API Mode and Demo Mode. Demo co
 | Authentication | JWT (API Mode), simulated sessions (Demo Mode) |
 | Password hashing | BCrypt |
 | Frontend hosting | Vercel |
-| Backend hosting | Azure (current API hosting environment) |
 
 ## Architecture
 
@@ -67,12 +66,12 @@ SellPoint uses a **modular monolith**: one React frontend, one ASP.NET Core API 
 
 ## Demo Instructions
 
-1. Open the [SellPoint Live Demo](https://sell-point-seven.vercel.app/).
-2. Select Demo Mode and choose a supported role.
-3. Explore the Customer, Vendor or Admin experience.
-4. Use the Demo controls where available to switch roles or reset sample data.
+1. Open the [SellPoint Live Demo](https://sell-point-seven.vercel.app/). The public deployment opens directly in Demo Mode.
+2. Choose Customer, Vendor or Admin to start the corresponding simulated session. Vendor Demo also lets you choose a sample vendor account.
+3. Explore the selected role's marketplace or management workspace.
+4. Use the Demo controls to switch roles or reset the sample data when available.
 
-Demo Mode uses fictional browser-local data. Checkout, payment-related and other transaction-like operations are simulated; no real payment or purchase is processed. Demo Mode is designed to work without the API or Azure-hosted backend.
+Demo Mode uses fictional sample data stored in your browser. Checkout, payment-related and other transaction-like operations are simulated; no real payment, purchase or shipment is processed. The demonstration works independently of the backend and database.
 
 ## Local Development Setup
 
@@ -171,7 +170,7 @@ The production frontend build is written to Frontend/sellpoint-react/dist.
 - **Local development:** frontend .env.local; backend .NET User Secrets.
 - **GitHub:** commit safe defaults and documentation only. Keep .env.local, appsettings.Development.json, credential-bearing connection strings and signing keys out of source control.
 - **GitHub Actions:** use repository secrets only for workflows that genuinely require credentials, such as deployment. The current frontend tests use Demo Mode and do not require database credentials.
-- **Production:** configure public frontend variables in the frontend hosting provider. Store backend connection strings and JWT signing settings in the backend hosting provider's secret configuration or a suitable vault, such as Azure Key Vault. The browser communicates with the public API URL and never connects directly to SQL Server.
+- **Production:** configure public frontend variables in the frontend hosting provider. Store backend connection strings and JWT signing settings in the backend hosting provider's secure secret configuration or an appropriate secrets manager. The browser communicates with the public API URL and never connects directly to SQL Server.
 
 ## Project Status
 
