@@ -42,10 +42,10 @@ function DemoCustomerLanding() {
   const initializedDefaultSession = useRef(false);
 
   useEffect(() => {
-    if (!session && !initializedDefaultSession.current) {
-      initializedDefaultSession.current = true;
-      beginSession('Customer');
-    }
+    if (initializedDefaultSession.current) return;
+
+    initializedDefaultSession.current = true;
+    if (!session) beginSession('Customer');
   }, [session, beginSession]);
 
   if (!session) return null;
