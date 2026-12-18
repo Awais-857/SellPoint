@@ -45,6 +45,36 @@ These parts are deployed and maintained as one marketplace application rather th
 
 The browser communicates with the backend through the API. It does not connect directly to SQL Server.
 
+### 2.3 Architecture Diagram
+
+The diagram below summarizes the current application boundaries and the two operating modes. It is a high-level view; it does not represent every feature, controller or database object.
+
+```mermaid
+flowchart TB
+    U[Customer · Vendor · Admin] --> FE[React 19 frontend<br/>React Router · shared UI]
+    FE --> MODE{Selected operating mode}
+    subgraph DEMO[Demo Mode]
+      MODE -->|Demo| DA[Demo routes, adapters and services]
+      DA --> DS[Demo state and fictional sample data<br/>Browser storage]
+      DS -.-> DN[Simulated sessions and transactions]
+    end
+    subgraph API[API Mode]
+      MODE -->|API| AS[Frontend API services · Axios]
+      AS --> CTRL[ASP.NET Core API<br/>Controllers and middleware]
+      CTRL --> APP[Application operations and business logic]
+      APP --> DATA[Existing data-access components<br/>ADO.NET and stored procedures]
+      DATA --> DB[(SQL Server)]
+    end
+    HOST[Vercel] -. hosts .-> FE
+    FUTURE[Planned incremental improvement:<br/>extract focused repository boundaries] -.-> DATA
+```
+
+**Implementation notes:**
+- Demo Mode uses browser-local fictional data and simulated sessions. It does not call the API or connect to SQL Server.
+- API Mode sends requests from frontend API services to the ASP.NET Core API. The browser never connects directly to SQL Server.
+- The backend currently uses existing data-access components, including `DatabaseService.cs`. Dedicated repository boundaries are an incremental improvement, not a fully completed layer. The dashed note represents that planned direction.
+- Vercel hosts the frontend; the API and SQL Server are separate backend components used by API Mode.
+
 ## 3. Operating Modes
 
 ### 3.1 API Mode
