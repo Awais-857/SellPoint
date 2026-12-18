@@ -123,7 +123,7 @@ The backend can also read these settings from environment variables when they ar
 - Jwt__Issuer
 - Jwt__Audience
 
-Use a trusted TLS certificate in production. Development-only certificate bypass settings must not be carried into production.
+When running outside local development, use a trusted TLS certificate. Do not carry development-only certificate bypass settings into a production environment.
 
 ### 3. Frontend configuration
 
