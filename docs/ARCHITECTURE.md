@@ -51,12 +51,12 @@ The diagram below summarizes the current application boundaries and the two oper
 
 ![SellPoint architecture and operating-mode diagram](./assets/architecture.svg)
 
-The diagram is a high-level view of the current application boundaries and the two operating modes. It does not represent every feature, controller or database object. The editable draw.io source is maintained at [docs/assets/sellpoint-architecture-diagram.drawio](./assets/sellpoint-architecture-diagram.drawio).
+The editable draw.io source is maintained at [docs/assets/sellpoint-architecture-diagram.drawio](./assets/sellpoint-architecture-diagram.drawio).
 
 **Implementation notes:**
 - Demo Mode uses browser-local fictional data and simulated sessions. It does not call the API or connect to SQL Server.
 - API Mode sends requests from frontend API services to the ASP.NET Core API. The browser never connects directly to SQL Server.
-- The backend currently uses existing data-access components, including `DatabaseService.cs`. Dedicated repository boundaries are an incremental improvement, not a fully completed layer. The dashed note represents that planned direction.
+- The backend currently uses existing data-access components, including `DatabaseService.cs`. Dedicated repository boundaries are an incremental improvement, not a fully completed layer.
 - Vercel hosts the frontend; the API and SQL Server are separate backend components used by API Mode.
 
 ## 3. Operating Modes
