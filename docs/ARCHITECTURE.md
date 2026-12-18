@@ -191,7 +191,7 @@ The application uses the following security and error-handling boundaries:
 - API responses provide appropriate client-facing errors without exposing raw server exception details.
 - Technical exception details are logged on the server rather than returned to clients.
 - Database credentials and JWT signing keys remain outside source control and browser-exposed frontend variables.
-- Deployed API communication uses HTTPS.
+- API communication outside local development uses HTTPS.
 - The backend validates requests and enforces authorization for protected operations.
 - The browser has no direct database connection.
 
