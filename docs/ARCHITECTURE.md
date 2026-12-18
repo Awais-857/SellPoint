@@ -221,9 +221,11 @@ A successful build or automated test run is evidence for the checks it executes;
 
 ## 10. Deployment Architecture
 
-The frontend is deployed to Vercel. API Mode uses the ASP.NET Core API and SQL Server, which may be hosted separately from the frontend.
+The public frontend is deployed to Vercel and runs in Demo Mode. It does not require a hosted API or database.
 
-The public Demo Mode is served by the frontend and remains usable without a hosted API or database. Retiring or changing a backend hosting environment does not affect the Demo Mode architecture, provided the public frontend remains configured for Demo Mode.
+API Mode remains part of the application for local development and testing. Hosting the ASP.NET Core API and SQL Server for a separate API Mode deployment requires independent infrastructure configuration; this repository no longer deploys the API to Azure.
+
+Retiring the Azure API deployment does not remove API Mode or affect the public Demo Mode, provided the frontend remains configured for Demo Mode.
 
 ## 11. Architectural Constraints and Evolution
 
