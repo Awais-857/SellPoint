@@ -176,7 +176,7 @@ The production frontend build is written to Frontend/sellpoint-react/dist.
 
 ## Project Status
 
-SellPoint is an ongoing software project. The repository and its documentation describe the current implementation and the intended direction for ongoing improvements. A documented design or planned architectural improvement should not be interpreted as proof that it has already been implemented or tested.
+SellPoint is a personal software project maintained as a portfolio demonstration. Its public deployment showcases Demo Mode, while API Mode is retained for local development and testing. The repository documents both the current implementation and planned improvements; a documented design or architectural target should not be interpreted as proof that it has already been implemented or tested.
 
 ## License
 
