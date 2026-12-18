@@ -180,7 +180,7 @@ SellPoint is a personal software project maintained as a portfolio demonstration
 
 ## License
 
-No commercial license is granted.
+All rights are reserved by the project author. The repository is public for viewing and portfolio evaluation; it is not offered as an open-source project or as software for others to deploy or redistribute. See [LICENSE](LICENSE) for the full terms.
 
 ## Contact
 
