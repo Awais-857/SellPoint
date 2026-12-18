@@ -2,7 +2,7 @@
 
 ![SellPoint Banner](./banner.png)
 
-SellPoint is a full-stack multi-vendor marketplace that brings customers, vendors and administrators together in one marketplace.
+SellPoint is a personal software project demonstrating the design and development of a full-stack multi-vendor marketplace for customers, vendors and administrators.
 
 **Live Demo:** [Open SellPoint](https://sell-point-seven.vercel.app/)
 
