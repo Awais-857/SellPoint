@@ -2,7 +2,7 @@
 
 ![SellPoint Banner](./banner.png)
 
-SellPoint is a full-stack multi-vendor marketplace that brings customers, vendors and administrators together in one marketplace.
+SellPoint is a personal software project demonstrating the design and development of a full-stack multi-vendor marketplace for customers, vendors and administrators.
 
 **Live Demo:** [Open SellPoint](https://sell-point-seven.vercel.app/)
 
@@ -79,7 +79,7 @@ Demo Mode uses fictional sample data stored in your browser. Checkout, payment-r
 
 ### Prerequisites
 
-- Node.js 24 or later.
+- Node.js 26.x.
 - .NET 10 SDK.
 - Microsoft SQL Server for API Mode.
 - A SQL Server client such as SQL Server Management Studio (SSMS), or sqlcmd.
@@ -116,14 +116,14 @@ Replace the placeholder values locally. Do not commit them or share them in issu
 
 For Windows Authentication, a connection string commonly uses Trusted_Connection=True; the backend process must have permission to access SQL Server. For SQL Server Authentication, use User ID and Password and store the complete connection string only in User Secrets.
 
-The backend also supports deployment configuration through environment variables:
+The backend can also read these settings from environment variables when they are supplied by the environment:
 
 - ConnectionStrings__DefaultConnection
 - Jwt__Key
 - Jwt__Issuer
 - Jwt__Audience
 
-Use a trusted TLS certificate in production. Development-only certificate bypass settings must not be carried into production.
+When running outside local development, use a trusted TLS certificate. Do not carry development-only certificate bypass settings into a production environment.
 
 ### 3. Frontend configuration
 
@@ -171,16 +171,16 @@ The production frontend build is written to Frontend/sellpoint-react/dist.
 
 - **Local development:** frontend .env.local; backend .NET User Secrets.
 - **GitHub:** commit safe defaults and documentation only. Keep .env.local, appsettings.Development.json, credential-bearing connection strings and signing keys out of source control.
-- **GitHub Actions:** use repository secrets only for workflows that genuinely require credentials, such as deployment. The current frontend tests use Demo Mode and do not require database credentials.
-- **Production:** configure public frontend variables in the frontend hosting provider. Store backend connection strings and JWT signing settings in the backend hosting provider's secure secret configuration or an appropriate secrets manager. The browser communicates with the public API URL and never connects directly to SQL Server.
+- **GitHub Actions:** use repository secrets only for workflows that genuinely require credentials. The current frontend checks use Demo Mode and do not require database credentials.
+- **Public deployment:** the Vercel deployment runs Demo Mode and does not require a hosted API, database or `VITE_API_URL`. API Mode is retained for local development and testing, with the frontend connecting to the locally configured ASP.NET Core API. The browser communicates with the API and never connects directly to SQL Server.
 
 ## Project Status
 
-SellPoint is an ongoing software project. The repository and its documentation describe the current implementation and the intended direction for ongoing improvements. A documented design or planned architectural improvement should not be interpreted as proof that it has already been implemented or tested.
+SellPoint is a personal software project maintained as a portfolio demonstration. Its public deployment showcases Demo Mode, while API Mode is retained for local development and testing. The repository documents both the current implementation and planned improvements; a documented design or architectural target should not be interpreted as proof that it has already been implemented or tested.
 
 ## License
 
-No commercial license is granted.
+All rights are reserved by the project author. The repository is public for viewing and portfolio evaluation; it is not offered as an open-source project or as software for others to deploy or redistribute. See [LICENSE](LICENSE) for the full terms.
 
 ## Contact
 

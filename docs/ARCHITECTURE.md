@@ -191,7 +191,7 @@ The application uses the following security and error-handling boundaries:
 - API responses provide appropriate client-facing errors without exposing raw server exception details.
 - Technical exception details are logged on the server rather than returned to clients.
 - Database credentials and JWT signing keys remain outside source control and browser-exposed frontend variables.
-- Deployed API communication uses HTTPS.
+- API communication outside local development uses HTTPS.
 - The backend validates requests and enforces authorization for protected operations.
 - The browser has no direct database connection.
 
@@ -221,9 +221,9 @@ A successful build or automated test run is evidence for the checks it executes;
 
 ## 10. Deployment Architecture
 
-The frontend is deployed to Vercel. API Mode uses the ASP.NET Core API and SQL Server, which may be hosted separately from the frontend.
+The public SellPoint frontend is deployed to Vercel in Demo Mode. This deployment uses fictional browser-local data and does not connect to a hosted API or database.
 
-The public Demo Mode is served by the frontend and remains usable without a hosted API or database. Retiring or changing a backend hosting environment does not affect the Demo Mode architecture, provided the public frontend remains configured for Demo Mode.
+API Mode is retained for local development and testing, where the frontend connects to the locally configured ASP.NET Core API and SQL Server. The previous Azure API deployment workflow has been retired; no hosted API is part of the public demonstration.
 
 ## 11. Architectural Constraints and Evolution
 
