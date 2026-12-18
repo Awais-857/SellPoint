@@ -79,7 +79,7 @@ Demo Mode uses fictional sample data stored in your browser. Checkout, payment-r
 
 ### Prerequisites
 
-- Node.js 24 or later.
+- Node.js 26.x.
 - .NET 10 SDK.
 - Microsoft SQL Server for API Mode.
 - A SQL Server client such as SQL Server Management Studio (SSMS), or sqlcmd.
