@@ -43,6 +43,8 @@ describe('ProductListingView', () => {
 
     expect(screen.getByText('Customer header')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Shop products' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Filters' })).toBeInTheDocument();
+    expect(screen.queryByText('Refine your results')).not.toBeInTheDocument();
 
     await waitFor(() => {
       expect(catalogService.getCategories).toHaveBeenCalledOnce();

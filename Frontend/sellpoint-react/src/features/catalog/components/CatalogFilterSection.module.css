@@ -4,11 +4,11 @@
 
 .catalog-filter-summary {
     display: flex;
-    min-height: 54px;
+    min-height: 48px;
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-space-3, 0.75rem);
-    padding: var(--sp-space-3, 0.75rem) 8px var(--sp-space-3, 0.75rem) 0;
+    padding: 10px 8px 10px 0;
     overflow: visible;
     color: var(--sp-text, #0f172a);
     font-size: var(--sp-text-sm, 0.875rem);
@@ -53,7 +53,7 @@
     gap: var(--sp-space-2, 0.5rem);
     box-sizing: border-box;
     min-width: 0;
-    padding: 0 3px var(--sp-space-4, 1rem);
+    padding: 0 3px 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {

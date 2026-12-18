@@ -55,7 +55,6 @@ function ProductListingView({ controller, isDemoMode, Header, Footer, onAddToCar
                     <div className={styles['filters-heading']}>
                         <div>
                             <h2 id="product-filters-title">Filters</h2>
-                            <span>Refine your results</span>
                         </div>
                         <button
                             type="button"

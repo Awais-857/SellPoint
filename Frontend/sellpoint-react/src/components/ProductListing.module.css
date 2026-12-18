@@ -1495,7 +1495,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 0 14px;
+  padding: 0 0 10px;
   border-bottom: 1px solid var(--sp-border, #e2e8f0);
 }
 
@@ -1504,11 +1504,6 @@
   color: var(--sp-text, #0f172a);
   font-size: var(--sp-text-lg, 1.125rem);
   font-weight: 700;
-}
-
-.filters-heading span {
-  color: var(--sp-text-muted, #64748b);
-  font-size: var(--sp-text-xs, 0.75rem);
 }
 
 .filters-close {
@@ -1663,9 +1658,9 @@
   background: transparent;
 }
 
-/* Sticky positioning is limited to taller desktop viewports and the catalogue
-   container, so the sidebar naturally stops before the customer footer. */
-@media (min-width: 901px) and (min-height: 760px) {
+/* Keep the sidebar sticky only when the browser viewport has enough vertical
+   room; shorter desktop windows use normal page scrolling. */
+@media (min-width: 901px) and (min-height: 901px) {
   .filters-sidebar {
     position: sticky;
     top: 90px;
@@ -1679,9 +1674,9 @@
   }
 }
 
-/* Short desktop viewports use normal page scrolling instead of a constrained
+/* Shorter desktop viewports use normal page scrolling instead of a constrained
    sticky panel or an internal scroll area. */
-@media (min-width: 901px) and (max-height: 759px) {
+@media (min-width: 901px) and (max-height: 900px) {
   .filters-sidebar {
     position: static;
     max-height: none;
