@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">SellPoint software architecture</title><desc id="desc">Customer, Vendor and Admin use a React frontend hosted on Vercel. Demo Mode uses browser-local fictional data without API calls. API Mode connects through Axios to the ASP.NET Core API and existing ADO.NET data access to SQL Server. Repository extraction is a planned incremental improvement.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker></defs>
+<rect width="1200" height="760" rx="24" fill="#f8fafc"/>
+<text x="600" y="52" font-family="Arial,sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#0f172a">SellPoint — Software Architecture</text>
+<rect x="390" y="82" width="420" height="66" rx="12" fill="#e2e8f0" stroke="#94a3b8"/><text x="600" y="109" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="#0f172a">Users</text><text x="600" y="132" font-family="Arial" font-size="15" text-anchor="middle" fill="#334155">Customer · Vendor · Admin</text>
+<path d="M600 148 V185" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="300" y="190" width="600" height="95" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="600" y="225" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle" fill="#1e3a8a">React 19 Frontend</text><text x="600" y="253" font-family="Arial" font-size="16" text-anchor="middle" fill="#1e40af">React Router · Shared UI · Role experiences</text><text x="600" y="273" font-family="Arial" font-size="13" text-anchor="middle" fill="#1d4ed8">Hosted on Vercel</text>
+<path d="M600 285 V326 M600 326 H300 V365 M600 326 H900 V365" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="55" y="370" width="490" height="320" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="300" y="407" font-family="Arial" font-size="23" font-weight="700" text-anchor="middle" fill="#166534">Demo Mode</text>
+<rect x="105" y="440" width="390" height="76" rx="10" fill="#dcfce7" stroke="#22c55e"/><text x="300" y="470" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="#14532d">Demo routes, adapters &amp; services</text><text x="300" y="494" font-family="Arial" font-size="14" text-anchor="middle" fill="#166534">Simulated sessions</text>
+<path d="M300 516 V548" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="105" y="555" width="390" height="78" rx="10" fill="#dcfce7" stroke="#22c55e"/><text x="300" y="586" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="#14532d">Fictional browser-local data</text><text x="300" y="610" font-family="Arial" font-size="14" text-anchor="middle" fill="#166534">Browser storage · No API requests</text>
+<rect x="655" y="370" width="490" height="320" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/><text x="900" y="407" font-family="Arial" font-size="23" font-weight="700" text-anchor="middle" fill="#0f172a">API Mode</text>
+<rect x="705" y="430" width="390" height="55" rx="9" fill="#e2e8f0" stroke="#94a3b8"/><text x="900" y="464" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle" fill="#0f172a">Frontend API services · Axios</text>
+<path d="M900 485 V505" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="705" y="510" width="390" height="55" rx="9" fill="#e2e8f0" stroke="#94a3b8"/><text x="900" y="544" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle" fill="#0f172a">ASP.NET Core API</text>
+<path d="M900 565 V582" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="705" y="587" width="390" height="48" rx="9" fill="#e2e8f0" stroke="#94a3b8"/><text x="900" y="617" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a">Existing data access · ADO.NET / stored procedures</text>
+<text x="900" y="660" font-family="Arial" font-size="15" text-anchor="middle" fill="#334155">↓ SQL Server (persistent data)</text>
+<text x="600" y="730" font-family="Arial" font-size="13" text-anchor="middle" fill="#64748b">Dedicated repository boundaries are a planned, incremental improvement.</text>
+</svg>
