@@ -172,7 +172,7 @@ The production frontend build is written to Frontend/sellpoint-react/dist.
 - **Local development:** frontend .env.local; backend .NET User Secrets.
 - **GitHub:** commit safe defaults and documentation only. Keep .env.local, appsettings.Development.json, credential-bearing connection strings and signing keys out of source control.
 - **GitHub Actions:** use repository secrets only for workflows that genuinely require credentials, such as deployment. The current frontend tests use Demo Mode and do not require database credentials.
-- **Production:** configure public frontend variables in the frontend hosting provider. Store backend connection strings and JWT signing settings in the backend hosting provider's secure secret configuration or an appropriate secrets manager. The browser communicates with the public API URL and never connects directly to SQL Server.
+- **Public deployment:** the Vercel deployment runs Demo Mode and does not require a hosted API, database or `VITE_API_URL`. API Mode remains available for local development and testing. If you independently deploy API Mode, configure its public API URL in the frontend and store backend connection strings and JWT signing settings securely on the backend host. The browser communicates with the API and never connects directly to SQL Server.
 
 ## Project Status
 
