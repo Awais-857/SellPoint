@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DEMO_WISHLIST_UPDATED_EVENT, getDemoWishlistIds, toggleDemoWishlistItem } from './demoWishlistService';
+import './DemoWishlistButton.css';
 
 // The wishlist button remains here for backwards compatibility with existing product cards.
 export function DemoWishlistButton({ product }) {
