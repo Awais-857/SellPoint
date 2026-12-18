@@ -49,25 +49,9 @@ The browser communicates with the backend through the API. It does not connect d
 
 The diagram below summarizes the current application boundaries and the two operating modes. It is a high-level view; it does not represent every feature, controller or database object.
 
-```mermaid
-flowchart TB
-    U[Customer · Vendor · Admin] --> FE[React 19 frontend<br/>React Router · shared UI]
-    FE --> MODE{Selected operating mode}
-    subgraph DEMO[Demo Mode]
-      MODE -->|Demo| DA[Demo routes, adapters and services]
-      DA --> DS[Demo state and fictional sample data<br/>Browser storage]
-      DS -.-> DN[Simulated sessions and transactions]
-    end
-    subgraph API[API Mode]
-      MODE -->|API| AS[Frontend API services · Axios]
-      AS --> CTRL[ASP.NET Core API<br/>Controllers and middleware]
-      CTRL --> APP[Application operations and business logic]
-      APP --> DATA[Existing data-access components<br/>ADO.NET and stored procedures]
-      DATA --> DB[(SQL Server)]
-    end
-    HOST[Vercel] -. hosts .-> FE
-    FUTURE[Planned incremental improvement:<br/>extract focused repository boundaries] -.-> DATA
-```
+![SellPoint architecture and operating-mode diagram](./assets/architecture.svg)
+
+The diagram is a high-level view of the current application boundaries and the two operating modes. It does not represent every feature, controller or database object. The editable draw.io source is maintained at [docs/assets/sellpoint-architecture-diagram.drawio](./assets/sellpoint-architecture-diagram.drawio).
 
 **Implementation notes:**
 - Demo Mode uses browser-local fictional data and simulated sessions. It does not call the API or connect to SQL Server.
