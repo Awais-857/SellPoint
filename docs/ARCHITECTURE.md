@@ -221,11 +221,9 @@ A successful build or automated test run is evidence for the checks it executes;
 
 ## 10. Deployment Architecture
 
-The public frontend is deployed to Vercel and runs in Demo Mode. It does not require a hosted API or database.
+The public SellPoint frontend is deployed to Vercel in Demo Mode. This deployment uses fictional browser-local data and does not connect to a hosted API or database.
 
-API Mode remains part of the application for local development and testing. Hosting the ASP.NET Core API and SQL Server for a separate API Mode deployment requires independent infrastructure configuration; this repository no longer deploys the API to Azure.
-
-Retiring the Azure API deployment does not remove API Mode or affect the public Demo Mode, provided the frontend remains configured for Demo Mode.
+API Mode is retained for local development and testing, where the frontend connects to the locally configured ASP.NET Core API and SQL Server. The previous Azure API deployment workflow has been retired; no hosted API is part of the public demonstration.
 
 ## 11. Architectural Constraints and Evolution
 
