@@ -1,6 +1,6 @@
 # SellPoint — Agent Rules (portfolio-demo → main)
 
-SellPoint is a university Final Year Project: a multi-vendor marketplace built with React 19, ASP.NET Core/.NET 10, and SQL Server.
+SellPoint is a multi-vendor marketplace built with React 19, ASP.NET Core/.NET 10, and SQL Server.
 
 The goal is to develop a maintainable, secure, professional marketplace and portfolio demonstration. Follow `docs/ARCHITECTURE.md` for software architecture and `docs/DESIGN_SYSTEM.md` for visual design and UX.
 
