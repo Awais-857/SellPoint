@@ -116,7 +116,7 @@ Replace the placeholder values locally. Do not commit them or share them in issu
 
 For Windows Authentication, a connection string commonly uses Trusted_Connection=True; the backend process must have permission to access SQL Server. For SQL Server Authentication, use User ID and Password and store the complete connection string only in User Secrets.
 
-The backend also supports deployment configuration through environment variables:
+The backend can also read these settings from environment variables when they are supplied by the environment:
 
 - ConnectionStrings__DefaultConnection
 - Jwt__Key
