@@ -1,14 +1,14 @@
-# SellPoint — Agent Rules (portfolio-demo → main)
+# SellPoint — Agent Rules (feature branches → main)
 
-SellPoint is a multi-vendor marketplace built with React 19, ASP.NET Core/.NET 10, and SQL Server.
+SellPoint is a personal software project: a full-stack multi-vendor marketplace built with React 19, ASP.NET Core/.NET 10, and SQL Server.
 
-The goal is to develop a maintainable, secure, professional marketplace and portfolio demonstration. Follow `docs/ARCHITECTURE.md` for software architecture and `docs/DESIGN_SYSTEM.md` for visual design and UX.
+The goal is to maintain a secure, understandable, professional codebase and a portfolio-ready demonstration. Follow `docs/ARCHITECTURE.md` for software architecture and `docs/DESIGN_SYSTEM.md` for visual design and UX.
 
 ## 0. Hard Constraints
 
 - Preserve existing functionality, user changes, API contracts, database behavior, and security.
 - Never commit secrets or `.env*` / credential-bearing `appsettings*.json` files.
-- Never work directly on `main`. Use a feature/fix branch and a pull request targeting `portfolio-demo`.
+- Never work directly on `main`. Use a feature/fix branch and a pull request targeting `main`.
 - Do not merge to `main`, deploy, or change production infrastructure without explicit approval.
 - Keep changes small and scoped. Do not perform unrelated refactors or mass file moves.
 - Do not add dependencies, frameworks, or architectural abstractions without a clear reason and discussion.
@@ -81,7 +81,7 @@ SellPoint follows a **modular monolith architecture with a layered backend and g
 ## 6. Execution and Testing Discipline
 
 - Work in small, reviewable slices. Inspect current GitHub branch state and relevant files before changes.
-- Follow the workflow: **Feature/Fix Branch → PR → `portfolio-demo` → testing/review → `main` only after explicit approval**.
+- Follow the workflow: **Feature/Fix Branch → PR targeting `main` → checks and review → merge only after explicit approval**.
 - Do not change `docs/DESIGN_SYSTEM.md` unless the design decision has been discussed and approved.
 - Keep `README.md` focused on public project overview, features, stack, setup, demo instructions, and portfolio presentation.
 - Reuse existing shared code: `src/components/common/*` (`Button`, `Card`, `Alert`, `EmptyState`, `PageHeading`, `DataTable`, `StatusBadge`), `src/theme/ThemeProvider.jsx`, and `src/config/appConfig.js` where appropriate.
