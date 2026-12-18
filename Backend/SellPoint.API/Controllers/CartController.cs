@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
 using SellPoint.API.Models;
 using SellPoint.API.Services;
@@ -66,8 +67,15 @@ namespace SellPoint.API.Controllers
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
 
+                if (model.ProductId <= 0 || model.Quantity < 1)
+                    return BadRequest(new { message = "Choose a valid product and quantity." });
+
                 var result = await _databaseService.AddToCart(userId, model.ProductId, model.Quantity);
                 return Ok(new { success = result > 0, message = "Item added to cart" });
+            }
+            catch (SqlException ex) when (ex.Number >= 50000)
+            {
+                return BadRequest(new { message = ex.Message });
             }
             catch (Exception ex)
             {
@@ -83,8 +91,17 @@ namespace SellPoint.API.Controllers
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
 
+                if (cartId <= 0 || model.Quantity < 1)
+                    return BadRequest(new { message = "Choose a valid quantity." });
+
                 var result = await _databaseService.UpdateCartQuantity(cartId, userId, model.Quantity);
-                return Ok(new { success = result > 0 });
+                return result > 0
+                    ? Ok(new { success = true })
+                    : NotFound(new { message = "Cart item not found." });
+            }
+            catch (SqlException ex) when (ex.Number >= 50000)
+            {
+                return BadRequest(new { message = ex.Message });
             }
             catch (Exception ex)
             {

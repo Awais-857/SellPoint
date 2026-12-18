@@ -1,0 +1,11 @@
+.layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 24px;
+}
+.main { min-width: 0; }
+@media (max-width: 850px) {
+  .layout { grid-template-columns: 1fr; gap: 16px; }
+}

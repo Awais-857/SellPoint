@@ -1,0 +1,142 @@
+/* src/styles/global.css — Core base styles and global resets using SellPoint design tokens.
+   This replaces inline styles and ensures consistent spacing, typography, and theming
+   across all pages (Customer, Vendor, Admin, Demo Mode).
+*/
+/* --- CSS Reset (balanced to preserve existing layout logic) --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  font-family: var(--sp-font-sans, "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  color: var(--sp-text, #0f172a);
+  background: var(--sp-bg, #f8fafc);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--sp-transition-normal, 220ms ease), color var(--sp-transition-normal, 220ms ease);
+}
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+}
+p, ol, ul, dl {
+  margin: 0 0 1.5rem 0;
+}
+figure, blockquote, dd {
+  margin: 0;
+}
+hr {
+  box-sizing: content-box;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--sp-border-strong, #cbd5e1);
+}
+ul[role="list"], ol[role="list"] {
+  padding-left: 0;
+}
+li[role="listitem"] {
+  list-style: none;
+}
+button, input, optgroup, select, textarea {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid rgb(37 99 235 / 42%);
+  outline-offset: 2px;
+}
+::selection {
+  color: var(--sp-color-primary-foreground, #ffffff);
+  background: var(--sp-color-primary, #2563eb);
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+address {
+  font-style: normal;
+}
+
+/* --- Accessibility: skip link --- */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link:focus {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  width: auto;
+  height: auto;
+  padding: 8px;
+  background: var(--sp-color-primary, #2563eb);
+  color: var(--sp-color-primary-foreground, #ffffff);
+  z-index: 9999;
+}
+
+/* --- Skip-to-content link for keyboard users --- */
+.skip-to-content {
+  position: absolute;
+  left: -1000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  white-space: nowrap;
+  border: 0;
+}
+.skip-to-content:focus {
+  position: fixed;
+  left: 20px;
+  top: 20px;
+  width: auto;
+  height: auto;
+  padding: 8px 16px;
+  background: var(--sp-surface, #ffffff);
+  color: var(--sp-text, #0f172a);
+  z-index: 9999;
+  border: 1px solid var(--sp-border-strong, #cbd5e1);
+  border-radius: var(--sp-radius-md, 0.625rem);
+}
+
+/* --- Focus ring for non-input focusable elements --- */
+*:focus-visible {
+  outline: 3px solid rgb(37 99 235 / 42%);
+  outline-offset: 2px;
+}
+
+/* --- Reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

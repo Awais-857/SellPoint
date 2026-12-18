@@ -103,7 +103,7 @@ function ResetPassword() {
             <div className={styles['auth-container']}>
                 <div className={styles['auth-card']}>
                     <h2>Invalid Reset Link</h2>
-                    <div className={styles['error-message']}>{error}</div>
+                    <div className={styles['error-message']} role="alert">{error}</div>
                     <p className={styles['auth-link']}>
                         <Link to="/forgot-password">Request a new password reset</Link>
                     </p>
@@ -133,14 +133,16 @@ function ResetPassword() {
                 <h2>Reset Your Password</h2>
                 <p>Enter your new password below.</p>
 
-                {error && <div className={styles['error-message']}>{error}</div>}
+                {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
                 <form onSubmit={handleSubmit}>
                     <div className={styles['form-group']}>
-                        <label>New Password</label>
+                        <label htmlFor="newPassword">New Password</label>
                         <input
                             type="password"
                             name="newPassword"
+                                id="newPassword"
+                                autoComplete="new-password"
                             value={formData.newPassword}
                             onChange={handleChange}
                             required
@@ -150,10 +152,12 @@ function ResetPassword() {
                     </div>
 
                     <div className={styles['form-group']}>
-                        <label>Confirm New Password</label>
+                        <label htmlFor="confirmNewPassword">Confirm New Password</label>
                         <input
                             type="password"
                             name="confirmPassword"
+                                id="confirmNewPassword"
+                                autoComplete="new-password"
                             value={formData.confirmPassword}
                             onChange={handleChange}
                             required

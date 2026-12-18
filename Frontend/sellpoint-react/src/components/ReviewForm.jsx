@@ -8,7 +8,8 @@ function ReviewForm() {
     const { id } = useParams(); // productId
     const location = useLocation();
     const navigate = useNavigate();
-    const orderItemId = location.state?.orderItemId;
+    const orderItemIdParam = new URLSearchParams(location.search).get('orderItemId');
+    const orderItemId = orderItemIdParam !== null ? Number(orderItemIdParam) : location.state?.orderItemId;
 
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState('');
@@ -77,13 +78,16 @@ function ReviewForm() {
                         <label>Rating *</label>
                         <div className={styles['star-rating']}>
                             {[1, 2, 3, 4, 5].map(star => (
-                                <span
+                                <button
+                                    type="button"
                                     key={star}
                                     className={`${styles['star']} ${star <= rating ? styles['selected'] : ''}`}
                                     onClick={() => setRating(star)}
+                                    aria-label={`${star} star${star === 1 ? '' : 's'}`}
+                                    aria-pressed={rating === star}
                                 >
                                     ★
-                                </span>
+                                </button>
                             ))}
                         </div>
                     </div>

@@ -1,0 +1,170 @@
+.demo-return-page{min-height:100vh;background:#f4f7fb;color:#17243a}.demo-return-header{min-height:68px;padding:13px max(20px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border-bottom:1px solid #e2e9f1}.demo-return-header button{border:0;background:none;color:#52647b;font-weight:650;cursor:pointer}.demo-return-header>button:first-child{font-size:20px;font-weight:850;color:#1d3453}.demo-return-header>button:first-child span{margin-left:7px;padding:4px 7px;border-radius:5px;background:#eef4fb;color:#326da5;font-size:9px;letter-spacing:1px}.demo-return-header nav{display:flex;gap:12px;flex-wrap:wrap}.demo-return-content{width:min(100% - 40px,1120px);margin:0 auto;padding:38px 0 70px}.demo-return-eyebrow{margin:0 0 8px;color:#2875b6;font-size:11px;font-weight:800;letter-spacing:1.4px}.demo-return-content h1{margin:0 0 8px;color:#1b3150;font-size:clamp(28px,4vw,38px)}.demo-return-intro{margin:0 0 22px;color:#738198;line-height:1.6}.demo-return-content h2{margin:28px 0 14px;color:#263d5c;font-size:20px}.demo-return-notice,.demo-return-message,.demo-return-error{padding:12px 15px;border-radius:8px;margin:14px 0;line-height:1.5;font-size:13px}.demo-return-notice{border:1px solid #d7e5f4;background:#edf5fd;color:#365d83}.demo-return-message{background:#edf8f1;color:#1b7449}.demo-return-error{background:#fff1f1;color:#a23a3a}.demo-return-list{display:grid;gap:14px}.demo-return-list article{padding:20px 22px;background:#fff;border:1px solid #e0e8f1;border-radius:12px}.demo-return-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.demo-return-card-heading strong{display:block;color:#263d5c;font-size:15px}.demo-return-card-heading small,.demo-return-list article>small{display:block;margin-top:5px;color:#8290a2;font-size:12px}.demo-return-list article>p{color:#60728a;font-size:13px;line-height:1.5}.demo-return-reason{padding:10px 12px;background:#f7f9fc;border-radius:7px}.demo-return-status{display:inline-block;padding:5px 9px;border-radius:18px;background:#edf3f9;color:#4e6d8d;font-size:10px;font-weight:750;white-space:nowrap}.demo-return-status.approved,.demo-return-status.approved-by-admin{background:#e8f7ef;color:#18754a}.demo-return-status.rejected,.demo-return-status.rejected-by-admin{background:#fceeee;color:#a14343}.demo-return-status.escalated{background:#fff4df;color:#93651d}.demo-return-form-row{display:grid;grid-template-columns:180px 1fr;gap:14px;margin:14px 0}.demo-return-form-row label,.demo-return-label{display:flex;flex-direction:column;gap:7px;color:#53647b;font-size:12px;font-weight:700}.demo-return-form-row input,.demo-return-form-row textarea,.demo-return-label textarea{box-sizing:border-box;width:100%;padding:10px 11px;border:1px solid #d6e0eb;border-radius:7px;font:inherit;color:#263b56}.demo-return-primary,.demo-return-secondary,.demo-return-danger{padding:9px 13px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer}.demo-return-primary{border:1px solid #1769bd;background:#1769bd;color:#fff}.demo-return-secondary{border:1px solid #d7e1eb;background:#fff;color:#405771}.demo-return-danger{border:1px solid #edcccc;background:#fff;color:#a13c3c}.demo-return-check{display:flex;align-items:center;gap:8px;margin:13px 0;color:#53647b;font-size:12px}.demo-return-check input{width:16px;height:16px}.demo-return-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.demo-return-empty{padding:28px;background:#fff;border:1px solid #e1e8f0;border-radius:11px;color:#718096;text-align:center}.demo-return-list article>small{margin-top:12px}@media(max-width:700px){.demo-return-header{align-items:flex-start;flex-direction:column}.demo-return-content{width:calc(100% - 26px);padding-top:25px}.demo-return-form-row{grid-template-columns:1fr}.demo-return-card-heading{align-items:flex-start}.demo-return-list article{padding:17px}}
+/* Customer return history follows the same account page and footer layout as other account sections. */
+.demo-return-page{display:flex;flex-direction:column;min-height:100vh}
+.demo-return-content{flex:1}
+.demo-return-page>.sp-site-footer{margin-top:auto}
+.demo-return-content>.demo-account-layout{margin-top:24px}
+.demo-return-content>.demo-account-layout>.demo-account-main{min-width:0}
+
+
+/* Admin return management is rendered inside AdminPage; keep it on Admin surfaces. */
+.sp-admin-page .sp-admin-content,
+.sp-admin-page .sp-admin-content h2 {
+  color: var(--sp-text);
+}
+.sp-admin-page .demo-return-notice,
+.sp-admin-page .demo-return-reason {
+  background: var(--sp-surface-muted);
+  border-color: var(--sp-border);
+  color: var(--sp-text-muted);
+}
+.sp-admin-page .demo-return-list article,
+.sp-admin-page .demo-return-empty {
+  background: var(--sp-surface);
+  border-color: var(--sp-border);
+  color: var(--sp-text);
+}
+.sp-admin-page .demo-return-card-heading strong {
+  color: var(--sp-text);
+}
+.sp-admin-page .demo-return-card-heading small,
+.sp-admin-page .demo-return-list article > p,
+.sp-admin-page .demo-return-list article > small,
+.sp-admin-page .demo-return-label {
+  color: var(--sp-text-muted);
+}
+.sp-admin-page .demo-return-form-row input,
+.sp-admin-page .demo-return-form-row textarea,
+.sp-admin-page .demo-return-label textarea {
+  background: var(--sp-input-bg);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+.sp-admin-page .demo-return-primary {
+  border-color: var(--sp-color-primary);
+  background: var(--sp-color-primary);
+  color: var(--sp-color-primary-foreground);
+}
+.sp-admin-page .demo-return-primary:hover {
+  border-color: var(--sp-color-primary-hover);
+  background: var(--sp-color-primary-hover);
+  filter: none;
+}
+.sp-admin-page .demo-return-secondary,
+.sp-admin-page .demo-return-danger {
+  background: var(--sp-surface);
+  border-color: var(--sp-border-strong);
+  color: var(--sp-text);
+}
+.sp-admin-page .demo-return-actions {
+  flex-wrap: wrap;
+}
+.sp-admin-page :is(button, input, textarea):focus-visible {
+  outline: 3px solid var(--sp-color-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .sp-admin-page .demo-return-list article {
+    padding: 16px;
+  }
+  .sp-admin-page .demo-return-card-heading {
+    flex-wrap: wrap;
+  }
+}
+
+
+
+/* Admin return escalation hierarchy and responsive refinements */
+.sp-admin-page .demo-return-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+.sp-admin-page .demo-return-list {
+  gap: 12px;
+}
+.sp-admin-page .demo-return-list article {
+  box-shadow: var(--sp-shadow-sm);
+}
+.sp-admin-page .demo-return-list article > p {
+  line-height: 1.6;
+}
+.sp-admin-page .demo-return-reason {
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+}
+.sp-admin-page .demo-return-label {
+  margin-top: 16px;
+}
+.sp-admin-page .demo-return-label textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.sp-admin-page .demo-return-check {
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.sp-admin-page .demo-return-primary,
+.sp-admin-page .demo-return-secondary,
+.sp-admin-page .demo-return-danger {
+  min-height: 38px;
+  transition: border-color var(--sp-transition-fast), background var(--sp-transition-fast);
+}
+.sp-admin-page .demo-return-primary:hover {
+  filter: brightness(.96);
+}
+.sp-admin-page .demo-return-empty {
+  margin: 0;
+  line-height: 1.6;
+}
+@media (max-width: 640px) {
+  .sp-admin-page .demo-return-notice {
+    padding: 12px;
+  }
+  .sp-admin-page .demo-return-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .sp-admin-page .demo-return-actions button {
+    width: 100%;
+  }
+}
+
+/* Admin return page content rhythm: consistent spacing between sections and form controls. */
+.sp-admin-page .sp-admin-content > .demo-return-notice {
+  margin: 0 0 18px;
+}
+.sp-admin-page .sp-admin-content > .demo-return-message,
+.sp-admin-page .sp-admin-content > .demo-return-error {
+  margin: 0 0 16px;
+}
+.sp-admin-page .sp-admin-content > h2 {
+  margin: 26px 0 14px;
+  line-height: 1.3;
+}
+.sp-admin-page .sp-admin-content > h2:first-of-type {
+  margin-top: 24px;
+}
+.sp-admin-page .demo-return-list article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sp-admin-page .demo-return-list article > p {
+  margin: 0;
+}
+.sp-admin-page .demo-return-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.sp-admin-page .demo-return-check {
+  margin: 2px 0 0;
+}
+.sp-admin-page .demo-return-actions {
+  margin-top: 4px;
+}

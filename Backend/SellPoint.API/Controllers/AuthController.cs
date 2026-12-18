@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SellPoint.API.Models;
@@ -14,11 +16,23 @@ namespace SellPoint.API.Controllers
     {
         private readonly DatabaseService _databaseService;
         private readonly IConfiguration _configuration;
+        private readonly IWebHostEnvironment _environment;
 
-        public AuthController(DatabaseService databaseService, IConfiguration configuration)
+        public AuthController(DatabaseService databaseService, IConfiguration configuration, IWebHostEnvironment environment)
         {
             _databaseService = databaseService;
             _configuration = configuration;
+            _environment = environment;
+        }
+
+        [HttpGet("registration-options")]
+        public IActionResult GetRegistrationOptions()
+        {
+            // The UI may offer Admin registration only when the API explicitly enables it.
+            bool adminRegistrationEnabled = _environment.IsDevelopment()
+                && _configuration.GetValue<bool>("Features:EnableAdminRegistrationInDevelopment");
+
+            return Ok(new { adminRegistrationEnabled });
         }
 
         [HttpPost("register")]
@@ -26,21 +40,25 @@ namespace SellPoint.API.Controllers
         {
             try
             {
+                // Admin registration is a local development demonstration only.
+                if (model.UserType == "Admin" && (!_environment.IsDevelopment()
+                    || !_configuration.GetValue<bool>("Features:EnableAdminRegistrationInDevelopment")))
+                    return BadRequest(new { message = "Admin registration is available only in the Development environment." });
+
+                // Validate role-specific fields before creating the user record.
+                if (model.UserType == "Vendor" && string.IsNullOrWhiteSpace(model.BusinessName))
+                    return BadRequest(new { message = "Business Name is required for vendors." });
+
                 var exists = await _databaseService.CheckUserExists(model.Username, model.Email);
                 if (exists.UsernameExists) return BadRequest(new { message = "Username already exists" });
                 if (exists.EmailExists) return BadRequest(new { message = "Email already exists" });
-                // Reject Admin registration from public endpoint
-                if (model.UserType == "Admin")
-                    return BadRequest(new { message = "Admin accounts cannot be created via this endpoint." });
-        
+
                 string hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.Password);
                 int userId = await _databaseService.RegisterUser(model, hashedPassword);
         
                 switch (model.UserType)
                 {
                     case "Vendor":
-                        if (string.IsNullOrEmpty(model.BusinessName) || string.IsNullOrEmpty(model.TaxID))
-                            return BadRequest(new { message = "Business Name and Tax ID are required for vendors" });
                         await _databaseService.CreateVendorProfile(userId, model);
                         return Ok(new
                         {
@@ -117,7 +135,8 @@ namespace SellPoint.API.Controllers
             try
             {
                 // 1. Feature flag check
-                if (!_configuration.GetValue<bool>("Features:EnablePasswordReset"))
+                if (!_environment.IsDevelopment()
+                    || !_configuration.GetValue<bool>("Features:EnablePasswordReset"))
                 {
                     return BadRequest(new { message = "Password reset is temporarily disabled." });
                 }
@@ -126,9 +145,19 @@ namespace SellPoint.API.Controllers
                 string resetToken = Guid.NewGuid().ToString();
                 var userId = await _databaseService.RequestPasswordReset(model.Email, resetToken);
 
-                // 3. Always return the same generic message for security
-                // This prevents attackers from knowing which emails are registered.
-                return Ok(new { message = "If your email is registered, you will receive a reset link." });
+                // The reset token is returned only by the local Development API,
+                // where the UI can demonstrate the flow without an email service.
+                // Never expose reset tokens in Production responses.
+                var response = new
+                {
+                    message = "If your email is registered, a password reset link is available in the local development demo.",
+                    resetToken = _environment.IsDevelopment()
+                        && _configuration.GetValue<bool>("Features:ExposePasswordResetTokenInDevelopment")
+                        && userId.HasValue
+                            ? resetToken
+                            : null
+                };
+                return Ok(response);
             }
             catch (Exception ex)
             {
@@ -142,7 +171,8 @@ namespace SellPoint.API.Controllers
         {
             try
             {
-                if (!_configuration.GetValue<bool>("Features:EnablePasswordReset"))
+                if (!_environment.IsDevelopment()
+                    || !_configuration.GetValue<bool>("Features:EnablePasswordReset"))
                 {
                     return BadRequest(new { message = "Password reset is temporarily disabled." });
                 }

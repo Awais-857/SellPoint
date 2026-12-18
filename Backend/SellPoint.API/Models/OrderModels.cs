@@ -36,7 +36,7 @@ namespace SellPoint.API.Models
         public int ProductId { get; set; }
         public string ProductName { get; set; }
         public int VendorId { get; set; }
-        public string VendorName { get; set; }
+        public string? VendorName { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal TotalPrice { get; set; }
@@ -68,20 +68,21 @@ namespace SellPoint.API.Models
         public int DisputeId { get; set; }
         public int OrderId { get; set; }
         public string OrderNumber { get; set; }
-        public int CustomerId { get; set; }
-        public string CustomerName { get; set; }
+        public int? CustomerId { get; set; }
+        public string? CustomerName { get; set; }
         public int? VendorId { get; set; }
         public string VendorName { get; set; }
         public string Reason { get; set; }
         public string Status { get; set; }
         public DateTime CreatedDate { get; set; }
-        public string AdminNotes { get; set; }
+        public string? AdminNotes { get; set; }
+        public string? ResolutionAction { get; set; }
         public DateTime? ResolvedDate { get; set; }
     }
 
     public class ResolveDisputeModel
     {
-        public string AdminNotes { get; set; }
-        public string Action { get; set; } // "Resolve", "CancelOrder", "Refund"
+        public string AdminNotes { get; set; } = string.Empty;
+        public string Action { get; set; } = "Resolve"; // UnderReview, Resolve, Reject, CancelOrder, Refund
     }
 }

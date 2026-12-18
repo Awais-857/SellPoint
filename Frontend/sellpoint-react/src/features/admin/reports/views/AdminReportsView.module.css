@@ -1,0 +1,141 @@
+.page{min-width:0;color:var(--sp-text)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}
+.statCard{display:flex;align-items:flex-start;gap:13px;min-width:0;padding:18px;border:1px solid var(--sp-border);border-radius:var(--sp-radius-lg,14px);background:var(--sp-surface)}
+.statIcon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:var(--sp-color-primary-soft);color:var(--sp-color-primary)}
+.statCard>div{display:grid;gap:5px;min-width:0}.statCard span,.statCard small{color:var(--sp-text-muted);font-size:12px}.statCard strong{font-size:22px;line-height:1.2}.statCard small{line-height:1.4}
+.filters,.chartCard,.panel{padding:20px;border:1px solid var(--sp-border);border-radius:14px;background:var(--sp-surface);margin-bottom:18px}
+.filterHeading{display:flex;align-items:center;gap:11px;color:var(--sp-color-primary)}.filterHeading div,.sectionHeading>div{display:grid;gap:4px}.filterHeading strong{color:var(--sp-text);font-size:14px}.filterHeading span,.sectionHeading p{margin:0;color:var(--sp-text-muted);font-size:12px}
+.filterControls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:18px}
+.filterControls label{display:grid;gap:6px;color:var(--sp-text-muted);font-size:12px;font-weight:600}
+.filterControls input,.filterControls select{min-width:150px;min-height:38px;padding:8px 10px;border:1px solid var(--sp-border-strong);border-radius:8px;background:var(--sp-surface);color:var(--sp-text);font:inherit}
+.actions{display:flex;gap:8px;margin-left:auto}
+.actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid var(--sp-border-strong);border-radius:8px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.secondaryButton{background:var(--sp-surface);color:var(--sp-text)}.primaryButton{background:var(--sp-color-primary);border-color:var(--sp-color-primary)!important;color:#fff}.primaryButton:disabled{opacity:.5;cursor:not-allowed}
+.validation,.error{padding:11px 13px;border-radius:8px;font-size:13px}.validation{margin:14px 0 0;color:var(--sp-color-danger);background:var(--sp-color-danger-soft)}.error{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0;background:var(--sp-color-danger-soft);color:var(--sp-color-danger)}.error button{border:1px solid currentColor;border-radius:7px;padding:6px 10px;background:transparent;color:inherit;cursor:pointer}
+.chartCard{padding:22px}.sectionHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.sectionHeading h2{margin:0;color:var(--sp-text);font-size:17px}.sectionHeading strong{font-size:19px;color:var(--sp-text)}
+.chart{display:flex;align-items:flex-end;gap:12px;min-height:230px;overflow-x:auto;padding:24px 4px 4px}
+.barColumn{display:flex;flex:1 0 54px;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:54px;height:205px}.barColumn>strong{font-size:10px;color:var(--sp-text-muted);white-space:nowrap}.barTrack{display:flex;align-items:flex-end;justify-content:center;width:100%;height:145px;border-bottom:1px solid var(--sp-border)}.barTrack i{display:block;width:min(38px,75%);min-height:3px;border-radius:6px 6px 0 0;background:var(--sp-color-primary)}.barColumn small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sp-text-muted);font-size:10px}
+.rankings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.rankings .panel{min-width:0}.rankingList{display:grid;gap:10px;margin:0;padding:0;list-style:none}.rankingList li{display:flex;align-items:center;gap:11px;min-width:0;padding:10px 0;border-bottom:1px solid var(--sp-border)}.rankingList li:last-child{border-bottom:0}.rank{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:var(--sp-surface-subtle,var(--sp-bg));color:var(--sp-text-muted);font-size:12px;font-weight:700}.rankingList li>div{display:grid;gap:4px;flex:1;min-width:0}.rankingList li strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sp-text);font-size:13px}.rankingList li small{color:var(--sp-text-muted);font-size:11px}.rankingList li b{color:var(--sp-text);font-size:12px;white-space:nowrap}
+.tableWrap{overflow-x:auto}.table{width:100%;min-width:760px;border-collapse:collapse;text-align:left}.table th,.table td{padding:12px 13px;border-bottom:1px solid var(--sp-border);font-size:12px;white-space:nowrap}.table th{color:var(--sp-text-muted);background:var(--sp-surface-subtle,var(--sp-bg));font-weight:650}.table td{color:var(--sp-text)}.table tfoot th{border-top:2px solid var(--sp-border);border-bottom:0;color:var(--sp-text);font-weight:750}
+.state,.empty{padding:34px 14px;text-align:center;color:var(--sp-text-muted);font-size:13px}.empty{display:grid;gap:6px;border:1px dashed var(--sp-border);border-radius:10px}.empty strong{color:var(--sp-text)}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rankings{grid-template-columns:1fr}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr;gap:8px}.statCard{padding:13px}.statCard strong{font-size:18px}.filterControls{align-items:stretch;flex-direction:column}.filterControls input,.filterControls select{width:100%;box-sizing:border-box}.actions{margin:0}.actions button{flex:1}.filters,.chartCard,.panel{padding:15px}.chart{gap:7px}}
+@media print {
+  @page { margin: 14mm; }
+
+  :global(.demo-dashboard-chrome) { display: none !important; }
+  :global(.demo-admin-page) {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  :global(.sp-admin-content) {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .filters,
+  .actions { display: none !important; }
+
+  .page {
+    width: 100%;
+    color: #111;
+  }
+
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .statCard,
+  .chartCard,
+  .panel {
+    color: #111;
+    background: #fff !important;
+    border: 1px solid #ddd;
+    box-shadow: none;
+  }
+
+  /* Let sections flow naturally instead of reserving fixed pages. */
+  .statCard,
+  .chartCard,
+  .sectionHeading,
+  .rankingList li,
+  .table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sectionHeading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .chart {
+    min-height: 220px;
+    overflow: visible;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .barColumn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .barTrack i {
+    background: #2563eb !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .rankings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .rankings .panel {
+    min-width: 0;
+    margin-bottom: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .tableWrap { overflow: visible; }
+  .table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tfoot {
+    display: table-row-group;
+  }
+
+  .table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .table th,
+  .table td {
+    padding: 6px;
+    font-size: 9px;
+    white-space: normal;
+  }
+
+  .table th {
+    background: #f1f5f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

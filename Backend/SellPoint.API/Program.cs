@@ -13,13 +13,14 @@ builder.Services.AddDirectoryBrowser();
 
 // Register DatabaseService
 builder.Services.AddScoped<DatabaseService>();
+builder.Services.AddScoped<CustomerMarketplaceService>();
 
 // Configure CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp", policy =>
     {
-        policy.WithOrigins("http://localhost:3000", "https://sell-point-seven.vercel.app")
+        policy.WithOrigins("http://localhost:5173", "https://sell-point-seven.vercel.app")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -29,6 +30,12 @@ builder.Services.AddCors(options =>
 // Configure JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key is not configured");
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+}
+
 var key = Encoding.ASCII.GetBytes(jwtKey);
 
 builder.Services.AddAuthentication(options =>

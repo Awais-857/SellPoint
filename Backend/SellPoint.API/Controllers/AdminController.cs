@@ -45,6 +45,52 @@ namespace SellPoint.API.Controllers
             }
         }
 
+        // GET: api/admin/reviews?status=All|Pending|Approved|Rejected|Removed
+        [HttpGet("reviews")]
+        public async Task<IActionResult> GetAdminReviews([FromQuery] string status = "All")
+        {
+            var allowedStatuses = new[] { "All", "Pending", "Approved", "Rejected", "Removed" };
+            if (!allowedStatuses.Contains(status, StringComparer.OrdinalIgnoreCase))
+                return BadRequest(new { message = "Invalid review status." });
+
+            try
+            {
+                var reviews = await _databaseService.GetAdminReviews(
+                    allowedStatuses.First(value => value.Equals(status, StringComparison.OrdinalIgnoreCase)));
+                return Ok(reviews);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to get reviews." });
+            }
+        }
+
+        // PUT: api/admin/reviews/{reviewId}/moderate
+        [HttpPut("reviews/{reviewId}/moderate")]
+        public async Task<IActionResult> ModerateReview(int reviewId, [FromBody] ModerateReviewModel model)
+        {
+            if (reviewId <= 0)
+                return BadRequest(new { message = "A valid review ID is required." });
+            if (model == null)
+                return BadRequest(new { message = "A moderation decision is required." });
+
+            try
+            {
+                var result = await _databaseService.ModerateReview(
+                    reviewId, model.Decision, model.Decision == "Rejected" ? model.Reason?.Trim() : null);
+                if (result.Success)
+                    return Ok(new { message = result.Message });
+
+                if (result.Message == "Review not found")
+                    return NotFound(new { message = result.Message });
+                return Conflict(new { message = result.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to moderate review." });
+            }
+        }
+
         // GET: api/admin/reviews/pending
 [HttpGet("reviews/pending")]
 public async Task<IActionResult> GetPendingReviews()
@@ -196,6 +242,21 @@ public async Task<IActionResult> ApproveReview(int reviewId)
         }
 
         // ========== Category Management ==========
+
+        private IActionResult HandleCategorySqlException(SqlException exception, string operation)
+        {
+            return exception.Number switch
+            {
+                2601 or 2627 => Conflict(new { message = "A category with this name already exists." }),
+                51001 => BadRequest(new { message = "The selected parent category must exist and be active." }),
+                51002 => BadRequest(new { message = "A category with active products cannot be deactivated." }),
+                51003 => BadRequest(new { message = "A category cannot be its own parent or one of its descendants." }),
+                51004 => NotFound(new { message = "Category not found." }),
+                51005 => BadRequest(new { message = "A category with active subcategories cannot be deactivated." }),
+                _ => StatusCode(500, new { message = $"Failed to {operation} category.", error = "A database error occurred." })
+            };
+        }
+
         [HttpGet("categories")]
         public async Task<IActionResult> GetCategories([FromQuery] int? parentId = null, [FromQuery] bool includeInactive = false)
         {
@@ -204,118 +265,105 @@ public async Task<IActionResult> ApproveReview(int reviewId)
                 var categories = await _databaseService.GetCategories(parentId, includeInactive);
                 return Ok(categories);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, new { message = "Failed to get categories", error = ex.Message });
+                return StatusCode(500, new { message = "Failed to get categories." });
             }
         }
 
         [HttpPost("categories")]
         public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryModel model)
         {
+            if (model == null || string.IsNullOrWhiteSpace(model.CategoryName))
+            {
+                return BadRequest(new { message = "Category name is required." });
+            }
+
+            model.CategoryName = model.CategoryName.Trim();
+
             try
             {
-                // Log the incoming request
-                Console.WriteLine($"CreateCategory called with: Name={model.CategoryName}, ParentId={model.ParentCategoryId}");
-
-                // Validate input
-                if (string.IsNullOrWhiteSpace(model.CategoryName))
-                {
-                    return BadRequest(new { message = "Category name is required" });
-                }
-
                 var categoryId = await _databaseService.CreateCategory(model);
-
-                Console.WriteLine($"Category created successfully with ID: {categoryId}");
-
-                return Ok(new { categoryId, message = "Category created successfully" });
+                return Ok(new { categoryId, message = "Category created successfully." });
             }
-            catch (SqlException sqlEx)
+            catch (SqlException exception)
             {
-                Console.WriteLine($"SQL Exception: {sqlEx.Number} - {sqlEx.Message}");
-
-                if (sqlEx.Number == 2627) // Duplicate key error
-                {
-                    return BadRequest(new { message = "A category with this name already exists" });
-                }
-                return StatusCode(500, new { message = "Database error", error = sqlEx.Message });
+                return HandleCategorySqlException(exception, "create");
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Console.WriteLine($"Exception: {ex.Message}");
-                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
-
-                return StatusCode(500, new { message = "Failed to create category", error = ex.Message });
+                return StatusCode(500, new { message = "Failed to create category." });
             }
         }
 
         [HttpPut("categories/{id}")]
         public async Task<IActionResult> UpdateCategory(int id, [FromBody] UpdateCategoryModel model)
         {
+            if (id <= 0 || model == null || string.IsNullOrWhiteSpace(model.CategoryName))
+            {
+                return BadRequest(new { message = "A valid category ID and category name are required." });
+            }
+
+            model.CategoryName = model.CategoryName.Trim();
+
             try
             {
-                Console.WriteLine($"=== UpdateCategory Debug ===");
-                Console.WriteLine($"ID received: {id}");
-                Console.WriteLine($"CategoryName: {model?.CategoryName}");
-                Console.WriteLine($"Description: {model?.Description}");
-                Console.WriteLine($"ParentCategoryId: {model?.ParentCategoryId}");
-                Console.WriteLine($"IsActive: {model?.IsActive}");
-                Console.WriteLine($"ImageUrl: {model?.ImageUrl}");
-
-                if (model == null)
-                {
-                    return BadRequest(new { message = "Invalid category data" });
-                }
-
-                if (string.IsNullOrWhiteSpace(model.CategoryName))
-                {
-                    return BadRequest(new { message = "Category name is required" });
-                }
-
                 var result = await _databaseService.UpdateCategory(id, model);
-
-                if (result)
-                {
-                    return Ok(new { success = true, message = "Category updated successfully" });
-                }
-                else
-                {
-                    return NotFound(new { message = $"Category with ID {id} not found" });
-                }
+                return result
+                    ? Ok(new { success = true, message = "Category updated successfully." })
+                    : NotFound(new { message = $"Category with ID {id} was not found." });
             }
-            catch (Exception ex)
+            catch (SqlException exception)
             {
-                Console.WriteLine($"Error in UpdateCategory: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
-                return StatusCode(500, new { message = "Failed to update category", error = ex.Message });
+                return HandleCategorySqlException(exception, "update");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to update category." });
             }
         }
 
         [HttpDelete("categories/{id}")]
         public async Task<IActionResult> DeleteCategory(int id)
         {
+            if (id <= 0) return BadRequest(new { message = "A valid category ID is required." });
+
             try
             {
                 var result = await _databaseService.DeleteCategory(id);
-                return result ? Ok(new { message = "Category deleted successfully" }) : BadRequest(new { message = "Cannot delete category with active products" });
+                return result
+                    ? Ok(new { message = "Category deactivated successfully." })
+                    : NotFound(new { message = "Category not found." });
             }
-            catch (Exception ex)
+            catch (SqlException exception)
             {
-                return StatusCode(500, new { message = "Failed to delete category", error = ex.Message });
+                return HandleCategorySqlException(exception, "deactivate");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to deactivate category." });
             }
         }
 
         [HttpPut("categories/{id}/toggle-status")]
         public async Task<IActionResult> ToggleCategoryStatus(int id)
         {
+            if (id <= 0) return BadRequest(new { message = "A valid category ID is required." });
+
             try
             {
                 var result = await _databaseService.ToggleCategoryStatus(id);
-                return result ? Ok(new { message = "Category status updated" }) : NotFound();
+                return result
+                    ? Ok(new { message = "Category status updated successfully." })
+                    : NotFound(new { message = "Category not found." });
             }
-            catch (Exception ex)
+            catch (SqlException exception)
             {
-                return StatusCode(500, new { message = "Failed to update category status", error = ex.Message });
+                return HandleCategorySqlException(exception, "update status for");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to update category status." });
             }
         }
 
@@ -326,14 +374,24 @@ public async Task<IActionResult> ApproveReview(int reviewId)
             [FromQuery] string? fromDate = null,
             [FromQuery] string? toDate = null)
         {
+            if (!new[] { "daily", "weekly", "monthly", "yearly" }.Contains(type?.ToLowerInvariant()))
+                return BadRequest(new { message = "Choose a valid report grouping." });
+
+            var dateError = ValidateReportDateRange(fromDate, toDate);
+            if (dateError != null) return dateError;
+
             try
             {
-                var report = await _databaseService.GetSalesReport(type, fromDate, toDate);
+                var report = await _databaseService.GetSalesReport(type.ToLowerInvariant(), fromDate, toDate);
                 return Ok(report);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
-                return StatusCode(500, new { message = "Failed to get sales report", error = ex.Message });
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to get sales report." });
             }
         }
 
@@ -343,6 +401,9 @@ public async Task<IActionResult> ApproveReview(int reviewId)
             [FromQuery] string? toDate = null,
             [FromQuery] int topN = 5)
         {
+            var dateError = ValidateReportDateRange(fromDate, toDate);
+            if (dateError != null) return dateError;
+
             try
             {
                 var vendors = await _databaseService.GetTopVendors(fromDate, toDate, topN);
@@ -360,6 +421,9 @@ public async Task<IActionResult> ApproveReview(int reviewId)
             [FromQuery] string? toDate = null,
             [FromQuery] int topN = 5)
         {
+            var dateError = ValidateReportDateRange(fromDate, toDate);
+            if (dateError != null) return dateError;
+
             try
             {
                 var products = await _databaseService.GetTopProducts(fromDate, toDate, topN);
@@ -453,15 +517,48 @@ public async Task<IActionResult> GetAllDisputes([FromQuery] string? status = nul
 [HttpPost("disputes/resolve/{disputeId}")]
 public async Task<IActionResult> ResolveDispute(int disputeId, [FromBody] ResolveDisputeModel model)
 {
+    if (model == null || string.IsNullOrWhiteSpace(model.AdminNotes))
+        return BadRequest(new { message = "Admin notes are required." });
+    if (model.AdminNotes.Trim().Length > 2000)
+        return BadRequest(new { message = "Admin notes cannot exceed 2,000 characters." });
+    if (!new[] { "UnderReview", "Resolve", "Reject", "CancelOrder", "Refund" }.Contains(model.Action))
+        return BadRequest(new { message = "Choose a valid dispute decision." });
+
     try
     {
         var result = await _databaseService.ResolveDispute(disputeId, model);
-        return result ? Ok(new { message = "Dispute resolved successfully" }) : BadRequest(new { message = "Failed to resolve dispute" });
+        return result
+            ? Ok(new { message = "Dispute decision saved successfully" })
+            : BadRequest(new { message = "The dispute is no longer open or the selected action is not permitted." });
     }
-    catch (Exception ex)
+    // Stored-procedure validation errors are safe to return as client-facing 400 responses.
+    catch (SqlException ex) when (ex.Number >= 51020)
     {
-        return StatusCode(500, new { message = "Failed to resolve dispute", error = ex.Message });
+        return BadRequest(new { message = ex.Message });
+    }
+    catch (Exception)
+    {
+        return StatusCode(500, new { message = "Failed to save the dispute decision." });
     }
 }
+        private IActionResult? ValidateReportDateRange(string? fromDate, string? toDate)
+        {
+            var validFrom = string.IsNullOrWhiteSpace(fromDate) ||
+                DateTime.TryParseExact(fromDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out _);
+            var validTo = string.IsNullOrWhiteSpace(toDate) ||
+                DateTime.TryParseExact(toDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out _);
+
+            if (!validFrom || !validTo)
+                return BadRequest(new { message = "Dates must use the YYYY-MM-DD format." });
+
+            if (!string.IsNullOrWhiteSpace(fromDate) && !string.IsNullOrWhiteSpace(toDate) &&
+                DateTime.ParseExact(fromDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) >
+                DateTime.ParseExact(toDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
+                return BadRequest(new { message = "The start date must be earlier than or equal to the end date." });
+
+            return null;
+        }
     }
 }

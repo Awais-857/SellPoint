@@ -1,0 +1,19 @@
+# Dependencies & Lockfiles
+**/node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# .NET & Visual Studio Build Artifacts
+**/bin/
+**/obj/
+**/.vs/
+
+# Frontend Build Outputs
+**/dist/
+**/build/
+**/.vite/
+
+# Documentation & Minified Assets
+**/*.min.js
+**/*.min.css

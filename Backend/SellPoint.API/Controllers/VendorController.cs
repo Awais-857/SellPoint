@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SellPoint.API.Models;
@@ -22,6 +23,17 @@ namespace SellPoint.API.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             return int.TryParse(userIdClaim, out int userId) ? userId : 0;
+        }
+
+        private IActionResult HandleProductException(SqlException ex, string fallbackMessage)
+        {
+            if (ex.Number >= 51001 && ex.Number <= 51004)
+                return BadRequest(new { message = ex.Message });
+
+            if (ex.Number == 2601 || ex.Number == 2627)
+                return Conflict(new { message = "This SKU is already used by another product." });
+
+            return StatusCode(500, new { message = fallbackMessage });
         }
 
         // ========== Product Management ==========
@@ -55,9 +67,13 @@ namespace SellPoint.API.Controllers
                 var productId = await _databaseService.CreateProduct(vendorId, model);
                 return Ok(new { productId, message = "Product created successfully" });
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                return StatusCode(500, new { message = "Failed to create product", error = ex.Message });
+                return HandleProductException(ex, "Failed to create product");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to create product" });
             }
         }
 
@@ -73,9 +89,13 @@ namespace SellPoint.API.Controllers
                 var result = await _databaseService.UpdateProduct(id, vendorId, model);
                 return result ? Ok(new { message = "Product updated successfully" }) : NotFound();
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                return StatusCode(500, new { message = "Failed to update product", error = ex.Message });
+                return HandleProductException(ex, "Failed to update product");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to update product" });
             }
         }
 
@@ -91,9 +111,13 @@ namespace SellPoint.API.Controllers
                 var result = await _databaseService.DeleteProduct(id, vendorId);
                 return result ? Ok(new { message = "Product deleted successfully" }) : NotFound();
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                return StatusCode(500, new { message = "Failed to delete product", error = ex.Message });
+                return HandleProductException(ex, "Failed to delete product");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to delete product" });
             }
         }
 
@@ -109,9 +133,13 @@ namespace SellPoint.API.Controllers
                 var result = await _databaseService.ToggleProductStatus(id, vendorId);
                 return result ? Ok(new { message = "Product status updated" }) : NotFound();
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                return StatusCode(500, new { message = "Failed to update product status", error = ex.Message });
+                return HandleProductException(ex, "Failed to update product status");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to update product status" });
             }
         }
 
@@ -142,9 +170,19 @@ namespace SellPoint.API.Controllers
                 var vendorId = await GetCurrentUserId();
                 if (vendorId == 0 || User.FindFirst("userType")?.Value != "Vendor")
                     return Unauthorized();
+                if (model == null || string.IsNullOrWhiteSpace(model.Status))
+                    return BadRequest(new { message = "Choose a valid order status." });
 
-                var result = await _databaseService.UpdateOrderItemStatus(orderItemId, vendorId, model.Status);
-                return result ? Ok(new { message = "Order status updated" }) : NotFound();
+                var status = model.Status.Trim();
+                if (string.Equals(status, "Processing", StringComparison.OrdinalIgnoreCase))
+                    status = "Confirmed";
+                var allowed = new[] { "Pending", "Confirmed", "Shipped", "Delivered" };
+                var canonical = Array.Find(allowed, value => string.Equals(value, status, StringComparison.OrdinalIgnoreCase));
+                if (canonical == null)
+                    return BadRequest(new { message = "Unsupported order status." });
+
+                var result = await _databaseService.UpdateOrderItemStatus(orderItemId, vendorId, canonical);
+                return result ? Ok(new { message = "Order item status updated" }) : NotFound();
             }
             catch (Exception ex)
             {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
 using SellPoint.API.Models;
 using SellPoint.API.Services;
@@ -97,8 +98,14 @@ public async Task<IActionResult> GetOrderTracking(int id)
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
 
-                var items = await _databaseService.GetOrderItems(id);
-                return Ok(items);
+                var userType = User.FindFirst("userType")?.Value;
+                if (userType != "Customer" && userType != "Vendor")
+                    return Forbid();
+
+                var items = await _databaseService.GetOrderItems(id, userId, userType);
+                return items.Count == 0
+                    ? NotFound(new { message = "Order not found" })
+                    : Ok(items);
             }
             catch (Exception ex)
             {
@@ -113,13 +120,47 @@ public async Task<IActionResult> GetOrderTracking(int id)
             {
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
+                if (User.FindFirst("userType")?.Value != "Customer") return Forbid();
 
                 var orderId = await _databaseService.CreateOrder(userId, model);
                 return Ok(new { orderId, message = "Order placed successfully" });
             }
+            catch (SqlException ex) when (ex.Number >= 50000)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
             catch (Exception ex)
             {
                 return StatusCode(500, new { message = "Failed to create order", error = ex.Message });
+            }
+        }
+
+        [HttpPost("buy-now")]
+        public async Task<IActionResult> BuyNow([FromBody] BuyNowOrderModel model)
+        {
+            var userId = await GetCurrentUserId();
+            if (userId == 0) return Unauthorized();
+            if (User.FindFirst("userType")?.Value != "Customer") return Forbid();
+            try
+            {
+                var orderId = await _databaseService.CreateBuyNowOrder(userId, model);
+                return Ok(new { orderId, message = "Order placed successfully" });
+            }
+            catch (SqlException ex) when (ex.Number >= 50000)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Failed to place this order." });
             }
         }
 
@@ -130,9 +171,10 @@ public async Task<IActionResult> GetOrderTracking(int id)
             {
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
+                if (User.FindFirst("userType")?.Value != "Customer") return Forbid();
 
                 var result = await _databaseService.CancelOrder(id, userId);
-                return result ? Ok(new { message = "Order cancelled successfully" }) : BadRequest(new { message = "Cannot cancel order" });
+                return result ? Ok(new { message = "Order cancelled successfully" }) : BadRequest(new { message = "Order not found or is no longer eligible for cancellation" });
             }
             catch (Exception ex)
             {
@@ -148,8 +190,15 @@ public async Task<IActionResult> GetOrderTracking(int id)
                 var userId = await GetCurrentUserId();
                 if (userId == 0) return Unauthorized();
 
+                // Reordering is available only to users with an explicit Customer claim.
+                var userType = User.FindFirst("userType")?.Value;
+                if (userType != "Customer")
+                    return Forbid();
+
                 var result = await _databaseService.Reorder(id, userId);
-                return result ? Ok(new { success = true, message = "Items added to cart" }) : BadRequest();
+                return result
+                    ? Ok(new { success = true, message = "Items added to cart" })
+                    : NotFound(new { message = "Order not found" });
             }
             catch (Exception ex)
             {

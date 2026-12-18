@@ -303,6 +303,8 @@ namespace SellPoint.API.Services
                             ImageUrl = reader.IsDBNull(reader.GetOrdinal("ImageUrl")) ? null : reader.GetString(reader.GetOrdinal("ImageUrl")),
                             Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
                             VendorName = reader.GetString(reader.GetOrdinal("VendorName")),
+                            VendorId = reader.GetInt32(reader.GetOrdinal("VendorID")),
+                            CategoryName = reader.IsDBNull(reader.GetOrdinal("CategoryName")) ? null : reader.GetString(reader.GetOrdinal("CategoryName")),
                             ItemTotal = reader.GetDecimal(reader.GetOrdinal("ItemTotal")),
                             StockQuantity = reader.GetInt32(reader.GetOrdinal("StockQuantity"))
                         });
@@ -349,7 +351,8 @@ namespace SellPoint.API.Services
                 cmd.Parameters.AddWithValue("@ProductID", productId);
                 cmd.Parameters.AddWithValue("@Quantity", quantity);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
             }
         }
 
@@ -360,9 +363,11 @@ namespace SellPoint.API.Services
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@CartID", cartId);
+                cmd.Parameters.AddWithValue("@CustomerID", customerId);
                 cmd.Parameters.AddWithValue("@Quantity", quantity);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
             }
         }
 
@@ -373,8 +378,10 @@ namespace SellPoint.API.Services
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@CartID", cartId);
+                cmd.Parameters.AddWithValue("@CustomerID", customerId);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
             }
         }
 
@@ -476,69 +483,187 @@ namespace SellPoint.API.Services
         // ========== ORDERS ==========
 
         public async Task<int> CreateOrder(int customerId, CreateOrderModel model)
-{
-    using (SqlConnection conn = new SqlConnection(_connectionString))
-    {
-        await conn.OpenAsync();
-        using (SqlTransaction transaction = conn.BeginTransaction())
         {
-            try
+            if (customerId <= 0) throw new InvalidOperationException("A valid customer account is required.");
+            if (model.AddressId <= 0) throw new InvalidOperationException("Choose a delivery address.");
+            if (!string.Equals(model.PaymentMethod, "CashOnDelivery", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("API checkout currently supports Cash on Delivery only.");
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                // 1. Create the order
-                int orderId;
-                using (SqlCommand cmd = new SqlCommand("sp_CreateOrder", conn, transaction))
+                await conn.OpenAsync();
+                using (SqlTransaction transaction = conn.BeginTransaction())
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@CustomerID", customerId);
-                    cmd.Parameters.AddWithValue("@AddressID", model.AddressId);
-                    cmd.Parameters.AddWithValue("@PaymentMethod", model.PaymentMethod);
-                    cmd.Parameters.AddWithValue("@SubTotal", model.SubTotal);
-                    cmd.Parameters.AddWithValue("@ShippingCost", model.ShippingCost);
-                    cmd.Parameters.AddWithValue("@TaxAmount", model.TaxAmount);
-                    cmd.Parameters.AddWithValue("@DiscountAmount", model.DiscountAmount);
-                    cmd.Parameters.AddWithValue("@TotalAmount", model.TotalAmount);
-                    cmd.Parameters.AddWithValue("@Notes", (object)model.Notes ?? DBNull.Value);
-                    orderId = Convert.ToInt32(await cmd.ExecuteScalarAsync());
-                }
-
-                // 2. Get cart items
-                var cartItems = await GetCartItems(customerId);
-                foreach (var item in cartItems)
-                {
-                    // Get vendor ID for this product
-                    int vendorId = await GetProductVendorId(item.ProductId, conn, transaction);
-                    if (vendorId == 0) continue;
-
-                    decimal discountAmount = (item.Price * item.DiscountPercent / 100) * item.Quantity;
-                    decimal totalPrice = (item.Price * item.Quantity) - discountAmount;
-
-                    using (SqlCommand cmd = new SqlCommand("sp_AddOrderItem", conn, transaction))
+                    try
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@OrderID", orderId);
-                        cmd.Parameters.AddWithValue("@ProductID", item.ProductId);
-                        cmd.Parameters.AddWithValue("@VendorID", vendorId);
-                        cmd.Parameters.AddWithValue("@Quantity", item.Quantity);
-                        cmd.Parameters.AddWithValue("@UnitPrice", item.Price);
-                        cmd.Parameters.AddWithValue("@DiscountAmount", discountAmount);
-                        await cmd.ExecuteNonQueryAsync();
+                        // Confirm that the authenticated account is an active Customer.
+                        using (SqlCommand customerCommand = new SqlCommand(
+                            @"SELECT COUNT(1) FROM Users WITH (UPDLOCK, HOLDLOCK)
+                              WHERE UserID = @CustomerID AND UserType = 'Customer' AND IsActive = 1",
+                            conn, transaction))
+                        {
+                            customerCommand.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            if (Convert.ToInt32(await customerCommand.ExecuteScalarAsync()) != 1)
+                                throw new InvalidOperationException("An active Customer account is required to place an order.");
+                        }
+
+                        // Never allow a customer to place an order using another account's address.
+                        using (SqlCommand addressCommand = new SqlCommand(
+                            @"SELECT COUNT(1) FROM Addresses WITH (UPDLOCK, HOLDLOCK)
+                              WHERE AddressID = @AddressID AND UserID = @CustomerID",
+                            conn, transaction))
+                        {
+                            addressCommand.Parameters.Add("@AddressID", SqlDbType.Int).Value = model.AddressId;
+                            addressCommand.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            if (Convert.ToInt32(await addressCommand.ExecuteScalarAsync()) != 1)
+                                throw new InvalidOperationException("The selected delivery address is not available in your account.");
+                        }
+
+                        // Read current product prices, discounts, vendors and stock under locks.
+                        // Browser-provided totals and stale cart price snapshots are not trusted.
+                        var cartItems = new List<(int ProductId, int Quantity, int VendorId, decimal UnitPrice, decimal DiscountAmount)>();
+                        using (SqlCommand cartCommand = new SqlCommand(@"
+                            SELECT sc.ProductID, sc.Quantity, p.VendorID, p.Price,
+                                   ISNULL(p.DiscountPercent, 0) AS DiscountPercent,
+                                   p.StockQuantity,
+                                   CAST(CASE WHEN p.IsActive = 1
+                                                  AND vendorUser.IsActive = 1
+                                                  AND vendorUser.UserType = 'Vendor'
+                                                  AND vp.ApprovalStatus = 'Approved'
+                                             THEN 1 ELSE 0 END AS BIT) AS IsPublic
+                            FROM ShoppingCart sc WITH (UPDLOCK, HOLDLOCK)
+                            INNER JOIN Products p WITH (UPDLOCK, HOLDLOCK) ON p.ProductID = sc.ProductID
+                            LEFT JOIN Users vendorUser ON vendorUser.UserID = p.VendorID
+                            LEFT JOIN VendorProfiles vp ON vp.UserID = p.VendorID
+                            WHERE sc.CustomerID = @CustomerID
+                            ORDER BY sc.CartID",
+                            conn, transaction))
+                        {
+                            cartCommand.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            using (SqlDataReader reader = await cartCommand.ExecuteReaderAsync())
+                            {
+                                while (await reader.ReadAsync())
+                                {
+                                    int productId = reader.GetInt32(reader.GetOrdinal("ProductID"));
+                                    int quantity = reader.GetInt32(reader.GetOrdinal("Quantity"));
+                                    int vendorId = reader.GetInt32(reader.GetOrdinal("VendorID"));
+                                    decimal unitPrice = reader.GetDecimal(reader.GetOrdinal("Price"));
+                                    decimal discountPercent = reader.GetDecimal(reader.GetOrdinal("DiscountPercent"));
+                                    int stockQuantity = reader.GetInt32(reader.GetOrdinal("StockQuantity"));
+                                    bool isPublic = reader.GetBoolean(reader.GetOrdinal("IsPublic"));
+
+                                    if (!isPublic)
+                                        throw new InvalidOperationException("One or more products in your cart are no longer available.");
+                                    if (quantity < 1 || quantity > 99)
+                                        throw new InvalidOperationException("Cart quantities must be between 1 and 99.");
+                                    if (stockQuantity < quantity)
+                                        throw new InvalidOperationException("One or more products no longer have enough stock. Review your cart and try again.");
+
+                                    decimal discountAmount = Math.Round(
+                                        unitPrice * quantity * discountPercent / 100m, 2, MidpointRounding.AwayFromZero);
+                                    cartItems.Add((productId, quantity, vendorId, unitPrice, discountAmount));
+                                }
+                            }
+                        }
+
+                        if (cartItems.Count == 0)
+                            throw new InvalidOperationException("Your cart is empty.");
+
+                        // Match the approved cart pricing rules: discounted item subtotal,
+                        // $5 shipping per vendor and 10% tax on the discounted subtotal.
+                        decimal subTotal = cartItems.Sum(item =>
+                            (item.UnitPrice * item.Quantity) - item.DiscountAmount);
+                        subTotal = Math.Round(subTotal, 2, MidpointRounding.AwayFromZero);
+                        decimal shippingCost = cartItems.Select(item => item.VendorId).Distinct().Count() * 5m;
+                        decimal taxAmount = Math.Round(subTotal * 0.10m, 2, MidpointRounding.AwayFromZero);
+                        decimal totalAmount = subTotal + shippingCost + taxAmount;
+
+                        int orderId;
+                        using (SqlCommand cmd = new SqlCommand("sp_CreateOrder", conn, transaction))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            cmd.Parameters.Add("@AddressID", SqlDbType.Int).Value = model.AddressId;
+                            cmd.Parameters.Add("@PaymentMethod", SqlDbType.NVarChar, 50).Value = "CashOnDelivery";
+                            cmd.Parameters.Add("@SubTotal", SqlDbType.Decimal).Value = subTotal;
+                            cmd.Parameters["@SubTotal"].Precision = 18;
+                            cmd.Parameters["@SubTotal"].Scale = 2;
+                            cmd.Parameters.Add("@ShippingCost", SqlDbType.Decimal).Value = shippingCost;
+                            cmd.Parameters["@ShippingCost"].Precision = 18;
+                            cmd.Parameters["@ShippingCost"].Scale = 2;
+                            cmd.Parameters.Add("@TaxAmount", SqlDbType.Decimal).Value = taxAmount;
+                            cmd.Parameters["@TaxAmount"].Precision = 18;
+                            cmd.Parameters["@TaxAmount"].Scale = 2;
+                            cmd.Parameters.Add("@DiscountAmount", SqlDbType.Decimal).Value = 0m;
+                            cmd.Parameters["@DiscountAmount"].Precision = 18;
+                            cmd.Parameters["@DiscountAmount"].Scale = 2;
+                            cmd.Parameters.Add("@TotalAmount", SqlDbType.Decimal).Value = totalAmount;
+                            cmd.Parameters["@TotalAmount"].Precision = 18;
+                            cmd.Parameters["@TotalAmount"].Scale = 2;
+                            cmd.Parameters.Add("@Notes", SqlDbType.NVarChar, 500).Value = (object?)model.Notes ?? DBNull.Value;
+                            orderId = Convert.ToInt32(await cmd.ExecuteScalarAsync());
+                        }
+
+                        // Create order lines from the locked, current database values.
+                        foreach (var item in cartItems)
+                        {
+                            using (SqlCommand cmd = new SqlCommand("sp_AddOrderItem", conn, transaction))
+                            {
+                                cmd.CommandType = CommandType.StoredProcedure;
+                                cmd.Parameters.Add("@OrderID", SqlDbType.Int).Value = orderId;
+                                cmd.Parameters.Add("@ProductID", SqlDbType.Int).Value = item.ProductId;
+                                cmd.Parameters.Add("@VendorID", SqlDbType.Int).Value = item.VendorId;
+                                cmd.Parameters.Add("@Quantity", SqlDbType.Int).Value = item.Quantity;
+                                cmd.Parameters.Add("@UnitPrice", SqlDbType.Decimal).Value = item.UnitPrice;
+                                cmd.Parameters["@UnitPrice"].Precision = 18;
+                                cmd.Parameters["@UnitPrice"].Scale = 2;
+                                cmd.Parameters.Add("@DiscountAmount", SqlDbType.Decimal).Value = item.DiscountAmount;
+                                cmd.Parameters["@DiscountAmount"].Precision = 18;
+                                cmd.Parameters["@DiscountAmount"].Scale = 2;
+                                await cmd.ExecuteNonQueryAsync();
+                            }
+                        }
+
+                        // Keep order creation, stock updates and cart clearing atomic.
+                        using (SqlCommand clearCartCommand = new SqlCommand(
+                            "DELETE FROM ShoppingCart WHERE CustomerID = @CustomerID", conn, transaction))
+                        {
+                            clearCartCommand.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                            await clearCartCommand.ExecuteNonQueryAsync();
+                        }
+
+                        transaction.Commit();
+                        return orderId;
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
                     }
                 }
-
-                // 3. Clear cart
-                await ClearCart(customerId);
-
-                transaction.Commit();
-                return orderId;
-            }
-            catch
-            {
-                transaction.Rollback();
-                throw;
             }
         }
-    }
-}
+
+        public async Task<int> CreateBuyNowOrder(int customerId, BuyNowOrderModel model)
+        {
+            if (model.ProductId <= 0) throw new InvalidOperationException("Choose a valid product.");
+            if (model.AddressId <= 0) throw new InvalidOperationException("Choose a delivery address.");
+            if (model.Quantity < 1 || model.Quantity > 99) throw new InvalidOperationException("Choose a quantity between 1 and 99.");
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("sp_CreateBuyNowOrder", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                cmd.Parameters.Add("@AddressID", SqlDbType.Int).Value = model.AddressId;
+                cmd.Parameters.Add("@ProductID", SqlDbType.Int).Value = model.ProductId;
+                cmd.Parameters.Add("@Quantity", SqlDbType.Int).Value = model.Quantity;
+                cmd.Parameters.Add("@PaymentMethod", SqlDbType.NVarChar, 50).Value = model.PaymentMethod ?? "CashOnDelivery";
+                cmd.Parameters.Add("@Notes", SqlDbType.NVarChar, 500).Value = (object?)model.Notes ?? DBNull.Value;
+                await conn.OpenAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
+            }
+        }
 
 // Helper method to get vendor ID for a product
 private async Task<int> GetProductVendorId(int productId, SqlConnection conn, SqlTransaction transaction)
@@ -587,6 +712,8 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
     {
         cmd.CommandType = CommandType.StoredProcedure;
         cmd.Parameters.AddWithValue("@OrderID", orderId);
+        cmd.Parameters.AddWithValue("@UserID", userId);
+        cmd.Parameters.AddWithValue("@UserType", userType);
         await conn.OpenAsync();
         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
         {
@@ -595,7 +722,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                 return new Models.OrderDetail
                 {
                     OrderId = reader.GetInt32(reader.GetOrdinal("OrderID")),
-                    CustomerId = 0, // Not returned by sp_GetOrderById; will be set separately if needed
+                    CustomerId = reader.GetInt32(reader.GetOrdinal("CustomerID")),
                     OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
                     OrderStatus = reader.GetString(reader.GetOrdinal("OrderStatus")),
                     PaymentStatus = reader.GetString(reader.GetOrdinal("PaymentStatus")),
@@ -618,15 +745,41 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
     return null;
 }
 
-        public async Task<List<OrderItem>> GetOrderItems(int orderId)
+        public async Task<List<OrderItem>> GetOrderItems(int orderId, int userId, string userType)
         {
             var items = new List<OrderItem>();
+
+            // Customers can see every item in their own order. Vendors can see
+            // only the items assigned to their vendor account.
+            const string query = @"
+                SELECT
+                    oi.OrderItemID,
+                    oi.ProductID,
+                    p.ProductName,
+                    oi.Quantity,
+                    oi.UnitPrice,
+                    oi.TotalPrice,
+                    oi.ItemStatus,
+                    vp.BusinessName AS VendorName
+                FROM OrderItems oi
+                INNER JOIN Orders o ON oi.OrderID = o.OrderID
+                INNER JOIN Products p ON oi.ProductID = p.ProductID
+                INNER JOIN VendorProfiles vp ON oi.VendorID = vp.UserID
+                WHERE o.OrderID = @OrderID
+                  AND (
+                      (@UserType = 'Customer' AND o.CustomerID = @UserID)
+                      OR
+                      (@UserType = 'Vendor' AND oi.VendorID = @UserID)
+                  );";
+
             using (SqlConnection conn = new SqlConnection(_connectionString))
-            using (SqlCommand cmd = new SqlCommand("sp_GetOrderItems", conn))
+            using (SqlCommand cmd = new SqlCommand(query, conn))
             {
-                cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@OrderID", orderId);
+                cmd.Parameters.AddWithValue("@UserID", userId);
+                cmd.Parameters.AddWithValue("@UserType", userType);
                 await conn.OpenAsync();
+
                 using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
@@ -645,31 +798,42 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                     }
                 }
             }
+
             return items;
         }
 
         public async Task<bool> CancelOrder(int orderId, int userId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
-            using (SqlCommand cmd = new SqlCommand("sp_UpdateOrderStatus", conn))
+            using (SqlCommand cmd = new SqlCommand("sp_CancelCustomerOrder", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@OrderID", orderId);
-                cmd.Parameters.AddWithValue("@NewStatus", "Cancelled");
-                cmd.Parameters.AddWithValue("@ChangedBy", userId);
-                cmd.Parameters.AddWithValue("@Notes", "Order cancelled by user");
+                cmd.Parameters.AddWithValue("@CustomerID", userId);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync() > 0;
+
+                // The procedure returns an explicit 1/0 result. ExecuteNonQuery is
+                // unsuitable here because the procedure uses SET NOCOUNT ON.
+                var result = await cmd.ExecuteScalarAsync();
+                return result != null && result != DBNull.Value && Convert.ToInt32(result) == 1;
             }
         }
 
         public async Task<bool> Reorder(int orderId, int userId)
         {
-            var items = await GetOrderItems(orderId);
+            // Reorder is a customer action. The ownership filter in GetOrderItems
+            // ensures that items from another customer's order are never added.
+            var items = await GetOrderItems(orderId, userId, "Customer");
+            if (items.Count == 0)
+            {
+                return false;
+            }
+
             foreach (var item in items)
             {
                 await AddToCart(userId, item.ProductId, item.Quantity);
             }
+
             return true;
         }
 
@@ -735,6 +899,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@ProductID", productId);
+                cmd.Parameters.AddWithValue("@VendorID", vendorId);
                 cmd.Parameters.AddWithValue("@CategoryID", (object)model.CategoryId ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ProductName", (object)model.ProductName ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@Description", (object)model.Description ?? DBNull.Value);
@@ -742,9 +907,11 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                 cmd.Parameters.AddWithValue("@StockQuantity", (object)model.StockQuantity ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@DiscountPercent", (object)model.DiscountPercent ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ImageUrl", (object)model.ImageUrl ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@IsActive", (object)model.IsActive ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@SKU", (object)model.Sku ?? DBNull.Value);
+                cmd.Parameters.Add("@IsActive", SqlDbType.Bit).Value = (object?)model.IsActive ?? DBNull.Value;
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync() > 0;
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
@@ -755,36 +922,30 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@ProductID", productId);
+                cmd.Parameters.AddWithValue("@VendorID", vendorId);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync() > 0;
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
         public async Task<bool> ToggleProductStatus(int productId, int vendorId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("sp_ToggleVendorProductStatus", conn))
             {
-                using (SqlCommand cmd = new SqlCommand("SELECT IsActive FROM Products WHERE ProductID = @ProductID AND VendorID = @VendorID", conn))
-                {
-                    cmd.Parameters.AddWithValue("@ProductID", productId);
-                    cmd.Parameters.AddWithValue("@VendorID", vendorId);
-                    await conn.OpenAsync();
-                    var currentStatus = (bool?)await cmd.ExecuteScalarAsync();
-                    if (!currentStatus.HasValue) return false;
-
-                    using (SqlCommand updateCmd = new SqlCommand("UPDATE Products SET IsActive = @IsActive, ModifiedDate = GETDATE() WHERE ProductID = @ProductID", conn))
-                    {
-                        updateCmd.Parameters.AddWithValue("@IsActive", !currentStatus.Value);
-                        updateCmd.Parameters.AddWithValue("@ProductID", productId);
-                        return await updateCmd.ExecuteNonQueryAsync() > 0;
-                    }
-                }
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ProductID", productId);
+                cmd.Parameters.AddWithValue("@VendorID", vendorId);
+                await conn.OpenAsync();
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
         public async Task<List<VendorOrder>> GetVendorOrders(int vendorId, string? status = null)
         {
-            var orders = new List<VendorOrder>();
+            var ordersById = new Dictionary<int, VendorOrder>();
             using (SqlConnection conn = new SqlConnection(_connectionString))
             using (SqlCommand cmd = new SqlCommand("sp_GetVendorOrders", conn))
             {
@@ -796,50 +957,57 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                 {
                     while (await reader.ReadAsync())
                     {
-                        orders.Add(new VendorOrder
+                        var orderId = reader.GetInt32(reader.GetOrdinal("OrderID"));
+                        if (!ordersById.TryGetValue(orderId, out var order))
                         {
-                            OrderId = reader.GetInt32(reader.GetOrdinal("OrderID")),
-                            CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
-                            OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
-                            OrderStatus = reader.GetString(reader.GetOrdinal("OrderStatus")),
-                            TotalAmount = reader.GetDecimal(reader.GetOrdinal("TotalAmount")),
-                            Items = new List<VendorOrderItem>()
-                        });
+                            order = new VendorOrder
+                            {
+                                OrderId = orderId,
+                                CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
+                                OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
+                                OrderStatus = reader.GetString(reader.GetOrdinal("OrderStatus")),
+                                PaymentStatus = reader["PaymentStatus"] as string ?? string.Empty,
+                                TotalAmount = 0,
+                                Items = new List<VendorOrderItem>()
+                            };
+                            ordersById.Add(orderId, order);
+                        }
+
+                        var item = new VendorOrderItem
+                        {
+                            OrderItemId = reader.GetInt32(reader.GetOrdinal("OrderItemID")),
+                            ProductId = reader.GetInt32(reader.GetOrdinal("ProductID")),
+                            ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                            Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
+                            UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice")),
+                            TotalPrice = reader.GetDecimal(reader.GetOrdinal("TotalPrice")),
+                            ItemStatus = reader["ItemStatus"] as string ?? string.Empty
+                        };
+
+                        order.Items.Add(item);
+                        // A vendor must see only the value of items sold by their own store.
+                        order.TotalAmount += item.TotalPrice;
                     }
                 }
             }
-            return orders;
+
+            return ordersById.Values.OrderByDescending(order => order.OrderDate).ToList();
         }
 
         public async Task<bool> UpdateOrderItemStatus(int orderItemId, int vendorId, string status)
-{
-    using (SqlConnection conn = new SqlConnection(_connectionString))
-    {
-        // First verify this order item belongs to the vendor (security check)
-        using (SqlCommand verifyCmd = new SqlCommand(@"
-            SELECT COUNT(1) FROM OrderItems oi 
-            INNER JOIN Products p ON oi.ProductID = p.ProductID 
-            WHERE oi.OrderItemID = @OrderItemID AND p.VendorID = @VendorID", conn))
         {
-            verifyCmd.Parameters.AddWithValue("@OrderItemID", orderItemId);
-            verifyCmd.Parameters.AddWithValue("@VendorID", vendorId);
-            await conn.OpenAsync();
-            int count = (int)await verifyCmd.ExecuteScalarAsync();
-            if (count == 0) return false;
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("sp_UpdateOrderItemStatus", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@OrderItemID", orderItemId);
+                cmd.Parameters.AddWithValue("@VendorID", vendorId);
+                cmd.Parameters.AddWithValue("@NewStatus", status);
+                await conn.OpenAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result != null && result != DBNull.Value && Convert.ToInt32(result) > 0;
+            }
         }
-
-        // Execute the stored procedure to update status
-        using (SqlCommand cmd = new SqlCommand("sp_UpdateOrderItemStatus", conn))
-        {
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@OrderItemID", orderItemId);
-            cmd.Parameters.AddWithValue("@NewStatus", status);
-            
-            var result = await cmd.ExecuteScalarAsync();
-            return result != null && Convert.ToInt32(result) > 0;
-        }
-    }
-}
 
         // ========== VENDOR REVENUE ==========
 
@@ -969,7 +1137,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                         {
                             chartData.Add(new ChartData
                             {
-                                Label = reader.GetString(0),
+                                Label = Convert.ToString(reader.GetValue(0), System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
                                 TotalRevenue = reader.GetDecimal(1)
                             });
                         }
@@ -1264,7 +1432,7 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             using (SqlCommand cmd = new SqlCommand("sp_CreateCategory", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@CategoryName", model.CategoryName);
+                cmd.Parameters.AddWithValue("@CategoryName", model.CategoryName.Trim());
                 cmd.Parameters.AddWithValue("@Description", (object)model.Description ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ParentCategoryID", (object)model.ParentCategoryId ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ImageUrl", (object)model.ImageUrl ?? DBNull.Value);
@@ -1280,13 +1448,14 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@CategoryID", categoryId);
-                cmd.Parameters.AddWithValue("@CategoryName", model.CategoryName);
+                cmd.Parameters.AddWithValue("@CategoryName", model.CategoryName.Trim());
                 cmd.Parameters.AddWithValue("@Description", (object)model.Description ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ParentCategoryID", (object)model.ParentCategoryId ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ImageUrl", (object)model.ImageUrl ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@IsActive", model.IsActive);
+                cmd.Parameters.AddWithValue("@IsActive", (object)model.IsActive ?? DBNull.Value);
                 await conn.OpenAsync();
-                return await cmd.ExecuteNonQueryAsync() > 0;
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
@@ -1306,25 +1475,26 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
         public async Task<bool> ToggleCategoryStatus(int categoryId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("sp_ToggleCategoryStatus", conn))
             {
-                using (SqlCommand cmd = new SqlCommand("SELECT IsActive FROM Categories WHERE CategoryID = @CategoryID", conn))
-                {
-                    cmd.Parameters.AddWithValue("@CategoryID", categoryId);
-                    await conn.OpenAsync();
-                    var currentStatus = (bool?)await cmd.ExecuteScalarAsync();
-                    if (!currentStatus.HasValue) return false;
-
-                    using (SqlCommand updateCmd = new SqlCommand("UPDATE Categories SET IsActive = @IsActive, ModifiedDate = GETDATE() WHERE CategoryID = @CategoryID", conn))
-                    {
-                        updateCmd.Parameters.AddWithValue("@IsActive", !currentStatus.Value);
-                        updateCmd.Parameters.AddWithValue("@CategoryID", categoryId);
-                        return await updateCmd.ExecuteNonQueryAsync() > 0;
-                    }
-                }
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@CategoryID", categoryId);
+                await conn.OpenAsync();
+                var rowsAffected = await cmd.ExecuteScalarAsync();
+                return rowsAffected != null && rowsAffected != DBNull.Value && Convert.ToInt32(rowsAffected) > 0;
             }
         }
 
         // ========== REPORTS (ADMIN) ==========
+
+        private static DateTime? ParseReportDate(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            if (!DateTime.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var parsed))
+                throw new ArgumentException("Dates must use the YYYY-MM-DD format.");
+            return parsed.Date;
+        }
 
         public async Task<List<SalesReportRow>> GetSalesReport(string type, string? fromDate = null, string? toDate = null)
         {
@@ -1333,7 +1503,9 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             using (SqlCommand cmd = new SqlCommand("sp_GetSalesReportData", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ReportType", type);
+                cmd.Parameters.Add("@ReportType", SqlDbType.NVarChar, 20).Value = type;
+                cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)ParseReportDate(fromDate) ?? DBNull.Value;
+                cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)ParseReportDate(toDate) ?? DBNull.Value;
                 await conn.OpenAsync();
                 using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                 {
@@ -1341,14 +1513,14 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
                     {
                         report.Add(new SalesReportRow
                         {
-                            Period = reader.GetString(reader.GetOrdinal("Period")),
-                            TotalOrders = reader.GetInt32(reader.GetOrdinal("TotalOrders")),
-                            TotalRevenue = reader.GetDecimal(reader.GetOrdinal("TotalRevenue")),
-                            TotalSubTotal = reader.GetDecimal(reader.GetOrdinal("TotalSubTotal")),
-                            TotalShipping = reader.GetDecimal(reader.GetOrdinal("TotalShipping")),
-                            TotalTax = reader.GetDecimal(reader.GetOrdinal("TotalTax")),
-                            AverageOrderValue = reader.GetDecimal(reader.GetOrdinal("AverageOrderValue")),
-                            UniqueCustomers = reader.GetInt32(reader.GetOrdinal("UniqueCustomers"))
+                            Period = Convert.ToString(reader["Period"]) ?? string.Empty,
+                            TotalOrders = Convert.ToInt32(reader["TotalOrders"]),
+                            TotalRevenue = Convert.ToDecimal(reader["TotalRevenue"]),
+                            TotalSubTotal = Convert.ToDecimal(reader["TotalSubTotal"]),
+                            TotalShipping = Convert.ToDecimal(reader["TotalShipping"]),
+                            TotalTax = Convert.ToDecimal(reader["TotalTax"]),
+                            AverageOrderValue = Convert.ToDecimal(reader["AverageOrderValue"]),
+                            UniqueCustomers = Convert.ToInt32(reader["UniqueCustomers"])
                         });
                     }
                 }
@@ -1363,8 +1535,8 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             using (SqlCommand cmd = new SqlCommand("sp_GetTopVendors", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@FromDate", (object)fromDate ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@ToDate", (object)toDate ?? DBNull.Value);
+                cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)ParseReportDate(fromDate) ?? DBNull.Value;
+                cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)ParseReportDate(toDate) ?? DBNull.Value;
                 cmd.Parameters.AddWithValue("@TopN", topN);
                 await conn.OpenAsync();
                 using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
@@ -1390,8 +1562,8 @@ private async Task<int> GetProductVendorId(int productId, SqlConnection conn, Sq
             using (SqlCommand cmd = new SqlCommand("sp_GetBestSellingProducts", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@FromDate", (object)fromDate ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@ToDate", (object)toDate ?? DBNull.Value);
+                cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)ParseReportDate(fromDate) ?? DBNull.Value;
+                cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)ParseReportDate(toDate) ?? DBNull.Value;
                 cmd.Parameters.AddWithValue("@TopN", topN);
                 await conn.OpenAsync();
                 using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
@@ -1466,7 +1638,7 @@ public async Task<List<AdminOrderListItem>> GetAllOrders(string? status = null, 
                     PaymentStatus = reader.GetString(reader.GetOrdinal("PaymentStatus")),
                     TotalAmount = reader.GetDecimal(reader.GetOrdinal("TotalAmount")),
                     ItemCount = reader.GetInt32(reader.GetOrdinal("ItemCount")),
-                    HasDispute = reader.GetBoolean(reader.GetOrdinal("HasDispute"))
+                    HasDispute = Convert.ToBoolean(reader["HasDispute"])
                 });
             }
         }
@@ -1555,6 +1727,56 @@ public async Task<bool> ApproveReview(int reviewId)
     return false;
 }
 
+public async Task<List<PendingReview>> GetAdminReviews(string status)
+{
+    var reviews = new List<PendingReview>();
+    using (SqlConnection conn = new SqlConnection(_connectionString))
+    using (SqlCommand cmd = new SqlCommand("sp_GetAdminReviews", conn))
+    {
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = status;
+        await conn.OpenAsync();
+        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                reviews.Add(new PendingReview
+                {
+                    ReviewId = reader.GetInt32(reader.GetOrdinal("ReviewID")),
+                    ProductId = reader.GetInt32(reader.GetOrdinal("ProductID")),
+                    OrderItemId = reader.IsDBNull(reader.GetOrdinal("OrderItemID")) ? null : reader.GetInt32(reader.GetOrdinal("OrderItemID")),
+                    ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                    Rating = reader.GetInt32(reader.GetOrdinal("Rating")),
+                    Comment = reader.IsDBNull(reader.GetOrdinal("Comment")) ? null : reader.GetString(reader.GetOrdinal("Comment")),
+                    CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
+                    CreatedDate = reader.GetDateTime(reader.GetOrdinal("CreatedDate")),
+                    Status = reader.GetString(reader.GetOrdinal("Status")),
+                    ModerationReason = reader.IsDBNull(reader.GetOrdinal("ModerationReason")) ? null : reader.GetString(reader.GetOrdinal("ModerationReason"))
+                });
+            }
+        }
+    }
+    return reviews;
+}
+
+public async Task<(bool Success, string Message)> ModerateReview(int reviewId, string decision, string? reason)
+{
+    using (SqlConnection conn = new SqlConnection(_connectionString))
+    using (SqlCommand cmd = new SqlCommand("sp_ModerateReview", conn))
+    {
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.Add("@ReviewID", SqlDbType.Int).Value = reviewId;
+        cmd.Parameters.Add("@Decision", SqlDbType.NVarChar, 20).Value = decision;
+        cmd.Parameters.Add("@Reason", SqlDbType.NVarChar, 500).Value = (object?)reason ?? DBNull.Value;
+        await conn.OpenAsync();
+        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+        {
+            if (await reader.ReadAsync())
+                return (Convert.ToInt32(reader["Success"]) == 1, Convert.ToString(reader["Message"]) ?? "Review moderation failed.");
+        }
+    }
+    return (false, "Review moderation failed.");
+}
 // ========== ORDER TRACKING ==========
 public async Task<OrderTrackingInfo?> GetOrderTrackingInfo(int orderId, int userId, string userType)
 {
@@ -1743,14 +1965,15 @@ public async Task<List<DisputeListItem>> GetAllDisputes(string? status = null)
                     DisputeId = reader.GetInt32(reader.GetOrdinal("DisputeID")),
                     OrderId = reader.GetInt32(reader.GetOrdinal("OrderID")),
                     OrderNumber = reader.GetString(reader.GetOrdinal("OrderNumber")),
-                    CustomerId = reader.GetInt32(reader.GetOrdinal("CustomerID")),
-                    CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
+                    CustomerId = reader.IsDBNull(reader.GetOrdinal("CustomerID")) ? null : reader.GetInt32(reader.GetOrdinal("CustomerID")),
+                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
                     VendorId = reader.IsDBNull(reader.GetOrdinal("VendorID")) ? null : reader.GetInt32(reader.GetOrdinal("VendorID")),
                     VendorName = reader.IsDBNull(reader.GetOrdinal("VendorName")) ? null : reader.GetString(reader.GetOrdinal("VendorName")),
                     Reason = reader.GetString(reader.GetOrdinal("Reason")),
                     Status = reader.GetString(reader.GetOrdinal("Status")),
                     CreatedDate = reader.GetDateTime(reader.GetOrdinal("CreatedDate")),
                     AdminNotes = reader.IsDBNull(reader.GetOrdinal("AdminNotes")) ? null : reader.GetString(reader.GetOrdinal("AdminNotes")),
+                    ResolutionAction = reader.IsDBNull(reader.GetOrdinal("ResolutionAction")) ? null : reader.GetString(reader.GetOrdinal("ResolutionAction")),
                     ResolvedDate = reader.IsDBNull(reader.GetOrdinal("ResolvedDate")) ? null : reader.GetDateTime(reader.GetOrdinal("ResolvedDate"))
                 });
             }
@@ -1769,8 +1992,8 @@ public async Task<bool> ResolveDispute(int disputeId, ResolveDisputeModel model)
         cmd.Parameters.AddWithValue("@AdminNotes", model.AdminNotes);
         cmd.Parameters.AddWithValue("@Action", model.Action);
         await conn.OpenAsync();
-        int rows = await cmd.ExecuteNonQueryAsync();
-        return rows > 0;
+        var result = await cmd.ExecuteScalarAsync();
+        return result != null && result != DBNull.Value && Convert.ToInt32(result) == 1;
     }
 }
 
@@ -1786,6 +2009,8 @@ public async Task<bool> ResolveDispute(int disputeId, ResolveDisputeModel model)
             public string? ImageUrl { get; set; }
             public int Quantity { get; set; }
             public string VendorName { get; set; }
+            public int VendorId { get; set; }
+            public string? CategoryName { get; set; }
             public decimal ItemTotal { get; set; }
             public int StockQuantity { get; set; }
         }
@@ -1855,6 +2080,7 @@ public async Task<bool> ResolveDispute(int disputeId, ResolveDisputeModel model)
             public string CustomerName { get; set; }
             public DateTime OrderDate { get; set; }
             public string OrderStatus { get; set; }
+            public string PaymentStatus { get; set; }
             public decimal TotalAmount { get; set; }
             public List<VendorOrderItem> Items { get; set; }
         }

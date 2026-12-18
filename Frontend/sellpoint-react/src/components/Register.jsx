@@ -1,6 +1,6 @@
 // src/components/Register.jsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import styles from './Auth.module.css';
@@ -18,7 +18,6 @@ function Register() {
 
         // Optional for all
         phoneNumber: '',
-        dateOfBirth: '',
 
         // Vendor fields
         businessName: '',
@@ -36,7 +35,27 @@ function Register() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
+    const [adminRegistrationEnabled, setAdminRegistrationEnabled] = useState(false);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        let isMounted = true;
+
+        api.get('/auth/registration-options')
+            .then(response => {
+                if (isMounted) {
+                    setAdminRegistrationEnabled(response.data?.adminRegistrationEnabled === true);
+                }
+            })
+            .catch(() => {
+                // Keep Admin registration hidden if the API capability cannot be confirmed.
+                if (isMounted) setAdminRegistrationEnabled(false);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     const handleChange = (e) => {
         setFormData({
@@ -56,7 +75,7 @@ function Register() {
                 department: '', jobTitle: ''
             } : newType === 'Vendor' ? {
                 department: '', jobTitle: ''
-            } : { // Admin
+            } : {
                 businessName: '', taxID: '', businessPhone: '', businessEmail: '', website: '', businessDescription: ''
             })
         });
@@ -78,10 +97,6 @@ function Register() {
 if (formData.userType === 'Vendor') {
     if (!formData.businessName?.trim()) {
         setError("Business Name is required for vendors");
-        return false;
-    }
-    if (!formData.taxID?.trim()) {
-        setError("Tax ID / VAT Number is required for vendors");
         return false;
     }
     // Documents are optional – skip validation
@@ -130,16 +145,17 @@ if (formData.userType === 'Vendor') {
                 <h2>Create Account</h2>
                 <p>Join SellPoint marketplace</p>
 
-                {error && <div className={styles['error-message']}>{error}</div>}
+                {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
                 <form onSubmit={handleSubmit}>
                     {/* Basic Fields */}
                     <div className={styles['form-row']}>
                         <div className={styles['form-group']}>
-                            <label>First Name *</label>
+                            <label htmlFor="firstName">First Name *</label>
                             <input
                                 type="text"
                                 name="firstName"
+                                id="firstName"
                                 value={formData.firstName}
                                 onChange={handleChange}
                                 required
@@ -148,10 +164,11 @@ if (formData.userType === 'Vendor') {
                         </div>
 
                         <div className={styles['form-group']}>
-                            <label>Last Name *</label>
+                            <label htmlFor="lastName">Last Name *</label>
                             <input
                                 type="text"
                                 name="lastName"
+                                id="lastName"
                                 value={formData.lastName}
                                 onChange={handleChange}
                                 required
@@ -161,10 +178,11 @@ if (formData.userType === 'Vendor') {
                     </div>
 
                     <div className={styles['form-group']}>
-                        <label>Email *</label>
+                        <label htmlFor="email">Email *</label>
                         <input
                             type="email"
                             name="email"
+                                id="email"
                             value={formData.email}
                             onChange={handleChange}
                             required
@@ -173,10 +191,11 @@ if (formData.userType === 'Vendor') {
                     </div>
 
                     <div className={styles['form-group']}>
-                        <label>Username *</label>
+                        <label htmlFor="username">Username *</label>
                         <input
                             type="text"
                             name="username"
+                                id="username"
                             value={formData.username}
                             onChange={handleChange}
                             required
@@ -186,9 +205,10 @@ if (formData.userType === 'Vendor') {
 
                     {/* User Type Selection */}
                     <div className={styles['form-group']}>
-                        <label>Register as *</label>
+                        <label htmlFor="userType">Register as *</label>
                         <select
                             name="userType"
+                                id="userType"
                             value={formData.userType}
                             onChange={handleUserTypeChange}
                             required
@@ -196,43 +216,34 @@ if (formData.userType === 'Vendor') {
                         >
                             <option value="Customer">Customer</option>
                             <option value="Vendor">Vendor</option>
+                            {adminRegistrationEnabled && <option value="Admin">Admin</option>}
                         </select>
                     </div>
 
-                    {/* Optional fields for all */}
-                    <div className={styles['form-row']}>
-                        <div className={styles['form-group']}>
-                            <label>Phone Number (Optional)</label>
-                            <input
-                                type="tel"
-                                name="phoneNumber"
-                                value={formData.phoneNumber}
-                                onChange={handleChange}
-                                placeholder="123-456-7890"
-                            />
-                        </div>
-
-                        <div className={styles['form-group']}>
-                            <label>Date of Birth (Optional)</label>
-                            <input
-                                type="date"
-                                name="dateOfBirth"
-                                value={formData.dateOfBirth}
-                                onChange={handleChange}
-                            />
-                        </div>
+                    {/* Optional contact field */}
+                    <div className={styles['form-group']}>
+                        <label htmlFor="phoneNumber">Phone Number (Optional)</label>
+                        <input
+                            type="tel"
+                            name="phoneNumber"
+                            id="phoneNumber"
+                            value={formData.phoneNumber}
+                            onChange={handleChange}
+                            placeholder="Phone number"
+                        />
                     </div>
 
                     {/* Vendor Specific Fields */}
                     {formData.userType === 'Vendor' && (
                         <div className={styles['vendor-fields']}>
-                            <h3 style={{ margin: '20px 0 10px', color: '#4a5568' }}>Business Information</h3>
+                            <h3 className={styles['section-heading']}>Business Information</h3>
 
                             <div className={styles['form-group']}>
-                                <label>Business Name *</label>
+                                <label htmlFor="businessName">Business Name *</label>
                                 <input
                                     type="text"
                                     name="businessName"
+                                id="businessName"
                                     value={formData.businessName}
                                     onChange={handleChange}
                                     required
@@ -241,24 +252,24 @@ if (formData.userType === 'Vendor') {
                             </div>
 
                             <div className={styles['form-group']}>
-                                <label>Tax ID / VAT Number *</label>
+                                <label htmlFor="taxID">Tax ID / VAT Number (Optional)</label>
                                 <input
                                     type="text"
                                     name="taxID"
+                                id="taxID"
                                     value={formData.taxID}
                                     onChange={handleChange}
-                                    required
-                                    placeholder="XX-XXXXXXX"
+                                    placeholder="Tax or VAT number (if available)"
                                 />
-                                <small>Format: XX-XXXXXXX</small>
                             </div>
 
                             <div className={styles['form-row']}>
                                 <div className={styles['form-group']}>
-                                    <label>Business Phone</label>
+                                    <label htmlFor="businessPhone">Business Phone</label>
                                     <input
                                         type="tel"
                                         name="businessPhone"
+                                id="businessPhone"
                                         value={formData.businessPhone}
                                         onChange={handleChange}
                                         placeholder="Business phone"
@@ -266,10 +277,11 @@ if (formData.userType === 'Vendor') {
                                 </div>
 
                                 <div className={styles['form-group']}>
-                                    <label>Business Email</label>
+                                    <label htmlFor="businessEmail">Business Email</label>
                                     <input
                                         type="email"
                                         name="businessEmail"
+                                id="businessEmail"
                                         value={formData.businessEmail}
                                         onChange={handleChange}
                                         placeholder="business@email.com"
@@ -278,10 +290,11 @@ if (formData.userType === 'Vendor') {
                             </div>
 
                             <div className={styles['form-group']}>
-                                <label>Website (Optional)</label>
+                                <label htmlFor="website">Website (Optional)</label>
                                 <input
                                     type="url"
                                     name="website"
+                                id="website"
                                     value={formData.website}
                                     onChange={handleChange}
                                     placeholder="https://yourbusiness.com"
@@ -289,9 +302,10 @@ if (formData.userType === 'Vendor') {
                             </div>
 
                             <div className={styles['form-group']}>
-                                <label>Business Description</label>
+                                <label htmlFor="businessDescription">Business Description</label>
                                 <textarea
                                     name="businessDescription"
+                                id="businessDescription"
                                     value={formData.businessDescription}
                                     onChange={handleChange}
                                     placeholder="Describe your business..."
@@ -308,10 +322,11 @@ if (formData.userType === 'Vendor') {
 
                             <div className={styles['form-row']}>
                                 <div className={styles['form-group']}>
-                                    <label>Department</label>
+                                    <label htmlFor="department">Department</label>
                                     <input
                                         type="text"
                                         name="department"
+                                id="department"
                                         value={formData.department}
                                         onChange={handleChange}
                                         placeholder="e.g., IT, Sales, Management"
@@ -319,10 +334,11 @@ if (formData.userType === 'Vendor') {
                                 </div>
 
                                 <div className={styles['form-group']}>
-                                    <label>Job Title</label>
+                                    <label htmlFor="jobTitle">Job Title</label>
                                     <input
                                         type="text"
                                         name="jobTitle"
+                                id="jobTitle"
                                         value={formData.jobTitle}
                                         onChange={handleChange}
                                         placeholder="e.g., System Admin, Manager"
@@ -330,21 +346,17 @@ if (formData.userType === 'Vendor') {
                                 </div>
                             </div>
 
-                            <div className={styles['info-box']} style={{ background: '#fff3cd', borderColor: '#ffc107' }}>
-                                <p style={{ color: '#856404' }}>
-                                    <strong>Note:</strong> Admin accounts have full system access. Use responsibly.
-                                </p>
-                            </div>
                         </div>
                     )}
 
                     {/* Password Fields */}
                     <div className={styles['form-row']}>
                         <div className={styles['form-group']}>
-                            <label>Password *</label>
+                            <label htmlFor="password">Password *</label>
                             <input
                                 type="password"
                                 name="password"
+                                id="password"
                                 value={formData.password}
                                 onChange={handleChange}
                                 required
@@ -354,10 +366,11 @@ if (formData.userType === 'Vendor') {
                         </div>
 
                         <div className={styles['form-group']}>
-                            <label>Confirm Password *</label>
+                            <label htmlFor="confirmPassword">Confirm Password *</label>
                             <input
                                 type="password"
                                 name="confirmPassword"
+                                id="confirmPassword"
                                 value={formData.confirmPassword}
                                 onChange={handleChange}
                                 required

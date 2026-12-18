@@ -1,0 +1,45 @@
+import React, { useMemo, useState } from 'react';
+import { useDemo } from '../../../../../demo/DemoProvider';
+import { DemoDashboardChrome } from '../../../../../demo/DemoDashboardChrome';
+import { toggleVendorActive, updateVendorApproval } from '../../../../../demo/demoAdminService';
+import AdminVendorsView from '../../views/AdminVendorsView';
+
+export default function DemoAdminVendors() {
+  const { demoState, updateDemoState } = useDemo();
+  const [message, setMessage] = useState('');
+  const vendors = useMemo(() => demoState.vendors.map(vendor => ({
+    vendorId: vendor.vendorId,
+    userId: vendor.userId,
+    businessName: vendor.businessName,
+    ownerName: vendor.ownerName,
+    email: vendor.email,
+    taxId: vendor.taxId,
+    businessPhone: vendor.businessPhone || vendor.publicPhone,
+    registeredDate: vendor.joinedAt,
+    approvalStatus: vendor.status,
+    isActive: Boolean(vendor.isActive),
+    rejectionReason: vendor.rejectionReason
+  })), [demoState.vendors]);
+
+  const decide = (vendor, status, reason = '') => {
+    try {
+      updateDemoState(current => updateVendorApproval(current, vendor.vendorId, status, reason));
+      setMessage(status === 'Approved' ? 'Vendor approved successfully.' : 'Vendor rejected successfully.');
+      return Promise.resolve();
+    } catch (error) { return Promise.reject(error); }
+  };
+  const toggle = vendor => {
+    try {
+      updateDemoState(current => toggleVendorActive(current, vendor.vendorId));
+      setMessage(vendor.isActive ? 'Vendor suspended.' : 'Vendor activated.');
+      return Promise.resolve();
+    } catch (error) { return Promise.reject(error); }
+  };
+
+  return <div className="demo-admin-page">
+    <DemoDashboardChrome role="admin" active="vendors"/>
+    <section className="sp-admin-content">
+      <AdminVendorsView vendors={vendors} loading={false} message={message} onApprove={vendor => decide(vendor, 'Approved')} onReject={(vendor, reason) => decide(vendor, 'Rejected', reason)} onToggleStatus={toggle} onReapproveRejected={vendor => decide(vendor, 'Approved')}/>
+    </section>
+  </div>;
+}

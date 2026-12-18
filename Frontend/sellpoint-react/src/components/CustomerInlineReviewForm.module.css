@@ -1,0 +1,77 @@
+.form {
+  display: grid;
+  gap: 10px;
+  min-width: 190px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--sp-border, #dce5ef);
+  border-radius: 9px;
+  background: var(--sp-surface-muted, #f4f7fb);
+}
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.stars legend {
+  width: 100%;
+  margin-bottom: 3px;
+  color: var(--sp-text, #354963);
+  font-size: 12px;
+  font-weight: 700;
+}
+.stars button {
+  width: auto;
+  min-height: 30px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--sp-warning, #e3a327);
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+.comment {
+  display: grid;
+  gap: 5px;
+  color: var(--sp-text, #354963);
+  font-size: 12px;
+  font-weight: 700;
+}
+.comment textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid var(--sp-border, #dce5ef);
+  border-radius: 6px;
+  background: var(--sp-surface, #fff);
+  color: var(--sp-text, #17243a);
+  font: inherit;
+}
+.feedback { margin: 0; color: var(--sp-text-muted, #64748b); font-size: 12px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions button {
+  width: auto;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--sp-border, #cbd7e5);
+  border-radius: 6px;
+  background: var(--sp-surface, #fff);
+  color: var(--sp-text, #29425f);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.actions button:first-child {
+  border-color: var(--sp-color-primary, #1769c2);
+  background: var(--sp-color-primary, #1769c2);
+  color: #fff;
+}
+.actions button:disabled { opacity: .6; cursor: wait; }
+.form button:focus-visible,.comment textarea:focus-visible {
+  outline: 2px solid var(--sp-color-primary, #2563eb);
+  outline-offset: 2px;
+}

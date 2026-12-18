@@ -6,7 +6,7 @@
 --
 -- Contents:
 --  - Schema: Users, Vendors, Customers, Admins, Categories, Products, Orders, Payments
---  - Supporting tables: Addresses, ShoppingCart, Reviews, LoginHistory, PasswordResetHistory
+--  - Supporting tables: Addresses, ShoppingCart, WishlistItems, Reviews, LoginHistory, PasswordResetHistory
 --  - Reporting & admin stored procedures and indexes
 --  - Order flow and dispute management additions
 --
@@ -68,7 +68,7 @@ CREATE TABLE VendorProfiles (
     VendorProfileID INT IDENTITY(1,1) PRIMARY KEY,
     UserID INT NOT NULL,
     BusinessName NVARCHAR(100) NOT NULL,
-    TaxID NVARCHAR(50) NOT NULL,
+    TaxID NVARCHAR(50) NULL,
     BusinessPhone NVARCHAR(20),
     BusinessEmail NVARCHAR(100),
     Website NVARCHAR(100),
@@ -175,6 +175,18 @@ CREATE TABLE ShoppingCart (
 );
 GO
 
+-- WishlistItems Table (Customer saved products)
+CREATE TABLE WishlistItems (
+    WishlistItemID INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerID INT NOT NULL,
+    ProductID INT NOT NULL,
+    AddedDate DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_WishlistItems_Customer FOREIGN KEY (CustomerID) REFERENCES Users(UserID) ON DELETE CASCADE,
+    CONSTRAINT FK_WishlistItems_Product FOREIGN KEY (ProductID) REFERENCES Products(ProductID) ON DELETE CASCADE,
+    CONSTRAINT UQ_WishlistItems_Customer_Product UNIQUE (CustomerID, ProductID)
+);
+GO
+
 -- Addresses Table (Customer shipping addresses)
 CREATE TABLE Addresses (
     AddressID INT IDENTITY(1,1) PRIMARY KEY,
@@ -259,12 +271,15 @@ CREATE TABLE Reviews (
     OrderItemID INT NOT NULL,
     Rating INT NOT NULL, -- 1-5
     Comment NVARCHAR(MAX),
-    IsApproved BIT DEFAULT 0,
+    IsApproved BIT NOT NULL CONSTRAINT DF_Reviews_IsApproved DEFAULT 0,
+    ReviewStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_Reviews_ReviewStatus DEFAULT 'Pending',
+    ModerationReason NVARCHAR(500) NULL,
     CreatedDate DATETIME DEFAULT GETDATE(),
     CONSTRAINT FK_Reviews_Product FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
     CONSTRAINT FK_Reviews_Customer FOREIGN KEY (CustomerID) REFERENCES Users(UserID),
     CONSTRAINT FK_Reviews_OrderItem FOREIGN KEY (OrderItemID) REFERENCES OrderItems(OrderItemID),
-    CONSTRAINT CHK_Rating CHECK (Rating >= 1 AND Rating <= 5)
+    CONSTRAINT CHK_Rating CHECK (Rating >= 1 AND Rating <= 5),
+    CONSTRAINT CHK_Reviews_ReviewStatus CHECK (ReviewStatus IN ('Pending', 'Approved', 'Rejected', 'Removed'))
 );
 GO
 
@@ -309,6 +324,8 @@ GO
 -- =============================================
 -- INDEXES
 -- =============================================
+-- Enforce one review per purchased order item, including concurrent submissions.
+CREATE UNIQUE INDEX UX_Reviews_OrderItemID ON Reviews(OrderItemID);
 CREATE INDEX IX_Users_Email ON Users(Email);
 CREATE INDEX IX_Users_Username ON Users(Username);
 CREATE INDEX IX_Users_UserType ON Users(UserType);
@@ -715,10 +732,10 @@ END;
 GO
 
 -- =============================================
--- STORED PROCEDURES - CATEGORIES (UPDATED)
+-- STORED PROCEDURES - CATEGORIES
 -- =============================================
 
--- SP: Create Category (UPDATED - includes all columns)
+-- SP: Create Category
 CREATE PROCEDURE sp_CreateCategory
     @CategoryName NVARCHAR(100),
     @Description NVARCHAR(500) = NULL,
@@ -727,32 +744,105 @@ CREATE PROCEDURE sp_CreateCategory
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO Categories (CategoryName, Description, ParentCategoryID, ImageUrl, IsActive, CreatedDate, ModifiedDate)
-    VALUES (@CategoryName, @Description, @ParentCategoryID, @ImageUrl, 1, GETDATE(), GETDATE());
-    SELECT SCOPE_IDENTITY() AS CategoryID;
+
+    IF @ParentCategoryID IS NOT NULL
+       AND NOT EXISTS (
+            SELECT 1 FROM Categories
+            WHERE CategoryID = @ParentCategoryID AND IsActive = 1
+       )
+    BEGIN
+        THROW 51001, 'Parent category must exist and be active.', 1;
+    END;
+
+    INSERT INTO Categories
+        (CategoryName, Description, ParentCategoryID, ImageUrl, IsActive, CreatedDate, ModifiedDate)
+    VALUES
+        (@CategoryName, @Description, @ParentCategoryID, @ImageUrl, 1, GETDATE(), GETDATE());
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS CategoryID;
 END;
 GO
 
--- SP: Update Category (UPDATED)
+-- SP: Update Category
+-- A NULL @IsActive preserves the current status when editing category details.
 CREATE PROCEDURE sp_UpdateCategory
     @CategoryID INT,
     @CategoryName NVARCHAR(100),
     @Description NVARCHAR(500) = NULL,
     @ParentCategoryID INT = NULL,
     @ImageUrl NVARCHAR(255) = NULL,
-    @IsActive BIT = 1
+    @IsActive BIT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE Categories 
-    SET CategoryName = @CategoryName, 
-        Description = @Description, 
+
+    IF NOT EXISTS (SELECT 1 FROM Categories WHERE CategoryID = @CategoryID)
+    BEGIN
+        THROW 51004, 'Category not found.', 1;
+    END;
+
+    IF @ParentCategoryID IS NOT NULL
+    BEGIN
+        IF @ParentCategoryID = @CategoryID
+        BEGIN
+            THROW 51003, 'A category cannot be its own parent or one of its descendants.', 1;
+        END;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM Categories
+            WHERE CategoryID = @ParentCategoryID AND IsActive = 1
+        )
+        BEGIN
+            THROW 51001, 'Parent category must exist and be active.', 1;
+        END;
+
+        DECLARE @IsDescendant BIT = 0;
+
+        ;WITH Descendants AS
+        (
+            SELECT CategoryID
+            FROM Categories
+            WHERE ParentCategoryID = @CategoryID
+
+            UNION ALL
+
+            SELECT child.CategoryID
+            FROM Categories child
+            INNER JOIN Descendants parent ON child.ParentCategoryID = parent.CategoryID
+        )
+        SELECT @IsDescendant = 1
+        FROM Descendants
+        WHERE CategoryID = @ParentCategoryID
+        OPTION (MAXRECURSION 32767);
+
+        IF @IsDescendant = 1
+        BEGIN
+            THROW 51003, 'A category cannot be its own parent or one of its descendants.', 1;
+        END;
+    END;
+
+    IF @IsActive = 0
+    BEGIN
+        IF EXISTS (SELECT 1 FROM Products WHERE CategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51002, 'A category with active products cannot be deactivated.', 1;
+        END;
+
+        IF EXISTS (SELECT 1 FROM Categories WHERE ParentCategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51005, 'A category with active subcategories cannot be deactivated.', 1;
+        END;
+    END;
+
+    UPDATE Categories
+    SET CategoryName = @CategoryName,
+        Description = @Description,
         ParentCategoryID = @ParentCategoryID,
-        ImageUrl = @ImageUrl, 
-        IsActive = @IsActive, 
+        ImageUrl = @ImageUrl,
+        IsActive = COALESCE(@IsActive, IsActive),
         ModifiedDate = GETDATE()
     WHERE CategoryID = @CategoryID;
-    
+
     SELECT @@ROWCOUNT AS RowsAffected;
 END;
 GO
@@ -763,31 +853,109 @@ CREATE PROCEDURE sp_DeleteCategory
 AS
 BEGIN
     SET NOCOUNT ON;
-    -- Check if category has products
-    IF EXISTS (SELECT 1 FROM Products WHERE CategoryID = @CategoryID AND IsActive = 1)
-    BEGIN
-        SELECT 0 AS Success, 'Cannot delete category with active products' AS Message;
-        RETURN;
-    END
-    UPDATE Categories SET IsActive = 0, ModifiedDate = GETDATE() WHERE CategoryID = @CategoryID;
-    SELECT 1 AS Success, 'Category deleted successfully' AS Message;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM Categories WITH (UPDLOCK, HOLDLOCK)
+            WHERE CategoryID = @CategoryID
+        )
+        BEGIN
+            THROW 51004, 'Category not found.', 1;
+        END;
+
+        IF EXISTS (SELECT 1 FROM Products WHERE CategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51002, 'A category with active products cannot be deactivated.', 1;
+        END;
+
+        IF EXISTS (SELECT 1 FROM Categories WHERE ParentCategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51005, 'A category with active subcategories cannot be deactivated.', 1;
+        END;
+
+        UPDATE Categories
+        SET IsActive = 0, ModifiedDate = GETDATE()
+        WHERE CategoryID = @CategoryID;
+
+        DECLARE @RowsAffected INT = @@ROWCOUNT;
+        COMMIT TRANSACTION;
+        SELECT @RowsAffected AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
 END;
 GO
 
--- SP: Get All Categories (UPDATED - includes ProductCount)
+-- SP: Toggle Category Status
+-- Deactivation is blocked while the category has active products or active subcategories.
+CREATE PROCEDURE sp_ToggleCategoryStatus
+    @CategoryID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentIsActive BIT;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @CurrentIsActive = IsActive
+        FROM Categories WITH (UPDLOCK, HOLDLOCK)
+        WHERE CategoryID = @CategoryID;
+
+        IF @CurrentIsActive IS NULL
+        BEGIN
+            THROW 51004, 'Category not found.', 1;
+        END;
+
+        IF @CurrentIsActive = 1
+        BEGIN
+            IF EXISTS (SELECT 1 FROM Products WHERE CategoryID = @CategoryID AND IsActive = 1)
+            BEGIN
+                THROW 51002, 'A category with active products cannot be deactivated.', 1;
+            END;
+
+            IF EXISTS (SELECT 1 FROM Categories WHERE ParentCategoryID = @CategoryID AND IsActive = 1)
+            BEGIN
+                THROW 51005, 'A category with active subcategories cannot be deactivated.', 1;
+            END;
+        END;
+
+        UPDATE Categories
+        SET IsActive = CASE WHEN @CurrentIsActive = 1 THEN 0 ELSE 1 END,
+            ModifiedDate = GETDATE()
+        WHERE CategoryID = @CategoryID;
+
+        DECLARE @RowsAffected INT = @@ROWCOUNT;
+        COMMIT TRANSACTION;
+        SELECT @RowsAffected AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
+GO
+
+-- SP: Get All Categories
 CREATE PROCEDURE sp_GetCategories
     @ParentCategoryID INT = NULL,
     @IncludeInactive BIT = 0
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT 
-        c.CategoryID, 
-        c.CategoryName, 
-        c.Description, 
-        c.ParentCategoryID, 
-        c.ImageUrl, 
-        c.IsActive, 
+
+    SELECT
+        c.CategoryID,
+        c.CategoryName,
+        c.Description,
+        c.ParentCategoryID,
+        c.ImageUrl,
+        c.IsActive,
         c.CreatedDate,
         (SELECT COUNT(*) FROM Products p WHERE p.CategoryID = c.CategoryID AND p.IsActive = 1) AS ProductCount
     FROM Categories c
@@ -797,19 +965,20 @@ BEGIN
 END;
 GO
 
--- SP: Get Category By ID (UPDATED - includes ProductCount)
+-- SP: Get Category By ID
 CREATE PROCEDURE sp_GetCategoryById
     @CategoryID INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT 
-        c.CategoryID, 
-        c.CategoryName, 
-        c.Description, 
-        c.ParentCategoryID, 
-        c.ImageUrl, 
-        c.IsActive, 
+
+    SELECT
+        c.CategoryID,
+        c.CategoryName,
+        c.Description,
+        c.ParentCategoryID,
+        c.ImageUrl,
+        c.IsActive,
         c.CreatedDate,
         (SELECT COUNT(*) FROM Products p WHERE p.CategoryID = c.CategoryID AND p.IsActive = 1) AS ProductCount
     FROM Categories c
@@ -817,7 +986,6 @@ BEGIN
 END;
 GO
 
--- =============================================
 -- STORED PROCEDURES - PRODUCTS
 -- =============================================
 
@@ -835,20 +1003,60 @@ CREATE PROCEDURE sp_CreateProduct
 AS
 BEGIN
     SET NOCOUNT ON;
-    -- Generate SKU if not provided
-    IF @SKU IS NULL
-    BEGIN
-        SET @SKU = 'SP' + RIGHT('000000' + CAST((SELECT ISNULL(MAX(ProductID), 0) + 1 FROM Products) AS VARCHAR(10)), 6);
-    END
-    INSERT INTO Products (VendorID, CategoryID, ProductName, Description, Price, StockQuantity, DiscountPercent, SKU, ImageUrl)
-    VALUES (@VendorID, @CategoryID, @ProductName, @Description, @Price, @StockQuantity, @DiscountPercent, @SKU, @ImageUrl);
-    SELECT SCOPE_IDENTITY() AS ProductID;
+    SET XACT_ABORT ON;
+
+    SET @ProductName = LTRIM(RTRIM(@ProductName));
+    SET @SKU = NULLIF(LTRIM(RTRIM(@SKU)), '');
+
+    IF NOT EXISTS (
+        SELECT 1 FROM Users u
+        INNER JOIN VendorProfiles vp ON vp.UserID = u.UserID
+        WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
+          AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+    )
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
+
+    IF NOT EXISTS (SELECT 1 FROM Categories WHERE CategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51002, 'Choose an active product category.', 1;
+        END
+
+    IF @ProductName IS NULL OR @ProductName = ''
+        BEGIN
+            THROW 51003, 'Product name is required.', 1;
+        END
+
+    IF @Price <= 0 OR @StockQuantity < 0 OR @DiscountPercent < 0 OR @DiscountPercent > 90
+        BEGIN
+            THROW 51004, 'Enter a valid price, stock quantity, and discount (0-90%).', 1;
+        END
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        INSERT INTO Products (VendorID, CategoryID, ProductName, Description, Price, StockQuantity, DiscountPercent, SKU, ImageUrl)
+        VALUES (@VendorID, @CategoryID, @ProductName, @Description, @Price, @StockQuantity, @DiscountPercent, @SKU, @ImageUrl);
+
+        DECLARE @ProductID INT = CONVERT(INT, SCOPE_IDENTITY());
+        IF @SKU IS NULL
+            UPDATE Products SET SKU = 'SP' + RIGHT('000000' + CAST(@ProductID AS VARCHAR(10)), 6)
+            WHERE ProductID = @ProductID;
+
+        COMMIT TRANSACTION;
+        SELECT @ProductID AS ProductID;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
 -- SP: Update Product
 CREATE PROCEDURE sp_UpdateProduct
     @ProductID INT,
+    @VendorID INT,
     @CategoryID INT = NULL,
     @ProductName NVARCHAR(200) = NULL,
     @Description NVARCHAR(MAX) = NULL,
@@ -856,33 +1064,110 @@ CREATE PROCEDURE sp_UpdateProduct
     @StockQuantity INT = NULL,
     @DiscountPercent DECIMAL(5,2) = NULL,
     @ImageUrl NVARCHAR(255) = NULL,
+    @SKU NVARCHAR(50) = NULL,
     @IsActive BIT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE Products 
+
+    IF NOT EXISTS (
+        SELECT 1 FROM Users u
+        INNER JOIN VendorProfiles vp ON vp.UserID = u.UserID
+        WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
+          AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+    )
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
+
+    IF @CategoryID IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM Categories WHERE CategoryID = @CategoryID AND IsActive = 1)
+        BEGIN
+            THROW 51002, 'Choose an active product category.', 1;
+        END
+
+    IF @ProductName IS NOT NULL AND LTRIM(RTRIM(@ProductName)) = ''
+        BEGIN
+            THROW 51003, 'Product name cannot be empty.', 1;
+        END
+
+    IF (@Price IS NOT NULL AND @Price <= 0)
+       OR (@StockQuantity IS NOT NULL AND @StockQuantity < 0)
+       OR (@DiscountPercent IS NOT NULL AND (@DiscountPercent < 0 OR @DiscountPercent > 90))
+        BEGIN
+            THROW 51004, 'Enter a valid price, stock quantity, and discount (0-90%).', 1;
+        END
+
+    UPDATE Products
     SET CategoryID = ISNULL(@CategoryID, CategoryID),
-        ProductName = ISNULL(@ProductName, ProductName),
+        ProductName = ISNULL(NULLIF(LTRIM(RTRIM(@ProductName)), ''), ProductName),
         Description = ISNULL(@Description, Description),
         Price = ISNULL(@Price, Price),
         StockQuantity = ISNULL(@StockQuantity, StockQuantity),
         DiscountPercent = ISNULL(@DiscountPercent, DiscountPercent),
         ImageUrl = ISNULL(@ImageUrl, ImageUrl),
+        SKU = CASE WHEN @SKU IS NULL THEN SKU ELSE NULLIF(LTRIM(RTRIM(@SKU)), '') END,
         IsActive = ISNULL(@IsActive, IsActive),
         ModifiedDate = GETDATE()
-    WHERE ProductID = @ProductID;
-    SELECT @@ROWCOUNT AS RowsAffected;
+    WHERE ProductID = @ProductID AND VendorID = @VendorID;
+
+    DECLARE @RowsAffected INT = @@ROWCOUNT;
+    SELECT @RowsAffected AS RowsAffected;
 END;
 GO
 
 -- SP: Delete Product (soft delete)
 CREATE PROCEDURE sp_DeleteProduct
-    @ProductID INT
+    @ProductID INT,
+    @VendorID INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE Products SET IsActive = 0, ModifiedDate = GETDATE() WHERE ProductID = @ProductID;
-    SELECT @@ROWCOUNT AS RowsAffected;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM Users u
+        INNER JOIN VendorProfiles vp ON vp.UserID = u.UserID
+        WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
+          AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+    )
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
+
+    UPDATE Products
+    SET IsActive = 0, ModifiedDate = GETDATE()
+    WHERE ProductID = @ProductID AND VendorID = @VendorID AND IsActive = 1;
+
+    DECLARE @RowsAffected INT = @@ROWCOUNT;
+    SELECT @RowsAffected AS RowsAffected;
+END;
+GO
+
+-- SP: Toggle Vendor Product Status
+CREATE PROCEDURE sp_ToggleVendorProductStatus
+    @ProductID INT,
+    @VendorID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM Users u
+        INNER JOIN VendorProfiles vp ON vp.UserID = u.UserID
+        WHERE u.UserID = @VendorID AND u.UserType = 'Vendor'
+          AND u.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+    )
+        BEGIN
+            THROW 51001, 'Your vendor account must be active and approved to manage products.', 1;
+        END
+
+    UPDATE Products
+    SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END,
+        ModifiedDate = GETDATE()
+    WHERE ProductID = @ProductID AND VendorID = @VendorID;
+
+    DECLARE @RowsAffected INT = @@ROWCOUNT;
+    SELECT @RowsAffected AS RowsAffected;
 END;
 GO
 
@@ -907,6 +1192,10 @@ BEGIN
     INNER JOIN VendorProfiles vp ON u.UserID = vp.UserID
     LEFT JOIN Reviews r ON p.ProductID = r.ProductID
     WHERE p.ProductID = @ProductID
+      AND p.IsActive = 1
+      AND u.IsActive = 1
+      AND u.UserType = 'Vendor'
+      AND vp.ApprovalStatus = 'Approved'
     GROUP BY 
         p.ProductID, p.VendorID, p.CategoryID, p.ProductName, p.Description,
         p.Price, p.StockQuantity, p.DiscountPercent, p.SKU, p.ImageUrl, p.IsActive,
@@ -947,6 +1236,9 @@ BEGIN
     INNER JOIN VendorProfiles vp ON u.UserID = vp.UserID
     LEFT JOIN Reviews r ON p.ProductID = r.ProductID AND r.IsApproved = 1
     WHERE p.IsActive = 1
+      AND u.IsActive = 1
+      AND u.UserType = 'Vendor'
+      AND vp.ApprovalStatus = 'Approved'
       AND (@CategoryID IS NULL OR p.CategoryID = @CategoryID)
       AND (@VendorID IS NULL OR p.VendorID = @VendorID)
       AND (@MinPrice IS NULL OR p.Price >= @MinPrice)
@@ -1014,45 +1306,117 @@ CREATE PROCEDURE sp_AddToCart
 AS
 BEGIN
     SET NOCOUNT ON;
-    IF EXISTS (SELECT 1 FROM ShoppingCart WHERE CustomerID = @CustomerID AND ProductID = @ProductID)
-    BEGIN
-        UPDATE ShoppingCart SET Quantity = Quantity + @Quantity WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
-    END
-    ELSE
-    BEGIN
-        INSERT INTO ShoppingCart (CustomerID, ProductID, Quantity) VALUES (@CustomerID, @ProductID, @Quantity);
-    END
-    SELECT @@ROWCOUNT AS RowsAffected;
+    SET XACT_ABORT ON;
+
+    IF @Quantity < 1
+        THROW 50001, 'Choose a valid quantity.', 1;
+
+    DECLARE @StockQuantity INT;
+    DECLARE @ExistingQuantity INT = 0;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @StockQuantity = StockQuantity
+        FROM Products WITH (UPDLOCK, HOLDLOCK)
+        WHERE ProductID = @ProductID AND IsActive = 1;
+
+        IF @StockQuantity IS NULL
+            THROW 50002, 'This product is no longer available.', 1;
+
+        SELECT @ExistingQuantity = Quantity
+        FROM ShoppingCart WITH (UPDLOCK, HOLDLOCK)
+        WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
+
+        IF ISNULL(@ExistingQuantity, 0) + @Quantity > @StockQuantity
+            THROW 50003, 'The requested quantity is greater than the available stock.', 1;
+
+        IF EXISTS (SELECT 1 FROM ShoppingCart WHERE CustomerID = @CustomerID AND ProductID = @ProductID)
+        BEGIN
+            UPDATE ShoppingCart
+            SET Quantity = Quantity + @Quantity
+            WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO ShoppingCart (CustomerID, ProductID, Quantity)
+            VALUES (@CustomerID, @ProductID, @Quantity);
+        END
+
+        COMMIT TRANSACTION;
+        SELECT 1 AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
 -- SP: Update Cart Quantity
 CREATE PROCEDURE sp_UpdateCartQuantity
     @CartID INT,
+    @CustomerID INT,
     @Quantity INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    IF @Quantity <= 0
+
+    IF @Quantity < 1
+        THROW 50001, 'Choose a valid quantity.', 1;
+
+    DECLARE @StockQuantity INT;
+    DECLARE @ProductID INT;
+
+    -- Read the product ID first without taking a write lock. The transaction
+    -- then locks the product before updating the cart, matching AddToCart's
+    -- product-then-cart lock order.
+    SELECT @ProductID = ProductID
+    FROM ShoppingCart
+    WHERE CartID = @CartID AND CustomerID = @CustomerID;
+
+    IF @ProductID IS NULL
     BEGIN
-        DELETE FROM ShoppingCart WHERE CartID = @CartID;
-        SELECT 1 AS RowsAffected;
+        SELECT 0 AS RowsAffected;
+        RETURN;
     END
-    ELSE
-    BEGIN
-        UPDATE ShoppingCart SET Quantity = @Quantity WHERE CartID = @CartID;
-        SELECT @@ROWCOUNT AS RowsAffected;
-    END
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @StockQuantity = StockQuantity
+        FROM Products WITH (UPDLOCK, HOLDLOCK)
+        WHERE ProductID = @ProductID AND IsActive = 1;
+
+        IF @StockQuantity IS NULL
+            THROW 50002, 'This product is no longer available.', 1;
+
+        IF @Quantity > @StockQuantity
+            THROW 50003, 'The requested quantity is greater than the available stock.', 1;
+
+        UPDATE ShoppingCart
+        SET Quantity = @Quantity
+        WHERE CartID = @CartID AND CustomerID = @CustomerID AND ProductID = @ProductID;
+
+        DECLARE @RowsAffected INT = @@ROWCOUNT;
+        COMMIT TRANSACTION;
+        SELECT @RowsAffected AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
 -- SP: Remove from Cart
 CREATE PROCEDURE sp_RemoveFromCart
-    @CartID INT
+    @CartID INT,
+    @CustomerID INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    DELETE FROM ShoppingCart WHERE CartID = @CartID;
+    DELETE FROM ShoppingCart WHERE CartID = @CartID AND CustomerID = @CustomerID;
     SELECT @@ROWCOUNT AS RowsAffected;
 END;
 GO
@@ -1076,7 +1440,7 @@ BEGIN
     SET NOCOUNT ON;
     SELECT 
         sc.CartID, sc.ProductID, sc.Quantity, sc.AddedDate,
-        p.ProductName, p.Description, p.Price, p.DiscountPercent, p.ImageUrl, p.StockQuantity,
+        p.ProductName, p.Description, p.Price, p.DiscountPercent, p.ImageUrl, p.StockQuantity, p.VendorID,
         c.CategoryName,
         vp.BusinessName AS VendorName,
         (p.Price * (1 - p.DiscountPercent/100) * sc.Quantity) AS ItemTotal
@@ -1096,10 +1460,10 @@ BEGIN
     SET NOCOUNT ON;
     SELECT 
         COUNT(DISTINCT p.VendorID) AS VendorCount,
-        COUNT(sc.CartID) AS ItemCount,
-        SUM(sc.Quantity) AS TotalQuantity,
-        SUM(p.Price * (1 - p.DiscountPercent/100) * sc.Quantity) AS SubTotal,
-        SUM(p.Price * (1 - p.DiscountPercent/100) * sc.Quantity * 0.10) AS EstimatedTax,
+        ISNULL(SUM(sc.Quantity), 0) AS ItemCount,
+        ISNULL(SUM(sc.Quantity), 0) AS TotalQuantity,
+        ISNULL(SUM(p.Price * (1 - p.DiscountPercent/100) * sc.Quantity), 0) AS SubTotal,
+        ISNULL(SUM(p.Price * (1 - p.DiscountPercent/100) * sc.Quantity * 0.10), 0) AS EstimatedTax,
         COUNT(DISTINCT p.VendorID) * 5.00 AS EstimatedShipping
     FROM ShoppingCart sc
     INNER JOIN Products p ON sc.ProductID = p.ProductID
@@ -1172,7 +1536,9 @@ GO
 -- =============================================
 
 -- SP: Create Order
-CREATE PROCEDURE sp_CreateOrder
+-- Called inside DatabaseService.CreateOrder's transaction. Totals are calculated
+-- from locked database cart/product data before this procedure is invoked.
+CREATE OR ALTER PROCEDURE sp_CreateOrder
     @CustomerID INT,
     @AddressID INT,
     @PaymentMethod NVARCHAR(50),
@@ -1185,25 +1551,36 @@ CREATE PROCEDURE sp_CreateOrder
 AS
 BEGIN
     SET NOCOUNT ON;
-    BEGIN TRY
-        BEGIN TRANSACTION;
 
-        INSERT INTO Orders (CustomerID, AddressID, PaymentMethod, SubTotal, ShippingCost, TaxAmount, DiscountAmount, TotalAmount, Notes)
-        VALUES (@CustomerID, @AddressID, @PaymentMethod, @SubTotal, @ShippingCost, @TaxAmount, @DiscountAmount, @TotalAmount, @Notes);
+    IF @PaymentMethod <> 'CashOnDelivery'
+        THROW 50020, 'API checkout currently supports Cash on Delivery only.', 1;
 
-        DECLARE @OrderID INT = SCOPE_IDENTITY();
+    IF NOT EXISTS (
+        SELECT 1 FROM Users
+        WHERE UserID = @CustomerID AND UserType = 'Customer' AND IsActive = 1
+    )
+        THROW 50021, 'An active Customer account is required to place an order.', 1;
 
-        INSERT INTO OrderStatusHistory (OrderID, PreviousStatus, NewStatus, ChangedBy, Notes)
-        VALUES (@OrderID, NULL, 'Pending', @CustomerID, 'Order created');
+    IF NOT EXISTS (
+        SELECT 1 FROM Addresses
+        WHERE AddressID = @AddressID AND UserID = @CustomerID
+    )
+        THROW 50022, 'The selected delivery address is not available in your account.', 1;
 
-        SELECT @OrderID AS OrderID;
+    IF @SubTotal < 0 OR @ShippingCost < 0 OR @TaxAmount < 0 OR @DiscountAmount < 0
+       OR @TotalAmount < 0
+       OR ABS(@TotalAmount - (@SubTotal + @ShippingCost + @TaxAmount - @DiscountAmount)) > 0.01
+        THROW 50023, 'The order totals are invalid.', 1;
 
-        COMMIT TRANSACTION;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION;
-        THROW;
-    END CATCH
+    INSERT INTO Orders (CustomerID, AddressID, PaymentMethod, SubTotal, ShippingCost, TaxAmount, DiscountAmount, TotalAmount, Notes)
+    VALUES (@CustomerID, @AddressID, 'CashOnDelivery', @SubTotal, @ShippingCost, @TaxAmount, @DiscountAmount, @TotalAmount, @Notes);
+
+    DECLARE @OrderID INT = SCOPE_IDENTITY();
+
+    INSERT INTO OrderStatusHistory (OrderID, PreviousStatus, NewStatus, ChangedBy, Notes)
+    VALUES (@OrderID, NULL, 'Pending', @CustomerID, 'Order created');
+
+    SELECT @OrderID AS OrderID;
 END;
 GO
 
@@ -1217,25 +1594,41 @@ CREATE PROCEDURE sp_AddOrderItem
     @DiscountAmount DECIMAL(18,2) = 0
 AS
 BEGIN
+    SET NOCOUNT ON;
+
+    IF @Quantity < 1
+        THROW 50001, 'Order quantity must be at least one.', 1;
+
+    -- Atomic stock update prevents concurrent orders from overselling a product.
+    UPDATE Products WITH (UPDLOCK, ROWLOCK)
+    SET StockQuantity = StockQuantity - @Quantity
+    WHERE ProductID = @ProductID
+      AND VendorID = @VendorID
+      AND IsActive = 1
+      AND StockQuantity >= @Quantity;
+
+    IF @@ROWCOUNT = 0
+        THROW 50004, 'One or more products no longer have enough stock. Review your cart and try again.', 1;
+
     DECLARE @TotalPrice DECIMAL(18,2) = (@UnitPrice * @Quantity) - @DiscountAmount;
-    
+
     INSERT INTO OrderItems (OrderID, ProductID, VendorID, Quantity, UnitPrice, DiscountAmount, TotalPrice)
     VALUES (@OrderID, @ProductID, @VendorID, @Quantity, @UnitPrice, @DiscountAmount, @TotalPrice);
-    
-    -- Update product stock
-    UPDATE Products SET StockQuantity = StockQuantity - @Quantity WHERE ProductID = @ProductID;
-    
+
     SELECT SCOPE_IDENTITY() AS OrderItemID;
 END;
 GO
 
 -- SP: Get Order By ID
 CREATE PROCEDURE sp_GetOrderById
-    @OrderID INT
+    @OrderID INT,
+    @UserID INT,
+    @UserType NVARCHAR(20)
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT 
+
+    SELECT
         o.OrderID, o.CustomerID, o.AddressID, o.OrderDate, o.OrderStatus, o.PaymentStatus,
         o.PaymentMethod, o.SubTotal, o.ShippingCost, o.TaxAmount, o.DiscountAmount, o.TotalAmount,
         o.TrackingNumber, o.Notes, o.EstimatedDeliveryDate,
@@ -1244,7 +1637,20 @@ BEGIN
     FROM Orders o
     INNER JOIN Users u ON o.CustomerID = u.UserID
     INNER JOIN Addresses a ON o.AddressID = a.AddressID
-    WHERE o.OrderID = @OrderID;
+    WHERE o.OrderID = @OrderID
+      AND (
+          @UserType = 'Admin'
+          OR (@UserType = 'Customer' AND o.CustomerID = @UserID)
+          OR (
+              @UserType = 'Vendor'
+              AND EXISTS (
+                  SELECT 1
+                  FROM OrderItems oi
+                  WHERE oi.OrderID = o.OrderID
+                    AND oi.VendorID = @UserID
+              )
+          )
+      );
 END;
 GO
 
@@ -1308,6 +1714,60 @@ BEGIN
 END;
 GO
 
+-- SP: Cancel an eligible customer order (ownership and status checked atomically)
+CREATE OR ALTER PROCEDURE sp_CancelCustomerOrder
+    @OrderID INT,
+    @CustomerID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @PreviousStatus NVARCHAR(20);
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        SELECT @PreviousStatus=OrderStatus
+        FROM Orders WITH (UPDLOCK,HOLDLOCK)
+        WHERE OrderID=@OrderID AND CustomerID=@CustomerID;
+        IF @PreviousStatus IS NULL OR @PreviousStatus NOT IN ('Pending','Confirmed','Processing')
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+
+        UPDATE Products
+        SET StockQuantity=StockQuantity+R.Quantity, ModifiedDate=GETDATE()
+        FROM Products
+        INNER JOIN (
+            SELECT ProductID,SUM(Quantity) AS Quantity
+            FROM OrderItems
+            WHERE OrderID=@OrderID AND ISNULL(ItemStatus,'Pending')<>'Cancelled'
+            GROUP BY ProductID
+        ) R ON R.ProductID=Products.ProductID;
+
+        UPDATE OrderItems SET ItemStatus='Cancelled'
+        WHERE OrderID=@OrderID AND ISNULL(ItemStatus,'Pending')<>'Cancelled';
+
+        UPDATE Orders SET OrderStatus='Cancelled',ModifiedDate=GETDATE()
+        WHERE OrderID=@OrderID AND CustomerID=@CustomerID AND OrderStatus=@PreviousStatus;
+        IF @@ROWCOUNT<>1
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+        INSERT INTO OrderStatusHistory (OrderID,PreviousStatus,NewStatus,ChangedBy,Notes)
+        VALUES (@OrderID,@PreviousStatus,'Cancelled',@CustomerID,'Order cancelled by customer');
+        COMMIT TRANSACTION;
+        SELECT 1 AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+GO
+
 -- SP: Update Order Status
 CREATE PROCEDURE sp_UpdateOrderStatus
     @OrderID INT,
@@ -1330,14 +1790,65 @@ END;
 GO
 
 -- SP: Update Order Item Status
-CREATE PROCEDURE sp_UpdateOrderItemStatus
-    @OrderItemID INT,
-    @NewStatus NVARCHAR(20)
+CREATE OR ALTER PROCEDURE sp_UpdateOrderItemStatus
+    @OrderItemID INT, @VendorID INT, @NewStatus NVARCHAR(20)
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE OrderItems SET ItemStatus = @NewStatus WHERE OrderItemID = @OrderItemID;
-    SELECT @@ROWCOUNT AS RowsAffected;
+    SET XACT_ABORT ON;
+    IF @NewStatus NOT IN ('Pending','Confirmed','Shipped','Delivered')
+        THROW 50021, 'Unsupported order item status.', 1;
+
+    DECLARE @OrderID INT, @PreviousStatus NVARCHAR(20), @NextStatus NVARCHAR(20);
+    DECLARE @Total INT, @Cancelled INT, @Active INT, @Delivered INT, @Shipped INT, @Pending INT, @Confirmed INT;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        SELECT @OrderID=OrderID FROM OrderItems WITH (UPDLOCK,HOLDLOCK)
+        WHERE OrderItemID=@OrderItemID AND VendorID=@VendorID;
+        IF @OrderID IS NULL
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+        SELECT @PreviousStatus=OrderStatus FROM Orders WITH (UPDLOCK,HOLDLOCK) WHERE OrderID=@OrderID;
+        UPDATE OrderItems SET ItemStatus=@NewStatus WHERE OrderItemID=@OrderItemID AND VendorID=@VendorID;
+        IF @@ROWCOUNT<>1
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+
+        SELECT @Total=COUNT(*),
+               @Cancelled=SUM(CASE WHEN ISNULL(ItemStatus,'Pending')='Cancelled' THEN 1 ELSE 0 END),
+               @Active=SUM(CASE WHEN ISNULL(ItemStatus,'Pending') NOT IN ('Cancelled','Returned') THEN 1 ELSE 0 END),
+               @Delivered=SUM(CASE WHEN ISNULL(ItemStatus,'Pending')='Delivered' THEN 1 ELSE 0 END),
+               @Shipped=SUM(CASE WHEN ISNULL(ItemStatus,'Pending')='Shipped' THEN 1 ELSE 0 END),
+               @Pending=SUM(CASE WHEN ISNULL(ItemStatus,'Pending')='Pending' THEN 1 ELSE 0 END),
+               @Confirmed=SUM(CASE WHEN ISNULL(ItemStatus,'Pending') IN ('Confirmed','Processing') THEN 1 ELSE 0 END)
+        FROM OrderItems WHERE OrderID=@OrderID;
+
+        SET @NextStatus=@PreviousStatus;
+        IF @Total>0 AND @Cancelled=@Total SET @NextStatus='Cancelled';
+        ELSE IF @Active>0 AND @Delivered=@Active SET @NextStatus='Delivered';
+        ELSE IF @Shipped>0 SET @NextStatus='Shipped';
+        ELSE IF @Pending>0 SET @NextStatus='Pending';
+        ELSE IF @Active>0 AND @Confirmed+@Delivered=@Active SET @NextStatus='Confirmed';
+
+        IF @NextStatus<>@PreviousStatus
+        BEGIN
+            UPDATE Orders SET OrderStatus=@NextStatus, ModifiedDate=GETDATE() WHERE OrderID=@OrderID;
+            INSERT INTO OrderStatusHistory (OrderID,PreviousStatus,NewStatus,ChangedBy,Notes)
+            VALUES (@OrderID,@PreviousStatus,@NextStatus,@VendorID,'Order status recalculated after vendor item status update');
+        END;
+        COMMIT TRANSACTION;
+        SELECT 1 AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
@@ -1426,22 +1937,31 @@ CREATE PROCEDURE sp_AddReview
 AS
 BEGIN
     SET NOCOUNT ON;
-    IF NOT EXISTS (SELECT 1 FROM OrderItems oi 
-                   INNER JOIN Orders o ON oi.OrderID = o.OrderID 
-                   WHERE oi.OrderItemID = @OrderItemID AND o.CustomerID = @CustomerID AND oi.ItemStatus = 'Delivered')
+    IF @Rating < 1 OR @Rating > 5 OR (@Comment IS NOT NULL AND LEN(@Comment) > 1000)
     BEGIN
-        SELECT 0 AS Success, 'You can only review delivered products you purchased' AS Message;
+        SELECT 0 AS Success, 'Rating must be 1 to 5 and comment cannot exceed 1000 characters' AS Message;
         RETURN;
     END
 
-    IF EXISTS (SELECT 1 FROM Reviews WHERE OrderItemID = @OrderItemID)
+    IF NOT EXISTS (SELECT 1 FROM OrderItems oi
+                   INNER JOIN Orders o ON oi.OrderID = o.OrderID
+                   WHERE oi.OrderItemID = @OrderItemID
+                     AND oi.ProductID = @ProductID
+                     AND o.CustomerID = @CustomerID
+                     AND oi.ItemStatus = 'Delivered')
     BEGIN
-        SELECT 0 AS Success, 'You have already reviewed this product' AS Message;
+        SELECT 0 AS Success, 'You can only review the delivered product you purchased' AS Message;
         RETURN;
     END
 
-    INSERT INTO Reviews (ProductID, CustomerID, OrderItemID, Rating, Comment)
-    VALUES (@ProductID, @CustomerID, @OrderItemID, @Rating, @Comment);
+    IF EXISTS (SELECT 1 FROM Reviews WITH (UPDLOCK, HOLDLOCK) WHERE OrderItemID = @OrderItemID)
+    BEGIN
+        SELECT 0 AS Success, 'You have already reviewed this purchase' AS Message;
+        RETURN;
+    END
+
+    INSERT INTO Reviews (ProductID, CustomerID, OrderItemID, Rating, Comment, IsApproved, ReviewStatus)
+    VALUES (@ProductID, @CustomerID, @OrderItemID, @Rating, @Comment, 0, 'Pending');
 
     SELECT 1 AS Success, 'Review submitted successfully' AS Message, SCOPE_IDENTITY() AS ReviewID;
 END;
@@ -1453,9 +1973,13 @@ CREATE PROCEDURE sp_ApproveReview
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE Reviews SET IsApproved = 1 WHERE ReviewID = @ReviewID;
+    UPDATE Reviews
+    SET IsApproved = 1, ReviewStatus = 'Approved', ModerationReason = NULL
+    WHERE ReviewID = @ReviewID AND ReviewStatus = 'Pending';
     IF @@ROWCOUNT > 0
         SELECT 1 AS Success, 'Review approved' AS Message;
+    ELSE IF EXISTS (SELECT 1 FROM Reviews WHERE ReviewID = @ReviewID)
+        SELECT 0 AS Success, 'Only pending reviews can be approved' AS Message;
     ELSE
         SELECT 0 AS Success, 'Review not found' AS Message;
 END;
@@ -1474,7 +1998,7 @@ BEGIN
     FROM Reviews r
     INNER JOIN Users u ON r.CustomerID = u.UserID
     WHERE r.ProductID = @ProductID
-      AND (@OnlyApproved = 0 OR r.IsApproved = 1)
+      AND (@OnlyApproved = 0 OR (r.IsApproved = 1 AND r.ReviewStatus = 'Approved'))
     ORDER BY r.CreatedDate DESC;
 END;
 GO
@@ -1491,8 +2015,55 @@ BEGIN
     FROM Reviews r
     INNER JOIN Products p ON r.ProductID = p.ProductID
     INNER JOIN Users u ON r.CustomerID = u.UserID
-    WHERE r.IsApproved = 0
+    WHERE r.ReviewStatus = 'Pending'
     ORDER BY r.CreatedDate DESC;
+END;
+GO
+
+-- SP: Get Admin Reviews by Status
+CREATE PROCEDURE sp_GetAdminReviews
+    @Status NVARCHAR(20) = 'All'
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT r.ReviewID, r.ProductID, r.OrderItemID, r.Rating, r.Comment,
+           r.CreatedDate, r.ReviewStatus AS Status, r.ModerationReason,
+           p.ProductName, CONCAT(u.FirstName, ' ', u.LastName) AS CustomerName
+    FROM Reviews r
+    INNER JOIN Products p ON r.ProductID = p.ProductID
+    INNER JOIN Users u ON r.CustomerID = u.UserID
+    WHERE @Status = 'All' OR r.ReviewStatus = @Status
+    ORDER BY r.CreatedDate DESC;
+END;
+GO
+
+-- SP: Moderate a review (approve, reject or remove)
+CREATE PROCEDURE sp_ModerateReview
+    @ReviewID INT,
+    @Decision NVARCHAR(20),
+    @Reason NVARCHAR(500) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @Decision NOT IN ('Approved', 'Rejected', 'Removed')
+    BEGIN
+        SELECT 0 AS Success, 'Invalid moderation decision' AS Message;
+        RETURN;
+    END
+    UPDATE Reviews
+    SET ReviewStatus = @Decision,
+        IsApproved = CASE WHEN @Decision = 'Approved' THEN 1 ELSE 0 END,
+        ModerationReason = CASE WHEN @Decision = 'Rejected' THEN LTRIM(RTRIM(@Reason)) ELSE NULL END
+    WHERE ReviewID = @ReviewID
+      AND ((@Decision IN ('Approved', 'Rejected') AND ReviewStatus = 'Pending')
+           OR (@Decision = 'Removed' AND ReviewStatus IN ('Approved', 'Rejected')));
+
+    IF @@ROWCOUNT > 0
+        SELECT 1 AS Success, 'Review moderation updated' AS Message;
+    ELSE IF NOT EXISTS (SELECT 1 FROM Reviews WHERE ReviewID = @ReviewID)
+        SELECT 0 AS Success, 'Review not found' AS Message;
+    ELSE
+        SELECT 0 AS Success, 'This review cannot be moved to the requested status' AS Message;
 END;
 GO
 
@@ -1552,47 +2123,61 @@ GO
 
 -- SP: Get Sales Report Data
 CREATE PROCEDURE sp_GetSalesReportData
-    @ReportType NVARCHAR(20) = 'daily'
+    @ReportType NVARCHAR(20) = 'daily',
+    @FromDate DATE = NULL,
+    @ToDate DATE = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @FromDate DATE;
-    DECLARE @ToDate DATE = CAST(GETDATE() AS DATE);
+    IF @ReportType NOT IN ('daily', 'weekly', 'monthly', 'yearly')
+        THROW 51060, 'Invalid sales report grouping.', 1;
 
-    IF @ReportType = 'daily'
-        SET @FromDate = DATEADD(DAY, -30, @ToDate);
-    ELSE IF @ReportType = 'weekly'
-        SET @FromDate = DATEADD(WEEK, -12, @ToDate);
-    ELSE IF @ReportType = 'monthly'
-        SET @FromDate = DATEADD(MONTH, -12, @ToDate);
-    ELSE
-        SET @FromDate = DATEADD(DAY, -30, @ToDate);
+    SET @ToDate = ISNULL(@ToDate, CAST(GETDATE() AS DATE));
+    IF @FromDate IS NULL
+    BEGIN
+        IF @ReportType = 'daily' SET @FromDate = DATEADD(DAY, -30, @ToDate);
+        ELSE IF @ReportType = 'weekly' SET @FromDate = DATEADD(WEEK, -12, @ToDate);
+        ELSE IF @ReportType = 'monthly' SET @FromDate = DATEADD(MONTH, -12, @ToDate);
+        ELSE SET @FromDate = DATEADD(YEAR, -5, @ToDate);
+    END
 
-    SELECT 
-        CASE 
-            WHEN @ReportType = 'daily' THEN CAST(o.OrderDate AS DATE)
-            WHEN @ReportType = 'weekly' THEN DATEADD(WEEK, DATEDIFF(WEEK, 0, o.OrderDate), 0)
-            WHEN @ReportType = 'monthly' THEN DATEADD(MONTH, DATEDIFF(MONTH, 0, o.OrderDate), 0)
-        END AS Period,
-        COUNT(DISTINCT o.OrderID) AS TotalOrders,
-        SUM(o.TotalAmount) AS TotalRevenue,
-        SUM(o.SubTotal) AS TotalSubTotal,
-        SUM(o.ShippingCost) AS TotalShipping,
-        SUM(o.TaxAmount) AS TotalTax,
-        SUM(o.DiscountAmount) AS TotalDiscounts,
-        AVG(o.TotalAmount) AS AverageOrderValue,
-        COUNT(DISTINCT o.CustomerID) AS UniqueCustomers
-    FROM Orders o
-    WHERE o.OrderStatus NOT IN ('Cancelled', 'Refunded')
-      AND CAST(o.OrderDate AS DATE) BETWEEN @FromDate AND @ToDate
-    GROUP BY 
-        CASE 
-            WHEN @ReportType = 'daily' THEN CAST(o.OrderDate AS DATE)
-            WHEN @ReportType = 'weekly' THEN DATEADD(WEEK, DATEDIFF(WEEK, 0, o.OrderDate), 0)
-            WHEN @ReportType = 'monthly' THEN DATEADD(MONTH, DATEDIFF(MONTH, 0, o.OrderDate), 0)
-        END
-    ORDER BY Period;
+    IF @FromDate > @ToDate
+        THROW 51061, 'The start date must not be later than the end date.', 1;
+
+    ;WITH ReportOrders AS
+    (
+        SELECT
+            o.OrderID,
+            o.CustomerID,
+            o.TotalAmount,
+            o.SubTotal,
+            o.ShippingCost,
+            o.TaxAmount,
+            CASE
+                WHEN @ReportType = 'daily' THEN CAST(o.OrderDate AS DATE)
+                WHEN @ReportType = 'weekly' THEN DATEADD(DAY, -(DATEDIFF(DAY, 0, CAST(o.OrderDate AS DATE)) % 7), CAST(o.OrderDate AS DATE))
+                WHEN @ReportType = 'monthly' THEN DATEFROMPARTS(YEAR(o.OrderDate), MONTH(o.OrderDate), 1)
+                WHEN @ReportType = 'yearly' THEN DATEFROMPARTS(YEAR(o.OrderDate), 1, 1)
+            END AS PeriodDate
+        FROM Orders o
+        WHERE o.OrderDate >= @FromDate
+          AND o.OrderDate < DATEADD(DAY, 1, @ToDate)
+          AND o.OrderStatus NOT IN ('Cancelled', 'Refunded')
+          AND ISNULL(o.PaymentStatus, '') <> 'Refunded'
+    )
+    SELECT
+        CONVERT(VARCHAR(10), PeriodDate, 23) AS Period,
+        COUNT(DISTINCT OrderID) AS TotalOrders,
+        SUM(TotalAmount) AS TotalRevenue,
+        SUM(SubTotal) AS TotalSubTotal,
+        SUM(ShippingCost) AS TotalShipping,
+        SUM(TaxAmount) AS TotalTax,
+        AVG(TotalAmount) AS AverageOrderValue,
+        COUNT(DISTINCT CustomerID) AS UniqueCustomers
+    FROM ReportOrders
+    GROUP BY PeriodDate
+    ORDER BY PeriodDate;
 END;
 GO
 
@@ -1619,6 +2204,7 @@ BEGIN
     INNER JOIN VendorProfiles vp ON oi.VendorID = vp.UserID
     INNER JOIN Users u ON vp.UserID = u.UserID
     WHERE o.OrderStatus NOT IN ('Cancelled', 'Refunded')
+      AND ISNULL(o.PaymentStatus, '') <> 'Refunded'
       AND CAST(o.OrderDate AS DATE) BETWEEN @FromDate AND @ToDate
     GROUP BY vp.UserID, vp.BusinessName, u.FirstName, u.LastName
     ORDER BY TotalRevenue DESC;
@@ -1651,6 +2237,7 @@ BEGIN
     INNER JOIN Categories c ON p.CategoryID = c.CategoryID
     INNER JOIN VendorProfiles vp ON p.VendorID = vp.UserID
     WHERE o.OrderStatus NOT IN ('Cancelled', 'Refunded')
+      AND ISNULL(o.PaymentStatus, '') <> 'Refunded'
       AND CAST(o.OrderDate AS DATE) BETWEEN @FromDate AND @ToDate
     GROUP BY p.ProductID, p.ProductName, p.SKU, c.CategoryName, vp.BusinessName
     ORDER BY TotalQuantitySold DESC;
@@ -1691,11 +2278,16 @@ BEGIN
         AdminNotes NVARCHAR(MAX),
         CreatedDate DATETIME DEFAULT GETDATE(),
         ResolvedDate DATETIME NULL,
+        ResolutionAction NVARCHAR(20) NULL,
         CONSTRAINT FK_Disputes_Order FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
         CONSTRAINT FK_Disputes_Customer FOREIGN KEY (CustomerID) REFERENCES Users(UserID),
         CONSTRAINT FK_Disputes_Vendor FOREIGN KEY (VendorID) REFERENCES Users(UserID)
     );
 END
+GO
+
+IF COL_LENGTH('dbo.Disputes', 'ResolutionAction') IS NULL
+    ALTER TABLE Disputes ADD ResolutionAction NVARCHAR(20) NULL;
 GO
 
 -- =============================================
@@ -1723,7 +2315,7 @@ BEGIN
         o.PaymentStatus,
         o.TotalAmount,
         COUNT(oi.OrderItemID) AS ItemCount,
-        CASE WHEN EXISTS (SELECT 1 FROM Disputes d WHERE d.OrderID = o.OrderID AND d.Status = 'Pending') 
+        CASE WHEN EXISTS (SELECT 1 FROM Disputes d WHERE d.OrderID = o.OrderID AND d.Status IN ('Pending', 'Open', 'Under Review')) 
              THEN 1 ELSE 0 END AS HasDispute
     FROM Orders o
     INNER JOIN Users u ON o.CustomerID = u.UserID
@@ -1757,64 +2349,256 @@ CREATE OR ALTER PROCEDURE sp_GetAllDisputes
     @Status NVARCHAR(20) = NULL
 AS
 BEGIN
-    SELECT 
-        d.DisputeID,
-        d.OrderID,
-        CONCAT('ORD-', d.OrderID) AS OrderNumber,
-        d.CustomerID,
-        CONCAT(cu.FirstName, ' ', cu.LastName) AS CustomerName,
-        d.VendorID,
-        vp.BusinessName AS VendorName,
-        d.Reason,
-        d.Status,
-        d.CreatedDate,
-        d.AdminNotes,
+    SET NOCOUNT ON;
+    SELECT d.DisputeID, d.OrderID, CONCAT('ORD-', d.OrderID) AS OrderNumber,
+        d.CustomerID, NULLIF(LTRIM(RTRIM(CONCAT(cu.FirstName, ' ', cu.LastName))), '') AS CustomerName,
+        d.VendorID, vp.BusinessName AS VendorName, d.Reason,
+        CASE WHEN d.Status IN ('CancelOrder', 'Refund') THEN 'Resolved' ELSE d.Status END AS Status,
+        d.CreatedDate, d.AdminNotes,
+        COALESCE(d.ResolutionAction, CASE WHEN d.Status IN ('CancelOrder', 'Refund') THEN d.Status END) AS ResolutionAction,
         d.ResolvedDate
     FROM Disputes d
     LEFT JOIN Users cu ON d.CustomerID = cu.UserID
     LEFT JOIN VendorProfiles vp ON d.VendorID = vp.UserID
-    WHERE (@Status IS NULL OR d.Status = @Status)
+    WHERE (@Status IS NULL OR CASE WHEN d.Status IN ('CancelOrder', 'Refund') THEN 'Resolved' ELSE d.Status END = @Status)
     ORDER BY d.CreatedDate DESC;
 END;
 GO
 
 -- SP: Resolve Dispute
+-- Refunds are recorded as pending manual processing; SellPoint has no live payment gateway.
 CREATE OR ALTER PROCEDURE sp_ResolveDispute
-    @DisputeID INT,
-    @AdminNotes NVARCHAR(MAX),
-    @Action NVARCHAR(20) -- 'Resolve', 'CancelOrder', 'Refund'
+    @DisputeID INT, @AdminNotes NVARCHAR(MAX), @Action NVARCHAR(20)
 AS
 BEGIN
     SET NOCOUNT ON;
-    BEGIN TRANSACTION;
+    SET XACT_ABORT ON;
+    IF @Action NOT IN ('UnderReview', 'Resolve', 'Reject', 'CancelOrder', 'Refund')
+        THROW 51020, 'Unsupported dispute action.', 1;
+    IF NULLIF(LTRIM(RTRIM(@AdminNotes)), '') IS NULL
+        THROW 51021, 'Admin notes are required.', 1;
+    DECLARE @OrderID INT, @CustomerID INT, @CurrentStatus NVARCHAR(20);
+    DECLARE @CancelResult TABLE (RowsAffected INT);
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        SELECT @OrderID = OrderID, @CurrentStatus = Status
+        FROM Disputes WITH (UPDLOCK, HOLDLOCK) WHERE DisputeID = @DisputeID;
+        IF @OrderID IS NULL OR @CurrentStatus NOT IN ('Pending', 'Open', 'Under Review')
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS RowsAffected;
+            RETURN;
+        END;
+        SELECT @CustomerID = CustomerID FROM Orders WHERE OrderID = @OrderID;
+        IF @Action = 'CancelOrder'
+        BEGIN
+            INSERT INTO @CancelResult EXEC sp_CancelCustomerOrder @OrderID = @OrderID, @CustomerID = @CustomerID;
+            IF NOT EXISTS (SELECT 1 FROM @CancelResult WHERE RowsAffected = 1)
+                THROW 51022, 'This order is no longer eligible for cancellation.', 1;
+            UPDATE Payments SET PaymentStatus = CASE
+                WHEN PaymentStatus IN ('Pending', 'Failed') THEN 'Cancelled'
+                WHEN PaymentStatus IN ('Completed', 'Paid') THEN 'Refund Pending'
+                ELSE PaymentStatus END WHERE OrderID = @OrderID;
+            UPDATE Orders SET PaymentStatus = CASE
+                WHEN EXISTS (SELECT 1 FROM Payments WHERE OrderID = @OrderID AND PaymentStatus = 'Refund Pending') THEN 'Refund Pending'
+                WHEN EXISTS (SELECT 1 FROM Payments WHERE OrderID = @OrderID AND PaymentStatus = 'Cancelled') THEN 'Cancelled'
+                ELSE PaymentStatus END WHERE OrderID = @OrderID;
+        END
+        ELSE IF @Action = 'Refund'
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM Payments WHERE OrderID = @OrderID AND PaymentStatus IN ('Completed', 'Paid'))
+                THROW 51023, 'A refund can only be requested for a captured payment.', 1;
+            UPDATE Payments SET PaymentStatus = 'Refund Pending' WHERE OrderID = @OrderID AND PaymentStatus IN ('Completed', 'Paid');
+            UPDATE Orders SET PaymentStatus = 'Refund Pending', ModifiedDate = GETDATE() WHERE OrderID = @OrderID;
+        END;
+        UPDATE Disputes
+        SET Status = CASE WHEN @Action = 'UnderReview' THEN 'Under Review' WHEN @Action = 'Reject' THEN 'Rejected' ELSE 'Resolved' END,
+            ResolutionAction = CASE WHEN @Action = 'UnderReview' THEN NULL ELSE @Action END,
+            AdminNotes = @AdminNotes,
+            ResolvedDate = CASE WHEN @Action = 'UnderReview' THEN NULL ELSE GETDATE() END
+        WHERE DisputeID = @DisputeID;
+        COMMIT TRANSACTION;
+        SELECT 1 AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+GO
 
-    UPDATE Disputes 
-    SET Status = CASE 
-                    WHEN @Action IN ('CancelOrder', 'Refund') THEN @Action
-                    ELSE 'Resolved'
-                 END,
-        AdminNotes = @AdminNotes,
-        ResolvedDate = GETDATE()
-    WHERE DisputeID = @DisputeID;
 
-    -- If action is CancelOrder, update order status
-    IF @Action = 'CancelOrder'
+-- =============================================
+-- CUSTOMER WISHLIST STORED PROCEDURES
+-- =============================================
+
+-- SP: Get a customer's wishlist with public product and store details
+CREATE OR ALTER PROCEDURE sp_GetCustomerWishlist
+    @CustomerID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    ;WITH WishlistVisibility AS
+    (
+        SELECT wi.WishlistItemID, wi.ProductID, wi.AddedDate,
+               p.ProductName, p.Description, p.Price, p.DiscountPercent,
+               p.StockQuantity, p.ImageUrl, vp.BusinessName AS StoreName,
+               CAST(CASE WHEN p.ProductID IS NOT NULL AND p.IsActive = 1
+                              AND vendorUser.IsActive = 1 AND vp.ApprovalStatus = 'Approved'
+                         THEN 1 ELSE 0 END AS BIT) AS IsVisible
+        FROM WishlistItems wi
+        LEFT JOIN Products p ON p.ProductID = wi.ProductID
+        LEFT JOIN VendorProfiles vp ON vp.UserID = p.VendorID
+        LEFT JOIN Users vendorUser ON vendorUser.UserID = vp.UserID
+        WHERE wi.CustomerID = @CustomerID
+    )
+    SELECT w.WishlistItemID, w.ProductID, w.AddedDate,
+           CASE WHEN w.IsVisible = 1 THEN w.ProductName ELSE N'Unavailable product' END AS ProductName,
+           CASE WHEN w.IsVisible = 1 THEN w.Description ELSE NULL END AS Description,
+           CASE WHEN w.IsVisible = 1 THEN w.Price ELSE NULL END AS Price,
+           CASE WHEN w.IsVisible = 1 THEN w.DiscountPercent ELSE NULL END AS DiscountPercent,
+           CASE WHEN w.IsVisible = 1 THEN w.StockQuantity ELSE NULL END AS StockQuantity,
+           CASE WHEN w.IsVisible = 1 THEN w.ImageUrl ELSE NULL END AS ImageUrl,
+           CASE WHEN w.IsVisible = 1 THEN w.StoreName ELSE NULL END AS StoreName,
+           CASE WHEN w.IsVisible = 1 THEN ISNULL(reviewStats.AverageRating, 0) ELSE 0 END AS AverageRating,
+           CASE WHEN w.IsVisible = 1 THEN ISNULL(reviewStats.ReviewCount, 0) ELSE 0 END AS ReviewCount,
+           w.IsVisible
+    FROM WishlistVisibility w
+    OUTER APPLY
+    (
+        SELECT AVG(CAST(r.Rating AS DECIMAL(5,2))) AS AverageRating, COUNT(*) AS ReviewCount
+        FROM Reviews r WHERE r.ProductID = w.ProductID AND r.IsApproved = 1
+    ) reviewStats
+    ORDER BY w.AddedDate DESC;
+END;
+GO
+
+-- SP: Add a product to a customer's wishlist
+CREATE OR ALTER PROCEDURE sp_AddCustomerWishlistItem
+    @CustomerID INT,
+    @ProductID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Products p
+        INNER JOIN VendorProfiles vp ON vp.UserID = p.VendorID
+        INNER JOIN Users vendorUser ON vendorUser.UserID = vp.UserID
+        WHERE p.ProductID = @ProductID
+          AND p.IsActive = 1
+          AND vendorUser.IsActive = 1
+          AND vp.ApprovalStatus = 'Approved'
+    )
     BEGIN
-        DECLARE @OrderID INT;
-        SELECT @OrderID = OrderID FROM Disputes WHERE DisputeID = @DisputeID;
-        UPDATE Orders SET OrderStatus = 'Cancelled', ModifiedDate = GETDATE() WHERE OrderID = @OrderID;
-    END
+        ;THROW 50001, 'Product is not available for wishlist.', 1;
+    END;
 
-    -- If action is Refund, update order and payment status
-    IF @Action = 'Refund'
+    IF NOT EXISTS (
+        SELECT 1 FROM WishlistItems
+        WHERE CustomerID = @CustomerID AND ProductID = @ProductID
+    )
     BEGIN
-        DECLARE @OrderID2 INT;
-        SELECT @OrderID2 = OrderID FROM Disputes WHERE DisputeID = @DisputeID;
-        UPDATE Orders SET OrderStatus = 'Refunded', PaymentStatus = 'Refunded', ModifiedDate = GETDATE() WHERE OrderID = @OrderID2;
-    END
+        INSERT INTO WishlistItems (CustomerID, ProductID)
+        VALUES (@CustomerID, @ProductID);
+    END;
 
-    COMMIT TRANSACTION;
+    SELECT WishlistItemID
+    FROM WishlistItems
+    WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
+END;
+GO
+
+-- SP: Remove a product from a customer's wishlist
+CREATE OR ALTER PROCEDURE sp_RemoveCustomerWishlistItem
+    @CustomerID INT,
+    @ProductID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM WishlistItems
+    WHERE CustomerID = @CustomerID AND ProductID = @ProductID;
+
     SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO
+
+-- SP: Check whether a product is in a customer's wishlist
+CREATE OR ALTER PROCEDURE sp_IsProductInCustomerWishlist
+    @CustomerID INT,
+    @ProductID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(
+        CASE WHEN EXISTS (
+            SELECT 1 FROM WishlistItems
+            WHERE CustomerID = @CustomerID AND ProductID = @ProductID
+        ) THEN 1 ELSE 0 END
+    AS BIT) AS IsInWishlist;
+END;
+GO
+
+-- Create a Buy Now order directly from one public product.
+-- This procedure intentionally does not read or modify ShoppingCart.
+CREATE OR ALTER PROCEDURE sp_CreateBuyNowOrder
+    @CustomerID INT, @AddressID INT, @ProductID INT, @Quantity INT,
+    @PaymentMethod NVARCHAR(50) = 'CashOnDelivery', @Notes NVARCHAR(500) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    IF @Quantity < 1 OR @Quantity > 99 THROW 50010, 'Choose a quantity between 1 and 99.', 1;
+    IF @PaymentMethod <> 'CashOnDelivery' THROW 50011, 'Buy Now currently supports Cash on Delivery only.', 1;
+    IF NOT EXISTS (SELECT 1 FROM Users WHERE UserID=@CustomerID AND UserType='Customer' AND IsActive=1)
+        THROW 50012, 'A valid active customer account is required.', 1;
+    IF NOT EXISTS (SELECT 1 FROM Addresses WHERE AddressID=@AddressID AND UserID=@CustomerID)
+        THROW 50013, 'The selected delivery address is not available.', 1;
+
+    DECLARE @VendorID INT, @Price DECIMAL(18,2), @DiscountPercent DECIMAL(5,2),
+            @StockQuantity INT, @DiscountAmount DECIMAL(18,2), @SubTotal DECIMAL(18,2),
+            @ShippingCost DECIMAL(18,2)=5.00, @TaxAmount DECIMAL(18,2),
+            @TotalAmount DECIMAL(18,2), @OrderID INT;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        SELECT @VendorID=p.VendorID, @Price=p.Price, @DiscountPercent=p.DiscountPercent,
+               @StockQuantity=p.StockQuantity
+        FROM Products p WITH (UPDLOCK, HOLDLOCK)
+        INNER JOIN Users vendorUser ON vendorUser.UserID=p.VendorID
+        INNER JOIN VendorProfiles vp ON vp.UserID=p.VendorID
+        WHERE p.ProductID=@ProductID AND p.IsActive=1 AND vendorUser.IsActive=1
+          AND vendorUser.UserType='Vendor' AND vp.ApprovalStatus='Approved';
+        IF @VendorID IS NULL THROW 50014, 'This product is no longer publicly available.', 1;
+        IF @StockQuantity < @Quantity THROW 50015, 'There is not enough stock for the requested quantity.', 1;
+
+        SET @DiscountAmount=ROUND((@Price*@DiscountPercent/100)*@Quantity,2);
+        SET @SubTotal=ROUND((@Price*@Quantity)-@DiscountAmount,2);
+        SET @TaxAmount=ROUND(@SubTotal*0.10,2);
+        SET @TotalAmount=@SubTotal+@ShippingCost+@TaxAmount;
+
+        INSERT INTO Orders (CustomerID,AddressID,PaymentMethod,SubTotal,ShippingCost,TaxAmount,DiscountAmount,TotalAmount,Notes)
+        VALUES (@CustomerID,@AddressID,@PaymentMethod,@SubTotal,@ShippingCost,@TaxAmount,0,@TotalAmount,@Notes);
+        SET @OrderID=SCOPE_IDENTITY();
+
+        INSERT INTO OrderItems (OrderID,ProductID,VendorID,Quantity,UnitPrice,DiscountAmount,TotalPrice)
+        VALUES (@OrderID,@ProductID,@VendorID,@Quantity,@Price,@DiscountAmount,@SubTotal);
+
+        UPDATE Products SET StockQuantity=StockQuantity-@Quantity, ModifiedDate=GETDATE()
+        WHERE ProductID=@ProductID AND StockQuantity>=@Quantity;
+        IF @@ROWCOUNT=0 THROW 50015, 'There is not enough stock for the requested quantity.', 1;
+
+        INSERT INTO OrderStatusHistory (OrderID,PreviousStatus,NewStatus,ChangedBy,Notes)
+        VALUES (@OrderID,NULL,'Pending',@CustomerID,'Buy Now order created');
+        COMMIT TRANSACTION;
+        SELECT @OrderID AS OrderID;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
