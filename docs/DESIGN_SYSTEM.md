@@ -575,6 +575,8 @@ Keep the dropdown compact and usable on desktop, tablet and mobile. Support keyb
 
 ### 10.4 Demo Navigation
 
+When a visitor opens the public Demo homepage (`/`) without an existing simulated session, initialize a Customer session and show the Customer storefront directly. Keep the explicit `/demo` route as the role-selection screen; the Customer Demo controls must continue to provide **Switch demo role**, which ends the current session and returns to `/demo`. Existing Vendor or Admin sessions should continue to open their corresponding role experience.
+
 Role switching should return visitors to the demo role-selection screen and allow them to choose another supported role. It must end the current simulated session and must not bypass intended demo session restrictions.
 
 ---

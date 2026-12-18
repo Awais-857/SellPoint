@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DemoPortal } from '../../demo/DemoPortal';
+import { useDemo } from '../../demo/DemoProvider';
 import DemoWishlist from '../../features/wishlist/adapters/demo/DemoWishlist';
 import { DemoCustomerProfilePage, DemoCustomerAddressesPage } from '../../demo/DemoCustomerAccountPages';
 import { DemoCustomerDashboard } from '../../demo/DemoCustomerDashboard';
@@ -35,11 +36,28 @@ import DemoCart from '../../features/cart-checkout/adapters/demo/DemoCart';
 import CustomerInfoPage from '../../components/CustomerInfoPage';
 import { DemoCustomerRoute, DemoSessionRoute, DemoVendorRoute, DemoAdminRoute } from '../guards/RouteGuards';
 
+
+function DemoCustomerLanding() {
+  const { session, beginSession } = useDemo();
+  const initializedDefaultSession = useRef(false);
+
+  useEffect(() => {
+    if (initializedDefaultSession.current) return;
+
+    initializedDefaultSession.current = true;
+    if (!session) beginSession('Customer');
+  }, [session, beginSession]);
+
+  if (!session) return null;
+
+  return <DemoCustomerRoute><DemoMarketplaceHome /></DemoCustomerRoute>;
+}
+
 export default function DemoRoutes() {
   return (
     <Routes>
       <Route path="/demo" element={<DemoPortal />} />
-      <Route path="/" element={<DemoCustomerRoute><DemoMarketplaceHome /></DemoCustomerRoute>} />
+      <Route path="/" element={<DemoCustomerLanding />} />
       <Route path="/products" element={<DemoCustomerRoute><DemoProductListing /></DemoCustomerRoute>} />
       <Route path="/stores" element={<DemoSessionRoute><DemoStoreListing /></DemoSessionRoute>} />
       <Route path="/store/:vendorId" element={<DemoSessionRoute><DemoStoreDetail /></DemoSessionRoute>} />

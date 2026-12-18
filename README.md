@@ -66,9 +66,9 @@ SellPoint uses a **modular monolith**: one React frontend, one ASP.NET Core API 
 
 ## Demo Instructions
 
-1. Open the [SellPoint Live Demo](https://sell-point-seven.vercel.app/). The public deployment opens directly in Demo Mode.
-2. Choose Customer, Vendor or Admin to start the corresponding simulated session. Vendor Demo also lets you choose a sample vendor account.
-3. Explore the selected role's marketplace or management workspace.
+1. Open the [SellPoint Live Demo](https://sell-point-seven.vercel.app/). The public deployment opens directly in the Customer storefront in Demo Mode.
+2. Explore the marketplace using fictional sample data and a simulated Customer session.
+3. Use **Switch demo role** in the Demo controls to open the role-selection screen and choose Vendor or Admin. Vendor Demo also lets you choose a sample vendor account.
 4. Use the Demo controls to switch roles or reset the sample data when available.
 
 Demo Mode uses fictional sample data stored in your browser. Checkout, payment-related and other transaction-like operations are simulated; no real payment, purchase or shipment is processed. The demonstration works independently of the backend and database.
