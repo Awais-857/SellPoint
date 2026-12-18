@@ -61,6 +61,8 @@ Feature availability and data may differ between API Mode and Demo Mode. Demo co
 
 SellPoint uses a **modular monolith**: one React frontend, one ASP.NET Core API and one SQL Server database. The frontend communicates with the backend through API services; the backend handles business operations and database access.
 
+[![SellPoint architecture diagram](docs/assets/architecture.svg)](docs/ARCHITECTURE.md)
+
 - [Software Architecture](docs/ARCHITECTURE.md) describes the system structure, operating modes, frontend and backend responsibilities, database access, authentication, security, testing and deployment.
 - [Design System and UX Specification](docs/DESIGN_SYSTEM.md) documents the approved brand, visual language, role-specific experiences, layouts, themes, responsive behavior and accessibility requirements.
 
