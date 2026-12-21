@@ -36,7 +36,10 @@ Explore selected screens from SellPoint's three role-based experiences. The scre
       <img src="docs/assets/Screenshots/Wishlist_light.png" alt="Customer wishlist showing saved products" width="100%">
       <p align="center"><strong>Wishlist</strong></p>
     </td>
-    <td width="33%"></td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Products_dark%20with%20notification.png" alt="Customer product catalogue in dark mode with a notification displayed" width="100%">
+      <p align="center"><strong>Product Catalogue — Dark Mode</strong></p>
+    </td>
   </tr>
 </table>
 
@@ -44,13 +47,17 @@ Explore selected screens from SellPoint's three role-based experiences. The scre
 
 <table>
   <tr>
-    <td width="50%">
+    <td width="33%">
       <img src="docs/assets/Screenshots/Vendor_light%20Product%20Management.png" alt="Vendor product management screen" width="100%">
       <p align="center"><strong>Product Management</strong></p>
     </td>
-    <td width="50%">
+    <td width="33%">
       <img src="docs/assets/Screenshots/Vendor_light%20PDF%20Sales%20Report%20Generation.png" alt="Vendor sales report generation screen" width="100%">
       <p align="center"><strong>PDF Sales Report</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Vendor_dark%20Revenue%20Overview.png" alt="Vendor revenue overview dashboard in dark mode" width="100%">
+      <p align="center"><strong>Revenue Overview — Dark Mode</strong></p>
     </td>
   </tr>
 </table>
@@ -91,8 +98,14 @@ Explore selected screens from SellPoint's three role-based experiences. The scre
       <img src="docs/assets/Screenshots/Admin_light%20PDF%20Report%20Generation.png" alt="Admin PDF report generation screen" width="100%">
       <p align="center"><strong>PDF Report Generation</strong></p>
     </td>
-    <td width="33%"></td>
-    <td width="33%"></td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_dark%20Vendor%20Management.png" alt="Admin vendor management screen in dark mode" width="100%">
+      <p align="center"><strong>Vendor Management — Dark Mode</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_dark%20Reports.png" alt="Admin marketplace reports screen in dark mode" width="100%">
+      <p align="center"><strong>Reports — Dark Mode</strong></p>
+    </td>
   </tr>
 </table>
 
