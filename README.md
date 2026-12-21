@@ -1,8 +1,8 @@
-# SellPoint — Multi-Vendor Marketplace
+# SellPoint — Full-Stack Multi-Vendor Marketplace
 
 ![SellPoint Banner](./banner.png)
 
-SellPoint is a personal software project demonstrating the design and development of a full-stack multi-vendor marketplace for customers, vendors and administrators.
+SellPoint is a modern, full-stack multi-vendor marketplace with dedicated Customer, Vendor and Admin experiences. Built with React 19, ASP.NET Core 10 and Microsoft SQL Server, it brings together product discovery, multi-vendor shopping, store management and marketplace administration.
 
 **Live Demo:** [Open SellPoint](https://sell-point-seven.vercel.app/)
 
