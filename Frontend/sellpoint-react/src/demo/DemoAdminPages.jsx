@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useDemo } from './DemoProvider';
 import { getAdminOverview, moderateAdminProduct } from './demoAdminService';
-import './demoAdmin.css';
 import { DemoDashboardChrome } from './DemoDashboardChrome';
 import DemoAdminPage from '../features/admin/components/DemoAdminPage';
 import AdminFilterTabs from '../features/admin/components/AdminFilterTabs';
