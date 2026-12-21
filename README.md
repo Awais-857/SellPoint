@@ -6,6 +6,96 @@ SellPoint is a personal software project demonstrating the design and developmen
 
 **Live Demo:** [Open SellPoint](https://sell-point-seven.vercel.app/)
 
+## Screenshots
+
+Explore selected screens from SellPoint's three role-based experiences. The screenshots show key customer shopping journeys and vendor and administrator management workflows.
+
+### Customer Experience
+
+<table>
+  <tr>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Homepage_light%20featured%20products.png" alt="Customer marketplace homepage showing featured products" width="100%">
+      <p align="center"><strong>Marketplace Homepage</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Products_light%20with%20notification.png" alt="Customer product catalogue with a notification displayed" width="100%">
+      <p align="center"><strong>Product Catalogue</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Stores_light.png" alt="Customer store discovery page" width="100%">
+      <p align="center"><strong>Store Discovery</strong></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Cart_light.png" alt="Customer shopping cart with selected products" width="100%">
+      <p align="center"><strong>Shopping Cart</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Wishlist_light.png" alt="Customer wishlist showing saved products" width="100%">
+      <p align="center"><strong>Wishlist</strong></p>
+    </td>
+    <td width="33%"></td>
+  </tr>
+</table>
+
+### Vendor Experience
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/Screenshots/Vendor_light%20Product%20Management.png" alt="Vendor product management screen" width="100%">
+      <p align="center"><strong>Product Management</strong></p>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/Screenshots/Vendor_light%20PDF%20Sales%20Report%20Generation.png" alt="Vendor sales report generation screen" width="100%">
+      <p align="center"><strong>PDF Sales Report</strong></p>
+    </td>
+  </tr>
+</table>
+
+### Admin Experience
+
+<table>
+  <tr>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_light%20Vendor%20Management.png" alt="Admin vendor management screen" width="100%">
+      <p align="center"><strong>Vendor Management</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_light%20Category%20Management.png" alt="Admin marketplace category management screen" width="100%">
+      <p align="center"><strong>Category Management</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_light%20Order%20Managemen.png" alt="Admin order management screen" width="100%">
+      <p align="center"><strong>Order Management</strong></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_light%20Payments%20and%20Refunds%20Mangement.png" alt="Admin payments and refunds management screen" width="100%">
+      <p align="center"><strong>Payments &amp; Refunds</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_light%20Coupons%20Mangement.png" alt="Admin coupon management screen" width="100%">
+      <p align="center"><strong>Coupon Management</strong></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_light%20CSV%20Export.png" alt="Admin report data export to CSV" width="100%">
+      <p align="center"><strong>CSV Export</strong></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%">
+      <img src="docs/assets/Screenshots/Admin_light%20PDF%20Report%20Generation.png" alt="Admin PDF report generation screen" width="100%">
+      <p align="center"><strong>PDF Report Generation</strong></p>
+    </td>
+    <td width="33%"></td>
+    <td width="33%"></td>
+  </tr>
+</table>
+
 ## Overview
 
 SellPoint provides separate experiences for three roles:
